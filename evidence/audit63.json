@@ -1,0 +1,12 @@
+{
+  "lock": "fdc423dc2c2e7f3d19e1ac1c238297ffbdc62dbe48ff5be88c929830bc2b6725",
+  "training_code": "9c1dab07581db6c8b9e7e7ac45669253ce22b217a581214db308bb8eafca12b2",
+  "loader": "616767e985c58e48bcfd9a0f4e2e057a64967f04940276604e76f948c0d7fbc0",
+  "weights": "8b53bfd4ae2cd586004a6ca4a16551b630a2a1b1d655ff1ee9be1286a1781c5b",
+  "tokens": "b01c78a902aa4facb2f47f95449f48e2f7bbfea5d2472ee2f6ce92323c6f86e5",
+  "scores": "257eabc73cb4c3c8a2457dd821820e2bdaa88af533c6010a2b9f0cd19a7d1468",
+  "torch": "2.6.0+cu124",
+  "gpu": "NVIDIA GeForce RTX 2070 SUPER",
+  "precision": "FP16 backbone, FP32 head",
+  "max_len": 2048
+}

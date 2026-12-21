@@ -1,0 +1,681 @@
+from __future__ import annotations
+import hashlib
+
+import math
+
+from collections import defaultdict
+
+import numpy as np
+
+import pandas as pd
+
+from scipy.cluster.hierarchy import fcluster, linkage
+
+from scipy.linalg import eigh, sqrtm
+
+from scipy.optimize import linear_sum_assignment
+
+from scipy.spatial.distance import squareform
+
+from scipy.stats import ks_2samp, norm, rankdata, spearmanr, ttest_rel, wilcoxon
+
+from sklearn.cross_decomposition import CCA
+
+from sklearn.decomposition import PCA
+
+from sklearn.linear_model import LogisticRegression, Ridge
+
+from sklearn.metrics import r2_score, roc_auc_score
+
+from sklearn.model_selection import KFold, StratifiedKFold
+
+SEED = 42
+
+HDP_TRANSFER_MODELS = ('HDP_Random_LR', 'HDP_KS_Nam', 'HDP_Spearman', 'HDP_Construct', 'HDP_PCA', 'HDP_CORAL', 'HDP_CCA_Plus', 'HDP_TCA', 'HDP_FeSCH', 'HDP_SizeResidual_TCA')
+
+C_GRID = (0.1, 1.0, 10.0)
+
+SUBSAMPLE_N = 300
+
+LARGE_N = 1000
+
+K_DEFAULT = 5
+
+N_RANDOM_REPEATS = 10
+
+COMPLEXITY_CANDIDATES = ['wmc', 'max_cc', 'avg_cc', 'v(g)', 'vg', 'cyclomatic_complexity', 'ck_oo_wmc', 'maxcyclomatic', 'sumcyclomatic', 'iv(g)', 'ev(g)']
+
+CONSTRUCT_RULES = {'complexity': ['wmc', 'cc', 'mcabe', 'mccabe', 'vg', 'v(g)', 'iv(g)', 'ev(g)', 'cyclomatic', 'rfc', 'amc', 'branch', 'essential', 'decisiondensity', 'decision_density', 'design_complexity', 'designcomplexity', 'complexity'], 'coupling': ['cbo', 'ca', 'ce', 'fanin', 'fanout', 'fan_in', 'fan_out', 'coupling', 'ic', 'cbm', 'dep', 'import', 'coupled', 'countclasscoupled', 'countclassderived', 'rfc'], 'cohesion': ['lcom', 'cam', 'cohesion', 'ich', 'tcc', 'lcc', 'lackofcohesion'], 'inheritance': ['dit', 'noc', 'mfa', 'inheritance', 'super', 'subclass', 'maxinherit', 'inheritancetree', 'ifan', 'nop', 'nmo'], 'volume_halstead': ['halstead', 'volume', 'effort', 'difficulty', 'uniq', 'total_', 'vocabulary', 'num_operand', 'num_operator', 'n_operand', 'n_operator', 'length', 'prog_time', 'programtime', 'error_est', 'content', 'npm', 'moa', 'dam', 'countline', 'loc_blank', 'loc_comment', 'loc_executable', 'loc_code', 'lobc', 'uniqop', 'totalop', 'operand', 'operator']}
+
+CONSTRUCT_ORDER = ('complexity', 'coupling', 'cohesion', 'inheritance', 'volume_halstead')
+
+DATASETS = None
+
+def stable_rng(*parts, salt: int=0) -> np.random.Generator:
+    raw = '|'.join((str(p) for p in parts)) + f'|{SEED}|{salt}'
+    digest = hashlib.md5(raw.encode('utf-8')).hexdigest()
+    return np.random.default_rng(int(digest[:16], 16) % (2 ** 32 - 1))
+
+def safe_spearman(x: np.ndarray, y: np.ndarray) -> float:
+    if x is None or y is None or len(x) < 3:
+        return 0.0
+    if np.nanstd(x) < 1e-15 or np.nanstd(y) < 1e-15:
+        return 0.0
+    rho, _ = spearmanr(x, y)
+    return 0.0 if rho is None or np.isnan(rho) else float(rho)
+
+def percentile_rank_normalize(X: np.ndarray) -> np.ndarray:
+    X = np.asarray(X, dtype=float)
+    if X.ndim == 1:
+        X = X.reshape(-1, 1)
+        squeeze = True
+    else:
+        squeeze = False
+    n, p = X.shape
+    if n == 0 or p == 0:
+        return X.ravel() if squeeze else X
+    out = np.column_stack([rankdata(X[:, j], method='average') / max(n, 1) for j in range(p)])
+    return out.ravel() if squeeze else out
+
+def zscore_cols(X: np.ndarray) -> np.ndarray:
+    X = np.asarray(X, dtype=float)
+    mu = np.mean(X, axis=0)
+    sd = np.std(X, axis=0, ddof=0)
+    sd = np.where(sd < 1e-12, 1.0, sd)
+    return (X - mu) / sd
+
+def classify_metric_construct(col_name: str) -> str:
+    c = col_name.lower().strip()
+    for construct in CONSTRUCT_ORDER:
+        if any((kw in c for kw in CONSTRUCT_RULES[construct])):
+            return construct
+    return 'other_structural'
+
+def detect_complexity_col(feat_cols):
+    lower_map = {c.lower().strip(): c for c in feat_cols}
+    for cand in COMPLEXITY_CANDIDATES:
+        if cand in lower_map:
+            return lower_map[cand]
+    for cand in COMPLEXITY_CANDIDATES:
+        matches = [c for c in feat_cols if cand in c.lower()]
+        if matches:
+            return matches[0]
+    return None
+
+def stratified_indices(n: int, y: np.ndarray | None, n_sub: int, rng: np.random.Generator) -> np.ndarray:
+    if n <= n_sub:
+        return np.arange(n)
+    if y is None or len(np.unique(y)) < 2:
+        return rng.choice(n, size=n_sub, replace=False)
+    pos = np.where(y == 1)[0]
+    neg = np.where(y == 0)[0]
+    n_pos = int(round(n_sub * (len(pos) / n)))
+    n_pos = min(max(n_pos, 1), len(pos), n_sub - 1)
+    n_neg = min(n_sub - n_pos, len(neg))
+    if n_pos + n_neg < n_sub:
+        remain = n_sub - n_pos - n_neg
+        if len(pos) - n_pos >= remain:
+            n_pos += remain
+        elif len(neg) - n_neg >= remain:
+            n_neg += remain
+    take_p = rng.choice(pos, size=n_pos, replace=False) if n_pos else np.array([], dtype=int)
+    take_n = rng.choice(neg, size=n_neg, replace=False) if n_neg else np.array([], dtype=int)
+    idx = np.concatenate([take_p, take_n])
+    rng.shuffle(idx)
+    return idx
+
+def maybe_subsample_xy(X: np.ndarray, y=None, seed_key=('', ''), salt=0):
+    if len(X) <= LARGE_N:
+        return (X, None if y is None else y)
+    rng = stable_rng(*seed_key, salt=salt)
+    idx = stratified_indices(len(X), y, SUBSAMPLE_N, rng)
+    return (X[idx], None if y is None else y[idx])
+
+def feature_centrality(X: np.ndarray) -> np.ndarray:
+    if X.shape[1] == 1:
+        return np.array([1.0])
+    c = np.corrcoef(X, rowvar=False)
+    c = np.nan_to_num(np.abs(c), nan=0.0, posinf=0.0, neginf=0.0)
+    return np.mean(c, axis=1)
+
+def top_k_indices(scores: np.ndarray, k: int) -> np.ndarray:
+    k = min(int(k), len(scores))
+    if k <= 0:
+        return np.array([], dtype=int)
+    return np.argsort(scores)[::-1][:k]
+
+def select_C_and_predict(Xs: np.ndarray, ys: np.ndarray, Xt: np.ndarray, seed: int=SEED):
+    Xs = np.asarray(Xs, dtype=float)
+    Xt = np.asarray(Xt, dtype=float)
+    ys = np.asarray(ys, dtype=int)
+    if Xs.ndim == 1:
+        Xs = Xs.reshape(-1, 1)
+    if Xt.ndim == 1:
+        Xt = Xt.reshape(-1, 1)
+    if len(ys) < 4 or len(np.unique(ys)) < 2:
+        C_best = 1.0
+    else:
+        n_pos, n_neg = (int(np.sum(ys == 1)), int(np.sum(ys == 0)))
+        n_splits = int(min(5, n_pos, n_neg, len(ys) // 2))
+        n_splits = max(n_splits, 2) if min(n_pos, n_neg) >= 2 and len(ys) >= 4 else 0
+        best, C_best = (-1.0, 1.0)
+        if n_splits >= 2:
+            for C in C_GRID:
+                fold_scores = []
+                try:
+                    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+                    for tr, te in cv.split(Xs, ys):
+                        if len(np.unique(ys[tr])) < 2 or len(np.unique(ys[te])) < 2:
+                            continue
+                        clf = LogisticRegression(C=C, max_iter=2000, class_weight='balanced', random_state=seed, solver='liblinear')
+                        clf.fit(Xs[tr], ys[tr])
+                        if len(clf.classes_) < 2:
+                            continue
+                        proba = clf.predict_proba(Xs[te])[:, list(clf.classes_).index(1)] if 1 in clf.classes_ else np.zeros(len(te))
+                        fold_scores.append(roc_auc_score(ys[te], proba))
+                except Exception:
+                    fold_scores = []
+                mu = float(np.mean(fold_scores)) if fold_scores else -1.0
+                if mu > best:
+                    best, C_best = (mu, C)
+        else:
+            C_best = 1.0
+    clf = LogisticRegression(C=C_best, max_iter=2000, class_weight='balanced', random_state=seed, solver='liblinear')
+    clf.fit(Xs, ys)
+    if 1 not in clf.classes_ or 0 not in clf.classes_:
+        fill = 1.0 if 1 in clf.classes_ else 0.0
+        return (np.full(len(Xt), fill, dtype=float), C_best)
+    return (clf.predict_proba(Xt)[:, list(clf.classes_).index(1)].astype(float), C_best)
+
+def area_to_effort(scores_order: np.ndarray, y: np.ndarray, loc: np.ndarray, effort: float=0.2) -> float:
+    loc_ord = loc[scores_order]
+    y_ord = y[scores_order]
+    cum_loc = np.cumsum(loc_ord)
+    cum_bug = np.cumsum(y_ord)
+    total_loc = float(cum_loc[-1]) if len(cum_loc) else 0.0
+    total_bug = float(np.sum(y))
+    if total_loc <= 0 or total_bug <= 0:
+        return float('nan')
+    x = np.concatenate([[0.0], cum_loc / total_loc])
+    yy = np.concatenate([[0.0], cum_bug / total_bug])
+    if x[-1] <= effort:
+        return float(np.trapz(yy, x))
+    i = int(np.searchsorted(x, effort, side='left'))
+    if i <= 0:
+        x_cut = np.array([0.0, effort])
+        y_cut = np.array([0.0, 0.0])
+    else:
+        t = (effort - x[i - 1]) / (x[i] - x[i - 1] + 1e-15)
+        y20 = yy[i - 1] + t * (yy[i] - yy[i - 1])
+        x_cut = np.concatenate([x[:i], [effort]])
+        y_cut = np.concatenate([yy[:i], [y20]])
+    return float(np.trapz(x_cut, x_cut * 0 + y_cut) if False else np.trapz(y_cut, x_cut))
+
+def model_sort_order(scores: np.ndarray, seed: int=SEED) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    n = len(scores)
+    shuffled = np.arange(n)
+    rng.shuffle(shuffled)
+    return shuffled[np.argsort(-np.asarray(scores, dtype=float)[shuffled], kind='mergesort')]
+
+def recall_at_effort(scores: np.ndarray, y: np.ndarray, loc: np.ndarray, effort: float=0.2, seed: int=SEED) -> float:
+    y = np.asarray(y, dtype=float)
+    loc = np.asarray(loc, dtype=float)
+    scores = np.asarray(scores, dtype=float)
+    if len(y) == 0 or np.sum(y) <= 0 or np.sum(loc) <= 0:
+        return float('nan')
+    order = model_sort_order(scores, seed=seed)
+    loc_ord = loc[order]
+    y_ord = y[order]
+    cum_loc = np.cumsum(loc_ord)
+    cum_bug = np.cumsum(y_ord)
+    total_loc = float(cum_loc[-1])
+    total_bug = float(np.sum(y))
+    threshold = effort * total_loc
+    idx = int(np.searchsorted(cum_loc, threshold, side='left'))
+    if idx <= 0:
+        frac = threshold / max(loc_ord[0], 1e-12)
+        return float(np.clip(frac * y_ord[0] / total_bug, 0.0, 1.0))
+    if idx >= len(y):
+        return float(np.clip(cum_bug[-1] / total_bug, 0.0, 1.0))
+    prev_loc = float(cum_loc[idx - 1])
+    prev_bug = float(cum_bug[idx - 1])
+    frac = (threshold - prev_loc) / max(float(loc_ord[idx]), 1e-12)
+    bugs = prev_bug + frac * float(y_ord[idx])
+    return float(np.clip(bugs / total_bug, 0.0, 1.0))
+
+def popt_at_effort(scores: np.ndarray, y: np.ndarray, loc: np.ndarray, effort: float=0.2, seed: int=SEED) -> float:
+    y = np.asarray(y, dtype=int)
+    loc = np.asarray(loc, dtype=float)
+    if len(y) == 0 or np.sum(y) <= 0 or np.sum(loc) <= 0:
+        return float('nan')
+    model_order = model_sort_order(scores, seed=seed)
+    pos = np.where(y == 1)[0]
+    neg = np.where(y == 0)[0]
+    opt_order = np.concatenate([pos[np.argsort(loc[pos], kind='mergesort')], neg[np.argsort(loc[neg], kind='mergesort')]])
+    worst_order = np.concatenate([neg, pos[np.argsort(-loc[pos], kind='mergesort')]])
+    a_m = area_to_effort(model_order, y, loc, effort)
+    a_opt = area_to_effort(opt_order, y, loc, effort)
+    a_wor = area_to_effort(worst_order, y, loc, effort)
+    denom = a_opt - a_wor
+    if not np.isfinite(a_m) or not np.isfinite(denom) or abs(denom) <= 1e-15:
+        return float('nan')
+    return float(np.clip(1.0 - (a_opt - a_m) / denom, 0.0, 1.0))
+
+def stratified_auc(scores: np.ndarray, y: np.ndarray, loc: np.ndarray, n_bins: int) -> float:
+    if len(np.unique(y)) < 2:
+        return float('nan')
+    try:
+        bins = pd.qcut(rankdata(loc, method='average'), q=n_bins, labels=False, duplicates='drop')
+    except Exception:
+        return float('nan')
+    aucs, weights = ([], [])
+    for b in np.unique(bins):
+        mask = bins == b
+        if np.sum(y[mask] == 1) >= 1 and np.sum(y[mask] == 0) >= 1:
+            aucs.append(roc_auc_score(y[mask], scores[mask]))
+            weights.append(int(np.sum(mask)))
+    if not aucs:
+        return float('nan')
+    return float(np.average(aucs, weights=weights))
+
+def eval_all_metrics(scores: np.ndarray, y: np.ndarray, loc: np.ndarray, p_idx: np.ndarray, n_idx: np.ndarray) -> dict:
+    scores = np.asarray(scores, dtype=float)
+    y = np.asarray(y, dtype=int)
+    loc = np.asarray(loc, dtype=float)
+    res = {'auc_full': float('nan'), 'auc_tertile': float('nan'), 'auc_decile': float('nan'), 'auc_paired': float('nan'), 'popt20_full': float('nan'), 'recall20_full': float('nan'), 'popt20_paired': float('nan'), 'recall20_paired': float('nan')}
+    if len(scores) != len(y):
+        raise ValueError(f'Score/label length mismatch: {len(scores)} vs {len(y)}')
+    if np.any(~np.isfinite(scores)):
+        scores = np.nan_to_num(scores, nan=0.0, posinf=1.0, neginf=0.0)
+    if len(np.unique(y)) == 2:
+        res['auc_full'] = float(roc_auc_score(y, scores))
+    res['auc_tertile'] = stratified_auc(scores, y, loc, 3)
+    res['auc_decile'] = stratified_auc(scores, y, loc, 10)
+    if len(p_idx) > 0:
+        diff = scores[p_idx] - scores[n_idx]
+        res['auc_paired'] = float(np.mean(diff > 0) + 0.5 * np.mean(diff == 0))
+    res['popt20_full'] = popt_at_effort(scores, y, loc, 0.2, SEED)
+    res['recall20_full'] = recall_at_effort(scores, y, loc, 0.2, SEED)
+    if len(p_idx) > 0:
+        pair_idx = np.unique(np.concatenate([p_idx, n_idx]))
+        res['popt20_paired'] = popt_at_effort(scores[pair_idx], y[pair_idx], loc[pair_idx], 0.2, SEED)
+        res['recall20_paired'] = recall_at_effort(scores[pair_idx], y[pair_idx], loc[pair_idx], 0.2, SEED)
+    for k, v in list(res.items()):
+        if np.isfinite(v) and (v < -1e-09 or v > 1.0 + 1e-09):
+            raise ValueError(f'Metric {k} out of [0,1]: {v}')
+        if np.isfinite(v):
+            res[k] = float(np.clip(v, 0.0, 1.0))
+    return res
+
+def clami_scores(X: np.ndarray) -> tuple[np.ndarray, int]:
+    """Nam & Kim ASE 2015 CLAMI on the target project only."""
+    X = np.asarray(X, dtype=float)
+    n, p = X.shape
+    relax_count = 0
+    med = np.median(X, axis=0)
+    violations = (X > med).astype(int)
+    K = violations.sum(axis=1).astype(float)
+    cutoff = float(np.median(K))
+    y_pseudo = (K >= cutoff).astype(int)
+    if len(np.unique(y_pseudo)) < 2:
+        y_pseudo = (K > cutoff).astype(int)
+        if len(np.unique(y_pseudo)) < 2:
+            y_pseudo = (K >= np.quantile(K, 0.5 if np.mean(K >= cutoff) < 1 else 0.6)).astype(int)
+            relax_count += 1
+
+    def inconsistency(vmat, yhat, cols):
+        if len(cols) == 0:
+            return np.ones(vmat.shape[1])
+        return np.array([np.mean(vmat[:, j] != yhat) for j in cols], dtype=float)
+    thresholds = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+    selected_feat = np.arange(p)
+    selected_inst = np.arange(n)
+    y_use = y_pseudo.copy()
+    success = False
+    used_relax = 0
+    for t_i, thr in enumerate(thresholds):
+        inc_feat = inconsistency(violations, y_use, np.arange(p))
+        feat_keep = np.where(inc_feat <= thr)[0]
+        if len(feat_keep) == 0:
+            feat_keep = np.argsort(inc_feat)[:max(1, min(5, p))]
+        inst_inc = np.mean(violations[:, feat_keep] != y_use[:, None], axis=1)
+        inst_keep = np.where(inst_inc <= thr)[0]
+        if len(inst_keep) == 0:
+            inst_keep = np.argsort(inst_inc)[:max(4, n // 2)]
+        if len(np.unique(y_use[inst_keep])) >= 2 and len(inst_keep) >= 4 and (len(feat_keep) >= 1):
+            selected_feat, selected_inst = (feat_keep, inst_keep)
+            success = True
+            used_relax = t_i
+            break
+        used_relax = t_i
+    relax_count += used_relax
+    if not success or len(np.unique(y_use[selected_inst])) < 2:
+        if len(np.unique(y_pseudo)) < 2:
+            return (K / max(p, 1), relax_count)
+        selected_feat, selected_inst = (np.arange(p), np.arange(n))
+        relax_count += 1
+    Xs = X[selected_inst][:, selected_feat]
+    ys = y_use[selected_inst]
+    Xt = X[:, selected_feat]
+    scores, _ = select_C_and_predict(Xs, ys, Xt, seed=SEED)
+    return (scores, int(relax_count))
+
+def hungarian_max_weight(weight: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    r, c = linear_sum_assignment(-weight)
+    return (r, c)
+
+def hdp_ks_nam(src, tgt) -> tuple[np.ndarray, bool]:
+    Xs, ys, Xt = (src['X_rank'], src['y'], tgt['X_rank'])
+    k = min(K_DEFAULT, Xs.shape[1], Xt.shape[1])
+    n_keep = max(k, int(math.ceil(0.15 * Xs.shape[1])))
+    n_keep = min(n_keep, Xs.shape[1])
+    s_idx = top_k_indices(src['abs_corr'], n_keep)
+    Zs = zscore_cols(src['X_raw'][:, s_idx])
+    Zt = zscore_cols(tgt['X_raw'])
+    pmat = np.zeros((len(s_idx), Zt.shape[1]), dtype=float)
+    for i in range(len(s_idx)):
+        for j in range(Zt.shape[1]):
+            try:
+                _, pval = ks_2samp(Zs[:, i], Zt[:, j])
+                pmat[i, j] = 0.0 if pval is None or np.isnan(pval) else float(pval)
+            except Exception:
+                pmat[i, j] = 0.0
+    r, c = hungarian_max_weight(pmat)
+    p_matched = pmat[r, c]
+    fallback = int(np.sum(p_matched > 0.05)) < 2
+    if fallback:
+        order = np.argsort(-p_matched)
+        take = order[:k]
+        r, c = (r[take], c[take])
+    else:
+        keep = np.where(p_matched > 0.05)[0]
+        r, c = (r[keep], c[keep])
+    if len(r) == 0:
+        r, c = hungarian_max_weight(pmat)
+        order = np.argsort(-pmat[r, c])[:k]
+        r, c = (r[order], c[order])
+        fallback = True
+    s_cols = s_idx[r]
+    t_cols = c
+    signs = np.sign(src['signed_corr'][s_cols])
+    signs = np.where(signs == 0, 1.0, signs)
+    scores, _ = select_C_and_predict(Xs[:, s_cols] * signs, ys, Xt[:, t_cols], seed=SEED)
+    return (scores, bool(fallback))
+
+def hdp_spearman(src, tgt) -> np.ndarray:
+    k = min(K_DEFAULT, src['X_rank'].shape[1], tgt['X_rank'].shape[1])
+    s_top = top_k_indices(src['abs_corr'], k)
+    t_top = top_k_indices(tgt['centrality'], k)
+    signs = np.sign(src['signed_corr'][s_top])
+    signs = np.where(signs == 0, 1.0, signs)
+    scores, _ = select_C_and_predict(src['X_rank'][:, s_top] * signs, src['y'], tgt['X_rank'][:, t_top], seed=SEED)
+    return scores
+
+def hdp_construct(src, tgt) -> np.ndarray:
+    Xs, Xt = (src['X_rank'], tgt['X_rank'])
+    s_feats, t_feats = ([], [])
+    for c_type in CONSTRUCT_ORDER:
+        s_m = [j for j, col in enumerate(src['feat_cols']) if classify_metric_construct(col) == c_type]
+        t_m = [j for j, col in enumerate(tgt['feat_cols']) if classify_metric_construct(col) == c_type]
+        if s_m and t_m:
+            s_vec = np.mean(Xs[:, s_m], axis=1)
+            t_vec = np.mean(Xt[:, t_m], axis=1)
+            if safe_spearman(s_vec, src['y']) < 0:
+                s_vec = 1.0 - s_vec
+            s_feats.append(s_vec)
+            t_feats.append(t_vec)
+    if len(s_feats) < 2:
+        return hdp_spearman(src, tgt)
+    Xs_c = np.column_stack(s_feats)
+    Xt_c = np.column_stack(t_feats)
+    scores, _ = select_C_and_predict(Xs_c, src['y'], Xt_c, seed=SEED)
+    return scores
+
+def calibrate_components(P: np.ndarray, X_ref: np.ndarray) -> np.ndarray:
+    P = np.asarray(P, dtype=float).copy()
+    ref = np.mean(X_ref, axis=1)
+    for c_i in range(P.shape[1]):
+        if safe_spearman(P[:, c_i], ref) < 0:
+            P[:, c_i] *= -1.0
+    return P
+
+def hdp_pca(src, tgt) -> np.ndarray:
+    k = min(K_DEFAULT, src['X_rank'].shape[1], tgt['X_rank'].shape[1], src['X_rank'].shape[0] - 1, tgt['X_rank'].shape[0] - 1)
+    k = max(k, 1)
+    pca_s = PCA(n_components=k, random_state=SEED).fit_transform(src['X_rank'])
+    pca_t = PCA(n_components=k, random_state=SEED).fit_transform(tgt['X_rank'])
+    pca_s = calibrate_components(pca_s, src['X_rank'])
+    pca_t = calibrate_components(pca_t, tgt['X_rank'])
+    scores, _ = select_C_and_predict(pca_s, src['y'], pca_t, seed=SEED)
+    return scores
+
+def hdp_coral(src, tgt) -> np.ndarray:
+    k = min(K_DEFAULT, src['X_rank'].shape[1], tgt['X_rank'].shape[1])
+    s_top = top_k_indices(src['abs_corr'], k)
+    t_top = top_k_indices(tgt['centrality'], k)
+    signs = np.sign(src['signed_corr'][s_top])
+    signs = np.where(signs == 0, 1.0, signs)
+    Xs = src['X_rank'][:, s_top] * signs
+    Xt = tgt['X_rank'][:, t_top]
+    Xs_c = Xs - np.mean(Xs, axis=0)
+    Xt_c = Xt - np.mean(Xt, axis=0)
+    Xs_fit, ys_fit = maybe_subsample_xy(Xs_c, src['y'], (src['project'], tgt['project'], 'coral_s'), 1)
+    Xt_fit, _ = maybe_subsample_xy(Xt_c, None, (src['project'], tgt['project'], 'coral_t'), 2)
+    cov_s = np.cov(Xs_fit, rowvar=False) + np.eye(k) * 0.001
+    cov_t = np.cov(Xt_fit, rowvar=False) + np.eye(k) * 0.001
+    A = np.real(sqrtm(np.linalg.inv(cov_s)) @ sqrtm(cov_t))
+    if np.any(~np.isfinite(A)):
+        raise np.linalg.LinAlgError('CORAL transform produced non-finite values')
+    scores, _ = select_C_and_predict(Xs_c @ A, src['y'], Xt_c, seed=SEED)
+    return scores
+
+def hdp_cca_plus(src, tgt) -> np.ndarray:
+    k = min(K_DEFAULT, src['X_rank'].shape[1], tgt['X_rank'].shape[1])
+    s_top = top_k_indices(src['abs_corr'], k)
+    t_top = top_k_indices(tgt['centrality'], k)
+    signs = np.sign(src['signed_corr'][s_top])
+    signs = np.where(signs == 0, 1.0, signs)
+    Xs = src['X_rank'][:, s_top] * signs
+    Xt = tgt['X_rank'][:, t_top]
+    Xs_fit, _ = maybe_subsample_xy(Xs, src['y'], (src['project'], tgt['project'], 'cca_s'), 3)
+    Xt_fit, _ = maybe_subsample_xy(Xt, None, (src['project'], tgt['project'], 'cca_t'), 4)
+    n_anchor = int(np.clip(min(50, len(Xs_fit), len(Xt_fit)), k + 1, 50))
+    qs = np.linspace(0.05, 0.95, n_anchor)
+    As = np.quantile(Xs_fit, qs, axis=0)
+    At = np.quantile(Xt_fit, qs, axis=0)
+    n_comp = min(k, As.shape[1], At.shape[1], n_anchor - 1, As.shape[0] - 1)
+    n_comp = max(int(n_comp), 1)
+    cca = CCA(n_components=n_comp, max_iter=800)
+    cca.fit(As, At)
+    Ps, Pt = cca.transform(Xs, Xt)
+    Ps = calibrate_components(np.asarray(Ps, dtype=float), Xs)
+    Pt = calibrate_components(np.asarray(Pt, dtype=float), Xt)
+    scores, _ = select_C_and_predict(Ps, src['y'], Pt, seed=SEED)
+    return scores
+
+def tca_project(Xs: np.ndarray, Xt: np.ndarray, ys: np.ndarray, k_out: int, src_name: str, tgt_name: str) -> tuple[np.ndarray, np.ndarray]:
+    Xs = np.asarray(Xs, dtype=float)
+    Xt = np.asarray(Xt, dtype=float)
+    Xs_fit, _ = maybe_subsample_xy(Xs, ys, (src_name, tgt_name, 'tca_s'), 5)
+    Xt_fit, _ = maybe_subsample_xy(Xt, None, (src_name, tgt_name, 'tca_t'), 6)
+    X = np.vstack([Xs_fit, Xt_fit])
+    ns, nt = (len(Xs_fit), len(Xt_fit))
+    n, d = X.shape
+    L = np.zeros((n, n), dtype=float)
+    L[:ns, :ns] = 1.0 / (ns * ns)
+    L[ns:, ns:] = 1.0 / (nt * nt)
+    L[:ns, ns:] = -1.0 / (ns * nt)
+    L[ns:, :ns] = -1.0 / (ns * nt)
+    H = np.eye(n) - np.ones((n, n)) / n
+    XLX = X.T @ L @ X + 1.0 * np.eye(d)
+    XHX = X.T @ H @ X
+    evals, evecs = eigh(XHX, XLX)
+    k_use = min(k_out, d)
+    idx = np.argsort(np.real(evals))[::-1][:k_use]
+    W = np.real(evecs[:, idx])
+    if np.any(~np.isfinite(W)):
+        raise np.linalg.LinAlgError('TCA projection non-finite')
+    return (Xs @ W, Xt @ W)
+
+def hdp_tca_on_matrices(Xs, ys, Xt, src_name, tgt_name) -> np.ndarray:
+    k = min(K_DEFAULT, Xs.shape[1], Xt.shape[1])
+    Ps, Pt = tca_project(Xs, Xt, ys, k, src_name, tgt_name)
+    Ps = calibrate_components(Ps, Xs)
+    Pt = calibrate_components(Pt, Xt)
+    scores, _ = select_C_and_predict(Ps, ys, Pt, seed=SEED)
+    return scores
+
+def aligned_topk_for_tca(src, tgt, Xsrc, Xtgt):
+    abs_s = np.array([abs(safe_spearman(Xsrc[:, j], src['y'])) for j in range(Xsrc.shape[1])])
+    cent_t = feature_centrality(Xtgt)
+    k = min(K_DEFAULT, Xsrc.shape[1], Xtgt.shape[1])
+    s_top = top_k_indices(abs_s, k)
+    t_top = top_k_indices(cent_t, k)
+    signs = np.array([1.0 if safe_spearman(Xsrc[:, j], src['y']) >= 0 else -1.0 for j in s_top])
+    return (Xsrc[:, s_top] * signs, Xtgt[:, t_top])
+
+def hdp_tca(src, tgt) -> np.ndarray:
+    Xs, Xt = aligned_topk_for_tca(src, tgt, src['X_rank'], tgt['X_rank'])
+    return hdp_tca_on_matrices(Xs, src['y'], Xt, src['project'], tgt['project'])
+
+def hdp_size_residual_tca(src, tgt) -> np.ndarray:
+    Xs, Xt = aligned_topk_for_tca(src, tgt, src['X_resid'], tgt['X_resid'])
+    return hdp_tca_on_matrices(Xs, src['y'], Xt, src['project'] + '_resid', tgt['project'] + '_resid')
+
+def cluster_features(X: np.ndarray, k: int) -> list[list[int]]:
+    p = X.shape[1]
+    if p <= k:
+        return [[j] for j in range(p)]
+    C = np.corrcoef(X, rowvar=False)
+    C = np.nan_to_num(np.abs(C), nan=0.0, posinf=0.0, neginf=0.0)
+    D = np.clip(1.0 - C, 0.0, 2.0)
+    np.fill_diagonal(D, 0.0)
+    condensed = squareform(D, checks=False)
+    Z = linkage(condensed, method='average')
+    labels = fcluster(Z, t=k, criterion='maxclust')
+    clusters: dict[int, list[int]] = defaultdict(list)
+    for j, lab in enumerate(labels):
+        clusters[int(lab)].append(j)
+    return [clusters[key] for key in sorted(clusters)]
+
+def hdp_fesch(src, tgt) -> np.ndarray:
+    Xs, Xt = (src['X_rank'], tgt['X_rank'])
+    k = min(K_DEFAULT, Xs.shape[1], Xt.shape[1])
+    s_clusters = cluster_features(Xs, k)
+    t_clusters = cluster_features(Xt, k)
+    s_reps, t_reps = ([], [])
+    for cl in s_clusters:
+        scores = [src['abs_corr'][j] for j in cl]
+        s_reps.append(cl[int(np.argmax(scores))])
+    for cl in t_clusters:
+        cents = []
+        for j in cl:
+            if len(cl) == 1:
+                cents.append(tgt['centrality'][j])
+            else:
+                sub = np.abs(np.corrcoef(Xt[:, cl], rowvar=False))
+                sub = np.nan_to_num(sub, nan=0.0)
+                idx = cl.index(j)
+                if sub.ndim < 2:
+                    cents.append(tgt['centrality'][j])
+                else:
+                    cents.append(float(np.mean(np.delete(sub[idx], idx))))
+        t_reps.append(cl[int(np.argmax(cents))])
+    Zs = zscore_cols(src['X_raw'][:, s_reps])
+    Zt = zscore_cols(tgt['X_raw'][:, t_reps])
+    pmat = np.zeros((len(s_reps), len(t_reps)), dtype=float)
+    for i in range(len(s_reps)):
+        for j in range(len(t_reps)):
+            try:
+                _, pval = ks_2samp(Zs[:, i], Zt[:, j])
+                pmat[i, j] = 0.0 if pval is None or np.isnan(pval) else float(pval)
+            except Exception:
+                pmat[i, j] = 0.0
+    r, c = hungarian_max_weight(pmat)
+    s_cols = np.array(s_reps)[r]
+    t_cols = np.array(t_reps)[c]
+    signs = np.sign(src['signed_corr'][s_cols])
+    signs = np.where(signs == 0, 1.0, signs)
+    scores, _ = select_C_and_predict(src['X_rank'][:, s_cols] * signs, src['y'], tgt['X_rank'][:, t_cols], seed=SEED)
+    return scores
+
+def hdp_random_lr(src, tgt) -> np.ndarray:
+    k = min(K_DEFAULT, src['X_rank'].shape[1], tgt['X_rank'].shape[1])
+    acc = np.zeros(tgt['n_files'], dtype=float)
+    n_ok = 0
+    for rep in range(N_RANDOM_REPEATS):
+        rng = stable_rng(src['project'], tgt['project'], 'random', salt=rep)
+        s_idx = rng.choice(src['X_rank'].shape[1], size=k, replace=False)
+        t_idx = rng.choice(tgt['X_rank'].shape[1], size=k, replace=False)
+        signs = np.sign(src['signed_corr'][s_idx])
+        signs = np.where(signs == 0, 1.0, signs)
+        sc, _ = select_C_and_predict(src['X_rank'][:, s_idx] * signs, src['y'], tgt['X_rank'][:, t_idx], seed=SEED + rep)
+        acc += sc
+        n_ok += 1
+    return acc / max(n_ok, 1)
+
+MODEL_FUNCS = {'HDP_Random_LR': lambda s, t: (hdp_random_lr(s, t), False), 'HDP_KS_Nam': lambda s, t: hdp_ks_nam(s, t), 'HDP_Spearman': lambda s, t: (hdp_spearman(s, t), False), 'HDP_Construct': lambda s, t: (hdp_construct(s, t), False), 'HDP_PCA': lambda s, t: (hdp_pca(s, t), False), 'HDP_CORAL': lambda s, t: (hdp_coral(s, t), False), 'HDP_CCA_Plus': lambda s, t: (hdp_cca_plus(s, t), False), 'HDP_TCA': lambda s, t: (hdp_tca(s, t), False), 'HDP_FeSCH': lambda s, t: (hdp_fesch(s, t), False), 'HDP_SizeResidual_TCA': lambda s, t: (hdp_size_residual_tca(s, t), False)}
+
+def process_target(tgt_index: int) -> dict:
+    tgt = DATASETS[tgt_index]
+    exceptions = {m: 0 for m in HDP_TRANSFER_MODELS}
+    attempts = {m: 0 for m in HDP_TRANSFER_MODELS}
+    exception_msgs = []
+    ks_fallback = 0
+    pair_rows = []
+    sign_rows = []
+    metrics_by_model = {}
+    metrics_by_model['ManualDown_Size'] = eval_all_metrics(tgt['loc'], tgt['y'], tgt['loc'], tgt['p_idx'], tgt['n_idx'])
+    metrics_by_model['SingleMetric_Complexity'] = eval_all_metrics(tgt['cc_vals'], tgt['y'], tgt['loc'], tgt['p_idx'], tgt['n_idx'])
+    clami_sc, clami_relax = clami_scores(tgt['X_rank'])
+    metrics_by_model['CLAMI'] = eval_all_metrics(clami_sc, tgt['y'], tgt['loc'], tgt['p_idx'], tgt['n_idx'])
+    sources = [d for d in DATASETS if d['family'] != tgt['family']]
+    accum = {m: np.zeros(tgt['n_files'], dtype=float) for m in HDP_TRANSFER_MODELS}
+    valid_n = {m: 0 for m in HDP_TRANSFER_MODELS}
+    k_sign = min(K_DEFAULT, tgt['X_rank'].shape[1])
+    t_top_c = top_k_indices(tgt['centrality'], k_sign)
+    within_flip = float(np.mean(np.sign(tgt['marg_vec']) != np.sign(tgt['cond_vec']))) if len(tgt['marg_vec']) else 0.0
+    for src in sources:
+        k = min(K_DEFAULT, src['X_rank'].shape[1], tgt['X_rank'].shape[1])
+        s_top = top_k_indices(src['abs_corr'], k)
+        t_top = top_k_indices(tgt['centrality'], k)
+        marg_agree = float(np.mean(np.sign(src['marg_vec'][s_top]) == np.sign(tgt['marg_vec'][t_top])))
+        cond_flip = float(np.mean(np.sign(src['cond_vec'][s_top]) != np.sign(tgt['cond_vec'][t_top])))
+        sign_rows.append({'source_family': src['family'], 'source_project': src['project'], 'target_family': tgt['family'], 'target_project': tgt['project'], 'marginal_sign_agreement': marg_agree, 'conditional_sign_flip_rate': cond_flip, 'within_target_loc_control_flip_rate': within_flip})
+        pair_row = {'source_family': src['family'], 'source_project': src['project'], 'target_family': tgt['family'], 'target_project': tgt['project'], 'n_source': int(src['n_files']), 'n_target': int(tgt['n_files']), 'k': int(k), 'ks_fallback': 0}
+        for m in HDP_TRANSFER_MODELS:
+            attempts[m] += 1
+            try:
+                out = MODEL_FUNCS[m](src, tgt)
+                if m == 'HDP_KS_Nam':
+                    sc, fb = out
+                    if fb:
+                        ks_fallback += 1
+                        pair_row['ks_fallback'] = 1
+                else:
+                    sc, _fb = out
+                if len(sc) != tgt['n_files'] or np.all(~np.isfinite(sc)):
+                    raise ValueError(f'{m} produced invalid scores')
+                sc = np.nan_to_num(np.asarray(sc, dtype=float), nan=0.0, posinf=1.0, neginf=0.0)
+                accum[m] += percentile_rank_normalize(sc)
+                valid_n[m] += 1
+                if len(tgt['p_idx']) > 0:
+                    diff = sc[tgt['p_idx']] - sc[tgt['n_idx']]
+                    pair_row[f'{m}_auc_paired'] = float(np.mean(diff > 0) + 0.5 * np.mean(diff == 0))
+                else:
+                    pair_row[f'{m}_auc_paired'] = float('nan')
+            except Exception as exc:
+                exceptions[m] += 1
+                exception_msgs.append(f"{src['project']}->{tgt['project']} | {m}: {type(exc).__name__}: {exc}")
+                pair_row[f'{m}_auc_paired'] = float('nan')
+        pair_rows.append(pair_row)
+    for m in HDP_TRANSFER_MODELS:
+        if valid_n[m] == 0:
+            exceptions[m] += 1
+            exception_msgs.append(f"NO_VALID_SOURCE | {tgt['project']} | {m}")
+            metrics_by_model[m] = eval_all_metrics(np.zeros(tgt['n_files']), tgt['y'], tgt['loc'], tgt['p_idx'], tgt['n_idx'])
+        else:
+            ens = accum[m] / float(valid_n[m])
+            metrics_by_model[m] = eval_all_metrics(ens, tgt['y'], tgt['loc'], tgt['p_idx'], tgt['n_idx'])
+    return {'family': tgt['family'], 'project': tgt['project'], 'n_files': int(tgt['n_files']), 'n_pairs': int(tgt['n_pairs']), 'metrics_by_model': metrics_by_model, 'clami_relax': int(clami_relax), 'ks_fallback': int(ks_fallback), 'n_sources': int(len(sources)), 'valid_n': valid_n, 'exceptions': exceptions, 'attempts': attempts, 'exception_msgs': exception_msgs, 'pair_rows': pair_rows, 'sign_rows': sign_rows, 'within_flip': within_flip}

@@ -1,0 +1,31 @@
+\begin{table*}[tp]\centering
+\caption{Matched Jina comparison. Within each row the two fits share a 2,048-token limit, split, scoring head design, penalty and selection rule. Differences subtract the frozen control from LoRA in percentage points. The last column counts pairs receiving higher, unchanged or lower win credit under LoRA.}
+\label{t:paired63}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrcr@{}}\toprule
+Loss & Seed & Pairs & Repos. & Epochs & Frozen & LoRA & Change & 95\% interval & Higher / same / lower\\\midrule
+\multicolumn{10}{@{}l}{\textit{A. All external pairs}}\\
+Base & 42 & 240 & 24 & 4 / 3 & 0.5333 & 0.5417 & $ +0.83$ & $[-1.25,+2.92]$ & 6 / 230 / 4\\
+Base & 1024 & 240 & 24 & 4 / 7 & 0.5667 & 0.5583 & $ -0.83$ & $[-4.17,+2.50]$ & 7 / 224 / 9\\
+Base & 2026 & 240 & 24 & 3 / 3 & 0.5500 & 0.5417 & $ -0.83$ & $[-3.33,+1.25]$ & 2 / 234 / 4\\
+Base & ensemble & 240 & 24 & -- & 0.5667 & 0.5750 & $ +0.83$ & $[-1.25,+2.92]$ & 4 / 234 / 2\\
+\addlinespace
++P & 42 & 240 & 24 & 3 / 4 & 0.5125 & 0.5250 & $ +1.25$ & $[-2.50,+4.58]$ & 9 / 225 / 6\\
++P & 1024 & 240 & 24 & 8 / 4 & 0.5792 & 0.5625 & $ -1.67$ & $[-6.25,+2.50]$ & 9 / 218 / 13\\
++P & 2026 & 240 & 24 & 4 / 4 & 0.5125 & 0.5208 & $ +0.83$ & $[-0.83,+2.50]$ & 3 / 236 / 1\\
++P & ensemble & 240 & 24 & -- & 0.5625 & 0.5583 & $ -0.42$ & $[-2.92,+2.50]$ & 5 / 229 / 6\\
+\midrule
+\multicolumn{10}{@{}l}{\textit{B. Neither file truncated}}\\
+Base & 42 & 51 & 19 & 4 / 3 & 0.6275 & 0.6667 & $ +3.92$ & $[+0.00,+9.76]$ & 2 / 49 / 0\\
+Base & 1024 & 51 & 19 & 4 / 7 & 0.4510 & 0.5098 & $ +5.88$ & $[-4.17,+15.91]$ & 5 / 44 / 2\\
+Base & 2026 & 51 & 19 & 3 / 3 & 0.6078 & 0.6078 & $ +0.00$ & $[+0.00,+0.00]$ & 0 / 51 / 0\\
+Base & ensemble & 51 & 19 & -- & 0.5490 & 0.5686 & $ +1.96$ & $[+0.00,+5.56]$ & 1 / 50 / 0\\
+\addlinespace
++P & 42 & 51 & 19 & 3 / 4 & 0.5882 & 0.6471 & $ +5.88$ & $[+0.00,+10.20]$ & 3 / 48 / 0\\
++P & 1024 & 51 & 19 & 8 / 4 & 0.4902 & 0.5294 & $ +3.92$ & $[+0.00,+10.96]$ & 3 / 47 / 1\\
++P & 2026 & 51 & 19 & 4 / 4 & 0.5490 & 0.5490 & $ +0.00$ & $[+0.00,+0.00]$ & 0 / 51 / 0\\
++P & ensemble & 51 & 19 & -- & 0.5098 & 0.5490 & $ +3.92$ & $[-3.45,+12.50]$ & 3 / 47 / 1\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.95\textwidth}\footnotesize
+Epochs list frozen then adapted checkpoints. Ensembles average standardized file scores across the three seeds before scoring pairs. Panel B restricts evaluation after standardization. Intervals resample repositories jointly for both methods, retaining their pair counts (50,000 draws, seed 42). These marginal intervals condition on the fitted models and do not measure variation over new training samples.
+\end{minipage}\end{table*}

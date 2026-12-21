@@ -1,0 +1,24 @@
+{
+  "hashes": {
+    "modern_sod_bench_pairs.csv": "168958533a50c4f06e735e5dc682daf9e770b6d399c3d487970f94bea8fa6508",
+    "p1c_manual_label_audit_60pairs_finalized.csv": "9d4ba991d9d3ed5a53ea25d686cc78daefbce097ac57aba645670dd433674386",
+    "holdout2_pairs.csv": "e92b065e5fce3bfeb940a8d850b0f89915e8ab3050c015b51c2fdaffd634ab72",
+    "holdout2_blind_audit_32pairs_annotated.csv": "0b5cd90792fc1bcc2fb54d77dc3853ed08136bc947d1b7f2aa74b72c0fd2ff7e",
+    "p1_common.py": "e0d7d00ea62415d7af091f3317c516187c02aaadd624de73e4848a267fdf91af",
+    "run_p1c_postfix_core_and_audit_export.py": "53e144e50b44f314adb7f7d5cc2492e785165d7efd97e1e911ab8cf1dddaccf7"
+  },
+  "substrings": [
+    "warning",
+    "unused",
+    "unnecessary",
+    "typo",
+    "format",
+    "style",
+    "lint",
+    "javadoc",
+    "import",
+    "cleanup",
+    "refactor",
+    "deprecat"
+  ]
+}

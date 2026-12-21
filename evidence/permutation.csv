@@ -1,0 +1,5 @@
+scope,k,q95,exceeded,comparisons
+all,28,6.756410256410256,7,378
+exclude_fixed,27,6.487179487179487,6,351
+exclude_proxies,26,6.217948717948718,7,325
+exclude_fixed_and_proxies,25,5.935897435897436,7,300

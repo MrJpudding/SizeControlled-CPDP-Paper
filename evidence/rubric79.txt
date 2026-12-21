@@ -1,0 +1,8 @@
+Operational summary of the review instructions (English, reconstructed).
+Review the isolated before/after change to the touched file. Record evidence status, one category, a brief rationale and any identifying cue. Do not infer the status of the other file. Original assignments, randomization keys and completed forms are restricted.
+1 clear_fix: evidence of correction of faulty behavior, such as a boundary, null, resource or concurrency error.
+2 functional_change: changed behavior without evidence of correcting an error.
+3 non_functional: maintenance such as formatting, documentation, unused imports or behavior-preserving refactoring.
+4 mixed: a clear fix plus substantial unrelated edits.
+5 insufficient_evidence: the isolated change does not distinguish these possibilities. Retain in agreement calculations. A missing packet is a delivery problem, not category 5.
+Two independent initial forms. Keep agreements. For each disagreement, present the same change with a fresh identifier and no earlier ratings to a third reviewer. Accept any of the five categories. Do not use the older 32 consensus decisions as initial votes.

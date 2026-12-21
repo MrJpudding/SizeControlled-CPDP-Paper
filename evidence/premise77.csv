@@ -1,0 +1,4 @@
+cohort,n,repos,files_cut,pairs_cut,strong,relaxed,changed,gain,loss,delta,lo,hi,strong_first,strong_inconsistent,strong_ties,strong_rawties,relaxed_first,relaxed_inconsistent,relaxed_ties,relaxed_rawties
+H1,80,8,158,80,0.4625,0.45,13,6,7,-0.0125,-0.1,0.075,0.1625,72,0,0,0.1625,68,0,0
+H2,160,16,307,157,0.49375,0.475,31,14,17,-0.01875,-0.075,0.0375,0.265625,137,0,0,0.3,132,0,0
+Pooled,240,24,465,237,0.48333333333333334,0.4666666666666667,44,20,24,-0.016666666666666666,-0.0625,0.029166666666666667,0.23125,209,0,0,0.25416666666666665,200,0,0

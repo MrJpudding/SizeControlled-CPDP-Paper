@@ -1,0 +1,9 @@
+shared_set,scope,n_pairs_total,n_pairs,pct_pairs,n_repos,n_shorter,n_longer,pct_shorter,n_java,n_python,sloc_min,sloc_median,sloc_max,sample_status
+all5_shared_untruncated,dev21,200,0,0.0,0,0,0,,0,0,,,,zero_sample
+all5_shared_untruncated,H1,80,0,0.0,0,0,0,,0,0,,,,zero_sample
+all5_shared_untruncated,H2,160,0,0.0,0,0,0,,0,0,,,,zero_sample
+all5_shared_untruncated,Pooled,240,0,0.0,0,0,0,,0,0,,,,zero_sample
+non_codet5_4_shared_untruncated,dev21,200,62,31.0,19,32,30,51.61290322580645,35,27,40.0,81.5,164.0,ok_k_ge_8
+non_codet5_4_shared_untruncated,H1,80,12,15.0,7,6,6,50.0,8,4,49.0,96.5,180.0,low_repo_k_lt_8
+non_codet5_4_shared_untruncated,H2,160,38,23.75,12,20,18,52.63157894736842,30,8,32.0,86.0,195.0,ok_k_ge_8
+non_codet5_4_shared_untruncated,Pooled,240,50,20.833333333333332,19,26,24,52.0,38,12,32.0,87.5,195.0,ok_k_ge_8

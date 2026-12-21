@@ -1,0 +1,190 @@
+{
+  "bundled_input_sha256": {
+    "feature_groups.npz": "b4440a6e09941e9da1ff140b705aa74e666e466199aeb62573e45a43106e9cee",
+    "inputs/p04/p0_4_rerun_manifest_sha256.json": "3533cd5dceb7ddc292160072831fe26d338979870ae0567667eb3409cf6133eb",
+    "inputs/r/01_sealed_legacy_and_core/results_v15/stage1_matched_pairs_detail.csv": "820fe036f9753a188cbcc042fe7b6a7bb7cd6af78331731d03c2a979e346a0b5",
+    "matched46_protocol.txt": "aaf3db79fcb44db61ca35041cff9f34017880169b6c4f70ff92bda2d1d7d6205",
+    "modules.npz": "be9ad2061804ffe358efcb26025cee52605ae31323d360a6452c51b095812d1d",
+    "native44_index.csv": "71ca97deefd9261a44113b5f4235e70da0627a09fc7e448e8bcc899ebb576901"
+  },
+  "data_verification": {
+    "all_arff_loc_x_groups_matched_feature_groups_npz": true,
+    "all_arff_y_matched_modules_npz": true,
+    "edges_csv_matched_native44_index": true,
+    "loc_const_releases": 0,
+    "n_modules": 129962,
+    "n_parents": 39,
+    "n_releases": 75,
+    "n_total_feature_columns": 1866,
+    "resid_float_order_inversions": 0,
+    "resid_float_tie_collisions": 0,
+    "zero_var_columns": {
+      "rank": 0,
+      "raw": 0,
+      "resid": 0
+    }
+  },
+  "edge_support": {
+    "min_sources_per_target_1feat": 5,
+    "min_sources_per_target_all": 9,
+    "min_sources_per_target_mfeat": 2,
+    "n_multi_feature_edges": 647,
+    "n_shared_edges": 1645,
+    "n_single_feature_edges": 998,
+    "n_total_legal_edges": 2916,
+    "targets_covered_1feat": 75,
+    "targets_covered_all": 75,
+    "targets_covered_mfeat": 75
+  },
+  "external_arff_sha256": {
+    "AEEEM/EQ": "d4433fef062f33a78551349267608862763cdd8376feebc8df6842e66b8f303c",
+    "AEEEM/JDT": "b03e431965df074621583b77eceb0bb3e8ef361b44f83ab71b0e45c39fffdd7d",
+    "AEEEM/LC": "335da8f1d8d8f6e7be6e2fd2a79d27a80aea0fdd6c425d21329482c4202fa44c",
+    "AEEEM/ML": "37fc21f7a1c6e745c5a7501e7202451e08e1c533dba588c5abc80daf85df12fc",
+    "AEEEM/PDE": "a832611605eb4255e2f754b8c1cbf9123cdd40c5c67ec2c9439d9088e19dc916",
+    "NASA/CM1": "e336f4756c577f8701febb861df56db1547ce3b78ee985491f0ccd618383cd84",
+    "NASA/JM1": "6b527ce4c9664eb32c80be41d15b25b1fc507b01f70afd286eb0f68cf44731b1",
+    "NASA/KC1": "791c3765e4002cbb042b2d52904e39431f2a0b7f275dc6befd44345ffbda3a78",
+    "NASA/KC3": "58264da5a073a04064e0e3dbd714ccc0c7a332784c9dcd1102cd70d07d3e1e84",
+    "NASA/MC1": "6386531217a2e9b862170e01e0efb1076fa0aca70e9d82da65b135526debed9f",
+    "NASA/MC2": "4d2fd13c7f4a909de0e6dbd578dc923ca52a887eb8c29c8de8a34b78b5b62352",
+    "NASA/MW1": "6ee2c8341d4c4313e0cea912d0666760c99c47fa41fee9044fe79341acd294b6",
+    "NASA/PC1": "c73f74cb3ca20fc17214e5a9e69756efe4f400e9c460021b3ff44cc6b2eef744",
+    "NASA/PC2": "9ce4572fd9002752aaceea06262e3bfb8e83d4e1f105719fdf2792b631f8667f",
+    "NASA/PC3": "4f0ae54eb1376822c8780874485904c49cf8dd9f68c1f145107f6d41bda93f99",
+    "NASA/PC4": "0ff3f21260932c20d9bbae5d56959e678634c16f91715052e88445a8a3d9e4f1",
+    "NASA/PC5": "45d0c370a7fc8470106df83dc658a6d7de1b59acf2cc276d943e0326c47d879d",
+    "PROMISE/ant-1.3": "de8dcf36f1f8e65ed58a71db60e5e034d2be3ff65ec19f1e57fb44b0371e3c94",
+    "PROMISE/ant-1.4": "2eff41b80f3377bfadfb829323ada2700b4d708e016f2024725bd11a0860384c",
+    "PROMISE/ant-1.5": "9264516be9189ebf7b1b7f74120af68ca9f19299cfc1b725ff606911b65c536e",
+    "PROMISE/ant-1.6": "a269a48d7f1ad6d68dc1518a2e905b6f02dbfc6050bb7b4678264ed24bbc192d",
+    "PROMISE/ant-1.7": "822f080341a8c1b8caa3f9045bdcda3658e2aa294890a150137fb13f7599ef64",
+    "PROMISE/arc": "ecdf340c1f1f93ebe345ea22cdeae3dfd20d53a1e5a4d5f9d38493385b047d14",
+    "PROMISE/camel-1.0": "86cbc2cfc17cef464b5cc482d4bd9962444539e223cd11f96023ad7a5a4f219b",
+    "PROMISE/camel-1.2": "4dc78fb0b1865df293adc4e709a659a3c49c7cf8e2a9e8c84bffecffb95d9b2e",
+    "PROMISE/camel-1.4": "8cdc0b748644429f91367ada4dd60dfeffce30d55bedfbe57d51ce363a9650ee",
+    "PROMISE/camel-1.6": "e84455d16ebe92072dd35bc0bfd3817f52681cb1bb26e941f2f54707114502c1",
+    "PROMISE/ivy-1.1": "ed48796edda824351b41639ed09d463006167466114f9c625c6e960f40330f35",
+    "PROMISE/ivy-1.4": "247c0a53c950fcec97067db34ebde55e7a80e761f134f4a6e0d06b3afe61468c",
+    "PROMISE/ivy-2.0": "27f192a744b471132abb9d84042cf5dc5084b86eb17be0e54623129c9afd4ca0",
+    "PROMISE/jedit-3.2": "db655cc773626359f1a8affa9991f5ef336df2830527ac816af5ca7e57db584d",
+    "PROMISE/jedit-4.0": "cc94f95116068dae924eb30f77db442936c1b78b1fc173906b609865606be5e6",
+    "PROMISE/jedit-4.1": "235b4818228c5fc9e40258aed17f8df1b6e253d098ccb02303d2e9b03f117a2f",
+    "PROMISE/jedit-4.2": "52aa4545d9d2cecc86cabffd636c5bb4274f60dfb1c5ad1cb6e440c68134b22d",
+    "PROMISE/jedit-4.3": "38ecd682811bea42456131b1bc41d512c39ceb41373a4df15f680a7f4664cbf0",
+    "PROMISE/log4j-1.0": "8980c8ad98781d79ec5c418c7428994f5d07ce38abcfa8fea0156fe24acf8caf",
+    "PROMISE/log4j-1.1": "46e8969c8d989a2879d858d1c83b999b8c905dfee2a7fa625c1de25ab05b1d13",
+    "PROMISE/log4j-1.2": "cb9d4f8595db2ed3fc0497a7e2d1beb32f1cb73983ea29356dd69195ff130d84",
+    "PROMISE/lucene-2.0": "8f0da470e67fa6d4c42a85b018b03ff0a1d0c0f10a146a86c0661ff7a511a832",
+    "PROMISE/lucene-2.2": "9b73d0c49046345756c1bd6eb8dae57769e327758cb3e9c999dd980eb86891cf",
+    "PROMISE/lucene-2.4": "1c95ca7d1baae7a37a013f9b6eafcb4c131a7e46dd2d26fff701a8a1fba5c5d1",
+    "PROMISE/poi-1.5": "2ae4e9d09b0d7b12286b8a67156b6e7c1efa22fc377d30dd1e00dc92fbf7efe8",
+    "PROMISE/poi-2.0": "70c00d3494806d261233ab3703573087134400269c6d76d5d11cc43f8b924ca1",
+    "PROMISE/poi-2.5": "0957f3d3ca31c86f5a309b2c3089096e0f5b14c471f861f2b05f83040cedccc5",
+    "PROMISE/poi-3.0": "24a8020504fb66a2fe399cdea50ad2a0f360950cb7e795374e25d2b9fb2fe140",
+    "PROMISE/prop-1": "207a27f07ba0c64c6ce5b19d05689ba3a02499a14b4effee9f232c1e1644d4a8",
+    "PROMISE/prop-2": "bcfcc451f4b5f42b2c70e34336b1a5552e6041a1bf165036021885031a59b495",
+    "PROMISE/prop-3": "1ae1ce200c3ba9fe7d3249e9235826569ecb9d1a7b0d4228607c42b6763070f8",
+    "PROMISE/prop-4": "257c82b38f14403de38f2164b1b0b2b06393f1a52fff6cc657bef8ed2a756220",
+    "PROMISE/prop-5": "c692b4c013fd345e7a472f1e0ba9aeaf020505590fe28685bbcfc1533849cf26",
+    "PROMISE/prop-6": "8046ba3c549ce815014b9deffab865c4f562688fc9454d2da5a390d6cbc824bf",
+    "PROMISE/redktor": "dcde87c5205340ae72ebe9653f43e1f8259faa093cc17bf840288e1c48b82c0f",
+    "PROMISE/synapse-1.0": "d414efffffaa0c189ba43b4d39279a1e7c1cfe1a1e0b1f7977ec92182b43eb3f",
+    "PROMISE/synapse-1.1": "4472249a006765d96609d776f83d22e5c75e8e03beb7c128e94e1fdec00a250a",
+    "PROMISE/synapse-1.2": "9d69ab1081a64ba1e622086c6bc46070423603dd468cc08fb0eacdaa207072c7",
+    "PROMISE/tomcat": "ec30475f7f5ae875c0cc9da3505b3792bf4ce4715d6283c8121dbd4f7fdbac2f",
+    "PROMISE/velocity-1.4": "806c4436a6f3b2f57ac24c48d12baca83b6e9ed70c278cd468907b548c8929d2",
+    "PROMISE/velocity-1.5": "b5f2fff3ba8431eaaad1f0fcef8b474cb0dcd3efbb46fede075d7831a22987d8",
+    "PROMISE/velocity-1.6": "3b438f5d28d56f6cdab5be263adaec3c2b62fd30837e7f059b8ab6b5c58a2d2e",
+    "PROMISE/xalan-2.4": "865546d211b5675a461c788ae5b60404514d0b9a90bc625060584374699e08b1",
+    "PROMISE/xalan-2.5": "ef4fad7db2e4848625ee267bd946937c2fc0c94efe6a39f9c59cf79d0594b315",
+    "PROMISE/xalan-2.6": "349ad30105e33f323f9642c1c55150af29ab4f35557a050df8b77f399d17ab69",
+    "PROMISE/xalan-2.7": "068aed3348310b1b43dd103fc69c28b31b3b1c2b446b0e6c4679830ecac14e2d",
+    "PROMISE/xerces-1.2": "55e4d2f85ec18f0754d15fa334f5fa9e265a9582cd92b1537387c030065ccd18",
+    "PROMISE/xerces-1.3": "a2347fcedfe0b14be05f300b87326722ac696d71cabb90d302fa0cdf82492ceb",
+    "PROMISE/xerces-1.4": "520a3baa228845dc9657605ee83c1bec769885d12e81dc5371ab2a63fabbc4b8",
+    "PROMISE/xerces-init": "86a0f00164aaba7ed66907fb5d2b1c9b36cb9daba59f1a1f7889092ccb632cde",
+    "RELINK/Apache": "277e40d6c88efbb6580483e28330eb4d5b74d90108544ae200791ace93c9e0d1",
+    "RELINK/Safe": "3b92c87a735e8de4db99e6aea813f8c54cb1a3f64e0540817dbf08441304fd5e",
+    "RELINK/Zxing": "198819aaa0867d0b1a1e3f803daa90331de5fecadd9431c598297d3f453b3902",
+    "SOFTLAB/ar1": "bc40a31f3e2c7bce4176aee59522489fbc1340a6042c69d76220a3c3e279fe52",
+    "SOFTLAB/ar3": "5088ee150d0b175a3cc1025496f2a1417402436da43d69c67df7e3fb855c5b7b",
+    "SOFTLAB/ar4": "6d697f63c50913bbe2c1e01eab608501386dcd4467d146167a364280526e4aeb",
+    "SOFTLAB/ar5": "5e25ce8c74587cd50d08db6f0b15c6bca515d04ffb94e53ffd76e0060e19a2fd",
+    "SOFTLAB/ar6": "3fe81e328067ef567ceacee67d8e043eeb5fd21d91ef0c47d20c2fb97bc65016"
+  },
+  "external_edges_csv_sha256": "597a36cc876997d0204a9b8a4056f17aa64d56ba09746dfc8531cc8435d3b7d7",
+  "fit_stats": {
+    "constant_edges_strict": {
+      "LR_rank": 0,
+      "LR_raw": 0,
+      "LR_resid": 0,
+      "RF_rank": 38,
+      "RF_raw": 42,
+      "RF_resid": 1
+    },
+    "constant_edges_tol1e12": {
+      "LR_rank": 0,
+      "LR_raw": 0,
+      "LR_resid": 0,
+      "RF_rank": 38,
+      "RF_raw": 42,
+      "RF_resid": 1
+    },
+    "fit_failures": [],
+    "fit_warnings": [],
+    "lr_max_iter_observed": {
+      "rank": 18,
+      "raw": 19,
+      "resid": 15
+    },
+    "n_fit_failures": 0,
+    "n_fit_warnings": 0,
+    "total_unique_fits_per_model": 1062,
+    "unique_fit_keys_by_repr": {
+      "rank": 354,
+      "raw": 354,
+      "resid": 354
+    }
+  },
+  "input_representations": {
+    "rank": "per-release, per-column exact average midrank divided by N (ties preserved bit-for-bit via Fraction)",
+    "raw": "raw cleaned matched columns from prepared ARFF tables (reproducible via evidence/hdp/prepare.py)",
+    "resid": "per-release, per-column exact OLS residual with intercept of rank/N on LOC rank/N via exact integer numerator K_i = Y_i*Sxx - X_i*Sxy mapped via Fraction(K_i, 2*N*Sxx); zero variance retained as constant 0.0"
+  },
+  "models": {
+    "LR": {
+      "class": "sklearn.linear_model.LogisticRegression",
+      "params": {
+        "C": 1,
+        "class_weight": null,
+        "max_iter": 2000,
+        "random_state": 42,
+        "solver": "lbfgs"
+      }
+    },
+    "RF": {
+      "class": "sklearn.ensemble.RandomForestClassifier",
+      "params": {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": 1.0,
+        "min_samples_leaf": 10,
+        "n_estimators": 64,
+        "n_jobs": 1,
+        "random_state": 42
+      }
+    }
+  },
+  "protocol": "v46_posthoc_raw_matched_feature_classifier_and_representation_stress_test",
+  "protocol_file": "matched46_protocol.txt",
+  "scaler": "sklearn.preprocessing.StandardScaler (fitted strictly on source matched columns only)",
+  "scope_disclaimer": "Swaps classifier family and input representation on the authors' frozen 1,645-edge HDP matched-feature support (GainRatio, KS matching, and source selection unchanged). Not a native algorithm ranking, not mixed into the frozen 9-rule or 28-entry panels, and supports neither complete size removal nor causal inference.",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "python": "3.11.3",
+    "scikit_learn": "1.5.0",
+    "scipy": "1.15.2"
+  }
+}

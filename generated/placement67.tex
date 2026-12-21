@@ -1,0 +1,10 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{Exact-length comparisons with two choices of weights. All columns use the same 12,698 supported positives from 74 releases and 38 parents.}\label{t:placement67}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrr@{}}\toprule
+Rule & Equal comparisons & Equal positives & Change (pp)\\\midrule
+Random LR & $0.5309\;[0.4732,0.5831]$ & $0.5119\;[0.4588,0.5594]$ & $-1.90\;[-4.32,+0.51]$\\
+Target rank & $0.5272\;[0.4689,0.5798]$ & $0.5069\;[0.4520,0.5554]$ & $-2.03\;[-4.51,+0.44]$\\
+Paired gap (pp) & $+0.36\;[-0.77,+1.77]$ & $+0.49\;[-0.67,+1.91]$ & $+0.13\;[-0.24,+0.47]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.94\textwidth}\footnotesize Equal comparisons weights each of the 906,833 pairs equally within its release. Equal positives first averages the comparisons for each positive. The gap subtracts target rank from Random LR. The change subtracts the first weighting from the second. Intervals resample parents jointly.\end{minipage}
+\end{table*}

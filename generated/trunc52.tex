@@ -1,0 +1,47 @@
+\begin{table*}[!t]
+\centering
+\begin{threeparttable}
+\caption{Post-hoc pairwise truncation stratification on Pooled-24 (240 pairs, 24 repositories) using the common $2\times 2$ ablation rerun scores across the five frozen single-prefix caches. Equal-repository accuracies, MLP $R{+}P{-}\text{Base}$ paired shifts (pp, 50,000-draw seed-42 repo bootstrap 95\% CIs only when $K\ge 8$), and Linear concatenated file-level signed Pearson $r$ against full-file $\log\text{SLOC}$.}
+\label{t:trunc52}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llcrccccc@{}}
+\toprule
+\textbf{Encoder (limit)} & \textbf{Stratum} & \textbf{Pairs (Sh/Lg)} & \textbf{$K$} & \textbf{SLOC} & \textbf{Lin Base / $R{+}P$} & \textbf{MLP Base / $R{+}P$} & \textbf{MLP $R{+}P{-}$Base (pp)} & \textbf{Lin $r$: Base $\to$ $R{+}P$} \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{Panel A. Per-backbone three-stratum partition on Pooled-24 (neither / single-side / both truncated)}} \\
+\midrule
+CodeT5+ (512) & Neither & 0 (0/0) & 0 & --- & --- & --- & --- & --- \\
+ & Single & 1 (0/1) & 1$^\dagger$ & 32--35 & 1.000 / 1.000 & 1.000 / 0.000 & $-$100.00 (n/a) & --- \\
+ & Both & 239 (120/119) & 24 & 40--1834 & 0.553 / 0.536 & 0.515 / 0.486 & $-$2.92 [$-$6.25, +0.83] & $-$0.043 $\to$ $-$0.010 \\
+\addlinespace[2pt]
+Jina-v2 (4096) & Neither & 125 (67/58) & 24 & 32--412 & 0.505 / 0.500 & 0.491 / 0.500 & +0.92 [$-$4.26, +6.41] & +0.289 $\to$ $-$0.174 \\
+ & Single & 42 (14/28) & 21 & 84--591 & 0.563 / 0.524 & 0.444 / 0.371 & $-$7.30 [$-$18.41, 0.00] & $-$0.280 $\to$ $-$0.548 \\
+ & Both & 73 (39/34) & 22 & 211--1834 & 0.585 / 0.580 & 0.596 / 0.546 & $-$4.92 [$-$12.12, +1.44] & $-$0.279 $\to$ $-$0.561 \\
+\addlinespace[2pt]
+Qwen 1.5B (2048) & Neither & 60 (33/27) & 21 & 32--257 & 0.618 / 0.664 & 0.609 / 0.687 & +7.87 [+1.12, +15.34] & $-$0.168 $\to$ $-$0.455 \\
+ & Single & 25 (15/10) & 16 & 52--282 & 0.526 / 0.401 & 0.464 / 0.385 & $-$7.81 [$-$23.44, +3.12] & $-$0.481 $\to$ $-$0.663 \\
+ & Both & 155 (72/83) & 24 & 100--1834 & 0.563 / 0.552 & 0.541 / 0.531 & $-$1.02 [$-$5.53, +3.21] & $-$0.075 $\to$ $-$0.422 \\
+\addlinespace[2pt]
+Qwen 3B (2048) & Neither & 60 (33/27) & 21 & 32--257 & 0.707 / 0.707 & 0.656 / 0.653 & $-$0.28 [$-$10.77, +12.41] & $-$0.033 $\to$ $-$0.350 \\
+ & Single & 25 (15/10) & 16 & 52--282 & 0.531 / 0.531 & 0.604 / 0.573 & $-$3.12 [$-$18.75, +9.38] & $-$0.412 $\to$ $-$0.639 \\
+ & Both & 155 (72/83) & 24 & 100--1834 & 0.514 / 0.494 & 0.510 / 0.547 & +3.64 [$-$1.88, +9.33] & $-$0.060 $\to$ $-$0.406 \\
+\addlinespace[2pt]
+StarCoder2 (2048) & Neither & 50 (26/24) & 19 & 32--195 & 0.664 / 0.674 & 0.682 / 0.674 & $-$0.75 [$-$2.26, 0.00] & $-$0.121 $\to$ $-$0.387 \\
+ & Single & 26 (19/7) & 15 & 52--282 & 0.378 / 0.378 & 0.361 / 0.361 & 0.00 [$-$5.00, +5.00] & $-$0.355 $\to$ $-$0.565 \\
+ & Both & 164 (75/89) & 24 & 77--1834 & 0.590 / 0.567 & 0.562 / 0.536 & $-$2.57 [$-$6.80, +1.25] & $-$0.094 $\to$ $-$0.408 \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{Panel B. Shared-untruncated intersections on Pooled-24 (no backbone screening by performance)}} \\
+\midrule
+All 5 backbones & Shared & 0 (0/0) & 0 & --- & --- & --- & --- & --- \\
+Jina-v2 (4096) & 4-shared & 50 (26/24) & 19 & 32--195 & 0.478 / 0.487 & 0.550 / 0.569 & +1.88 [$-$5.01, +9.65] & +0.152 $\to$ $-$0.170 \\
+Qwen 1.5B (2048) & 4-shared &  &  &  & 0.611 / 0.662 & 0.618 / 0.690 & +7.21 [+1.32, +14.41] & $-$0.176 $\to$ $-$0.453 \\
+Qwen 3B (2048) & 4-shared &  &  &  & 0.675 / 0.675 & 0.710 / 0.694 & $-$1.63 [$-$18.92, +15.04] & $-$0.048 $\to$ $-$0.351 \\
+StarCoder2 (2048) & 4-shared &  &  &  & 0.664 / 0.674 & 0.682 / 0.674 & $-$0.75 [$-$2.26, 0.00] & $-$0.121 $\to$ $-$0.387 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item Strictly descriptive post-hoc stratification of already-inspected external pairs using cached single-prefix token counts (truncated iff $\text{tokens}>\text{max\_length}$; zero boundary equalities; zero pair-score ties across all cells). Sh/Lg gives shorter-/longer-fix pair counts; $\dagger$ marks $K<8$ supported repositories (descriptive point estimates only, no CI); ``---'' marks zero-sample cells or $n_{\text{files}}<3$ (insufficient for non-degenerate Pearson $r$). Across all 26 Pooled-24 head--stratum combinations with $K\ge 8$ (52 $R{-}\text{Base}$ and $R{+}P{-}\text{Base}$ contrasts), $R{-}\text{Base}$ equals $R{+}P{-}\text{Base}$ in 25/26 combinations (differing only on Qwen 3B MLP Both: $+2.95$ vs.\ $+3.64$~pp, both spanning zero), all 13/13 Linear $K\ge 8$ CIs span zero, and only Qwen 1.5B MLP Neither ($+7.87$~pp, $[+1.12, +15.34]$; 4-shared $+7.21$~pp, $[+1.32, +14.41]$) excludes zero unadjusted. MLP signed $r$ shifts negative under $R$ and $R{+}P$ in every non-empty stratum ($-.149$ to $-.652$ across the four non-CodeT5+ backbones). Strata co-vary sharply with SLOC range, language mix (e.g., 4-shared is 38 Java / 12 Python), directional balance, difficulty, and repository mix; differences cannot be attributed to truncation and do not constitute matched token budgets, independent validation, or full-context causal effects. Complete Dev-21/H1/H2/Pooled four-pattern coverage, all four conditions (Base, $R$, $P$, $R{+}P$), and $R{-}\text{Base}$ ledgers are bundled in the replication package.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}

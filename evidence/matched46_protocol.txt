@@ -1,0 +1,109 @@
+Post-Hoc Raw Matched-Feature Classifier and Input-Representation Protocol (v46)
+===============================================================================
+Fixed prior to model fitting. No hyperparameter tuning, no column screening by
+labels or results, and no dropping of constant or low-performing edges.
+
+1. SCOPE AND INTERPRETATION BOUNDARIES
+   - This experiment swaps the classifier family (linear vs. nonlinear) and
+     input representation on the authors' frozen HDP matched-feature support
+     (1,645 edges with nmatch > 0 from evidence/native44_index.csv).
+   - Source selection, GainRatio screening, and KS bipartite feature matching
+     are NOT re-learned.
+   - Strictly a post-hoc diagnostic experiment on the authors' frozen match
+     support: NOT a native algorithm ranking, NOT mixed into the frozen 9-rule
+     or 28-entry panels, does NOT promise complete elimination of size
+     dependence, and does NOT support causal inference.
+
+2. INPUTS AND PRE-FIT INTEGRITY VERIFICATION
+   - External read-only cleaned matrices (never bundled in distribution ZIP;
+     reproducible from raw 75-release tables via evidence/hdp/prepare.py):
+     75 ARFF files (<FAMILY>__<PROJECT>.arff) and edges.csv supplied via CLI
+     argument (--data-dir) with zero hardcoded local paths.
+   - Pre-fit assertions verified on every release:
+     * ARFF attributes are strictly m0, m1, ..., m_{d-1}, class ({buggy,clean})
+       preserving exact cleaned column order.
+     * Row counts and binary labels (buggy=1, clean=0) match evidence/modules.npz
+       (<target>/y) exactly.
+     * All feature entries are finite; all positive-LOC values match
+       modules.npz (<target>/ManualDown_Size).
+     * Exact row-level unique group IDs of (LOC, X) match
+       evidence/feature_groups.npz (<target>) exactly.
+     * edges.csv matches evidence/native44_index.csv (2,916 valid cross-family,
+       cross-parent edges under the corrected 39-parent Lucene mapping).
+
+3. EDGE SET AND COLUMN ALIGNMENT
+   - Restrict to the exact 1,645 edges with nmatch > 0 in native44_index.csv
+     (75 targets, 39 parents, fallback disabled, retaining all 998 single-feature
+     edges and all 647 multi-feature edges; minimum 9 sources per target).
+   - Parse the matches string (pipe-separated tokens of form m<src>-m<tgt>(p))
+     into zero-based ordered column lists (src_cols, tgt_cols) with exact
+     preserved order and assert len(src_cols) == nmatch.
+
+4. THREE INPUT REPRESENTATIONS (UNLABELED, PER-RELEASE, CACHED BEFORE FITTING)
+   Computed independently per release over all positive-LOC modules (unlabeled
+   target modules permitted; target labels never touch preprocessing, scaling,
+   fitting, or filtering; no columns dropped):
+   (a) raw:
+       Raw cleaned matched columns from the ARFF matrix (float64).
+   (b) rank:
+       Independently per release and per column, exact average midrank divided
+       by row count N: float(Fraction(r2_i, 2 * N)), where r2_i is the exact
+       integer doubled 1-based midrank (ties preserved bit-for-bit).
+   (c) resid:
+       Independently per release and per column, exact OLS residual with
+       intercept of the rank column v_i = r_{c,i} / N regressed on that
+       release's LOC average midrank divided by N, u_i = r_{LOC,i} / N:
+       * Centered doubled integer ranks: X_i = 2*r_{LOC,i} - (N + 1),
+         Y_i = 2*r_{c,i} - (N + 1) in arbitrary-precision Python int.
+       * Sxx = sum(X_i^2), Sxy = sum(X_i * Y_i) in exact Python int.
+       * Numerator K_i = Y_i * Sxx - X_i * Sxy (or K_i = Y_i if Sxx == 0).
+       * If min(K) == max(K) (zero variance), retain constant 0.0.
+       * Otherwise map each unique K_i to exact float(Fraction(K_i, 2*N*Sxx))
+         so exact ties stay bit-for-bit identical and avoid floating-point
+         spurious ranks (asserting 0 float64 tie collisions / order inversions).
+
+5. SCALING, CLASSIFIERS, FIT REUSE, AND TARGET ENSEMBLING
+   - For each input representation in {raw, rank, resid} and each edge (s -> t):
+     * Fit StandardScaler() strictly on source X_s[:, src_cols] only; transform
+       both source X_s[:, src_cols] and target X_t[:, tgt_cols].
+     * Fit two unweighted classifiers strictly on scaled source features and
+       source labels y_s (fixed seed 42; no resampling, no class weighting):
+       1. LR: LogisticRegression(C=1, solver="lbfgs", max_iter=2000,
+          random_state=42)
+       2. RF: RandomForestClassifier(n_estimators=64, max_depth=6,
+          min_samples_leaf=10, max_features=1.0, n_jobs=1, random_state=42)
+     * Exact CPU-saving fit reuse: cache fitted (StandardScaler, LR, RF) keyed
+       by (input_repr, source, tuple(src_cols)) because fitting depends solely
+       on source data and ordered source columns.
+     * Predict positive-class probability p_{s->t} on scaled target features.
+     * Retain constant single-source predictions (half-credit ties in edge
+       metrics; constant doubled midrank N_t + 1 in ensemble sums) and record
+       exact constant-edge counts, warnings, and failures.
+   - Equal-weight target ensemble across all matched sources into target t:
+     sum exact int64 doubled within-target midranks across edges:
+     S_t = sum_{e -> t} exact_doubled_midranks(p_e).
+   - Also freeze exact int64 doubled-midrank sums for single-feature (nmatch==1)
+     and multi-feature (nmatch>=2) edge subsets to enable strictly offline
+     stratified verification without ARFFs or scikit-learn.
+
+6. OFFLINE EVALUATION, CONTRASTS, AND STRATIFICATION (NO SKLEARN IMPORT)
+   - Recompute strictly from frozen module scores (matched46_scores.npz) and
+     verify exact pure-Python integer concordance and float64/int64 parity on
+     all 75 targets x 6 conditions.
+   - Per condition (LR_raw, LR_rank, LR_resid, RF_raw, RF_rank, RF_resid):
+     report complete A, E, B, C (panel25.py definitions, half-credit ties),
+     C tie counts (and pair/parent tie rates), median signed Spearman rho and
+     median |rho| with LOC across releases, undefined Spearman count, B - A,
+     and C - B.
+   - Hierarchical aggregation: equal release weight within parent, then equal
+     weight across 39 target parents. Unadjusted paired target-parent bootstrap
+     95% percentile intervals (50,000 draws, seed 42, shared draw matrix across
+     all conditions and contrasts).
+   - Required paired parent-cluster contrasts:
+     * Same-input RF minus LR (raw, rank, resid): Delta C (plus Delta(B-A),
+       Delta(C-B)).
+     * Same-model resid minus rank (LR, RF): Delta(B-A) and Delta C (plus
+       Delta(C-B)).
+   - Single-feature (nmatch == 1, 998 edges) vs. multi-feature (nmatch >= 2,
+     647 edges) coverage and common-support evaluation saved in CSV, along with
+     parent-support sensitivities (excl. prop, >=5, >=10, >=25 pairs).

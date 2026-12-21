@@ -1,0 +1,40 @@
+\begin{table*}[!t]\centering
+\caption{Post-hoc cheap visible-history controls across the 240 external pairs (24 repositories): direct replacement (Panels A--B) versus tie-only replay on the same 39 locked history ties (Panel C).}
+\label{t:history39}\footnotesize
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrcc@{}}\toprule
+\multicolumn{7}{@{}l}{\textit{Panel A. Direct replacement on full cohort (240 pairs: H1 80/8 repos, H2 160/16 repos; equal-repo = equal-pair)}}\\\midrule
+Visible-history control & H1 & H2 & P24 (ties) & P24 [95\% CI] & vs.\ Locked (pp) [95\% CI] & vs.\ Lit.-12m (pp) [95\% CI]\\\midrule
+Locked PriorCommits-12m & 0.6250 & 0.6531 & 0.6438 (39) & [0.5958, 0.6937] & -- & +0.00 [-1.25, +1.25]\\
+Literal-path 12m count & 0.6375 & 0.6469 & 0.6438 (39) & [0.5958, 0.6917] & +0.00 [-1.25, +1.25] & --\\
+12m churn (add+del) & 0.5563 & 0.6156 & 0.5958 (16) & [0.5333, 0.6562] & -4.79 [-9.79, +0.42] & -4.79 [-10.00, +0.42]\\
+12m raw author emails & 0.6000 & 0.6344 & 0.6229 (77) & [0.5812, 0.6625] & -2.08 [-5.42, +1.25] & -2.08 [-5.21, +1.04]\\
+Recent 90d commits & 0.6375 & 0.6562 & 0.6500 (78) & [0.6125, 0.6917] & +0.62 [-4.37, +5.62] & +0.62 [-4.17, +5.62]\\
+335d (excl.\ last 30d) & 0.5750 & 0.6031 & 0.5938 (49) & [0.5521, 0.6354] & -5.00 [-8.54, -1.88] & -5.00 [-8.12, -2.08]\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B. Unflagged subset with no flagged boundary (226 pairs: H1 75/8, H2 151/16 repos; equal-repo; excl.\ 14 flagged pairs)}}\\\midrule
+Locked PriorCommits-12m & 0.6056 & 0.6566 & 0.6396 (38) & [0.5942, 0.6880] & -- & +0.00 [-1.25, +1.25]\\
+Literal-path 12m count & 0.6181 & 0.6503 & 0.6396 (38) & [0.5949, 0.6873] & +0.00 [-1.25, +1.25] & --\\
+12m churn (add+del) & 0.5326 & 0.6115 & 0.5852 (16) & [0.5213, 0.6491] & -5.44 [-9.88, -0.90] & -5.44 [-10.19, -0.72]\\
+12m raw author emails & 0.5792 & 0.6354 & 0.6167 (75) & [0.5771, 0.6562] & -2.29 [-5.58, +1.00] & -2.29 [-5.46, +0.88]\\
+Recent 90d commits & 0.6014 & 0.6347 & 0.6236 (77) & [0.5620, 0.6806] & -1.60 [-7.15, +3.75] & -1.60 [-7.15, +3.75]\\
+335d (excl.\ last 30d) & 0.5653 & 0.6031 & 0.5905 (48) & [0.5502, 0.6312] & -4.91 [-8.43, -1.57] & -4.91 [-8.15, -1.88]\\
+\bottomrule\end{tabular}
+\par\smallskip
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrrcc@{}}\toprule
+\multicolumn{9}{@{}l}{\textit{Panel C. Tie-only replay on the same 39 locked history ties (201 strict decisions unchanged; 8 H1 + 31 H2 ties across 19 repos, not independent)}}\\\midrule
+Tie-break rule (39 ties) & H1 & H2 & P24 & All /39 (rem.) & $0/0$ (/12) & ${>}0$ (/27) & vs.\ Locked (pp) [95\% CI] & vs.\ Astra (pp) [95\% CI]\\\midrule
+Locked History (ties = 0.5) & 0.6250 & 0.6531 & 0.6438 & 19.5 (39) & 6.0 & 13.5 & -- & -3.54 [-5.42, -1.88]\\
+Literal-path 12m count & 0.6250 & 0.6531 & 0.6438 & 19.5 (39) & 6.0 & 13.5 & +0.00 [+0.00, +0.00] & -3.54 [-5.42, -1.88]\\
+12m churn (add+del) & 0.6375 & 0.6594 & 0.6521 & 21.5 (13) & 6.0 & 15.5 & +0.83 [-1.04, +2.92] & -2.71 [-5.62, +0.00]\\
+12m raw author emails & 0.6188 & 0.6625 & 0.6479 & 20.5 (33) & 6.0 & 14.5 & +0.42 [-0.63, +1.46] & -3.12 [-5.21, -1.25]\\
+Recent 90d commits & 0.6375 & 0.6656 & 0.6562 & 22.5 (25) & 6.0 & 16.5 & +1.25 [+0.21, +2.29] & -2.29 [-4.58, -0.21]\\
+335d (excl.\ last 30d) & 0.6062 & 0.6438 & 0.6312 & 16.5 (27) & 6.0 & 10.5 & -1.25 [-2.29, -0.21] & -4.79 [-6.87, -2.71]\\
+\midrule
+Astra (direct) & 0.6562 & 0.6906 & 0.6792 & 28.0 (2) & 8.0 & 20.0 & +3.54 [+1.88, +5.42] & --\\
+Astra (0.5 fallback) & 0.6562 & 0.6906 & 0.6792 & 28.0 (4) & 8.5 & 19.5 & +3.54 [+1.88, +5.42] & +0.00 [+0.00, +0.00]\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Post-hoc offline visible-history audit; higher wins, half-credit ties, unadjusted 24-repository cluster bootstrap 95\% CIs (50,000 replicates, seed 42). The five new controls share a first-parent, non-merge, literal-path extraction over committer time $(T_p{-}365\mathrm{d},T_p]$ without rename following; 335d (excl.\ last 30d) uses $(T_p{-}365\mathrm{d},T_p{-}30\mathrm{d}]$ (not a shifted 12-month window), and raw author emails count distinct lowercased email strings rather than unique people. Locked PriorCommits-12m retains the locked lineage-followed baseline; only literal-path 12-month commit counts cross-check against it (10 H1 + 9 H2 count differences, flipping 1+1 wins that cancel to 0.00 pp pooled). Panel B excludes 14 pairs with a shallow-clone boundary inside the 365-day window or no reachable pre-window ancestor (all 24 repositories remain supported; absence of a flag does not prove complete, unshallow history). Panel C separates tie-only replay on the 39 locked ties (12 zero-history, 27 nonzero across 19 repositories) from Panel A; Astra tie-breaking is a post-hoc contrast on already selected scores (uniform 0.5 fallback matches direct Astra at 28.0/39). No winner selection, significance, or deployment gain is claimed.\end{minipage}
+\end{table*}

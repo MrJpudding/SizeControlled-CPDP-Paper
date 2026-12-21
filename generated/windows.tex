@@ -1,0 +1,18 @@
+\begin{table}[tp]\centering\footnotesize
+\caption{First window versus all windows on the same 240 pairs. Gains and losses count pairs whose credit increased or decreased.}
+\label{t:windows}\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}llrrrc@{}}\toprule
+Head & Fit & First & All & Difference [95\% CI], pp & $+/-$\\\midrule
+\multicolumn{6}{@{}l}{\emph{Jina-Code-v2}}\\
+Linear & Base & 0.562 & 0.575 & +1.25 [-5.83, +7.92] & 36/33\\
+Linear & $R{+}P$ & 0.554 & 0.558 & +0.42 [-5.42, +5.83] & 31/30\\
+MLP & Base & 0.550 & 0.554 & +0.42 [-5.42, +6.67] & 41/40\\
+MLP & $R{+}P$ & 0.550 & 0.562 & +1.25 [-4.58, +7.08] & 38/35\\
+\multicolumn{6}{@{}l}{\emph{Qwen2.5-Coder-1.5B}}\\
+Linear & Base & 0.525 & 0.567 & +4.17 [-2.50, +10.83] & 35/25\\
+Linear & $R{+}P$ & 0.533 & 0.600 & +6.67 [+0.83, +12.50] & 34/18\\
+MLP & Base & 0.546 & 0.575 & +2.92 [-3.33, +9.17] & 33/26\\
+MLP & $R{+}P$ & 0.517 & 0.575 & +5.83 [-1.25, +12.92] & 38/24\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.98\linewidth}\footnotesize Equal weight per repository. Intervals use the same resampled repositories for both conditions (50,000 draws). The eight pooled tests use Holm adjustment. All windows cover the supplied tokens with attention confined to each window.\end{minipage}
+\end{table}

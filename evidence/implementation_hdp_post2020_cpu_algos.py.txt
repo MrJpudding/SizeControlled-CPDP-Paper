@@ -1,0 +1,501 @@
+from __future__ import annotations
+from typing import Callable, Dict, Tuple
+
+import numpy as np
+
+from scipy.optimize import linear_sum_assignment
+
+from scipy.spatial.distance import cdist
+
+from scipy.stats import ks_2samp, rankdata, spearmanr
+
+from sklearn.decomposition import PCA
+
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+
+from sklearn.linear_model import LogisticRegression
+
+from sklearn.preprocessing import StandardScaler
+
+MAX_KERNEL_LANDMARKS = 160
+
+MAX_OT_SAMPLES = 150
+
+MAX_ALIGN_SAMPLES = 300
+
+MAX_SPECTRAL_DIM = 20
+
+def _safe_standardize(X: np.ndarray) -> np.ndarray:
+    X = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+    if X.ndim == 1:
+        X = X.reshape(-1, 1)
+    if X.shape[0] == 0 or X.shape[1] == 0:
+        return np.zeros((X.shape[0], max(X.shape[1], 1)), dtype=np.float64)
+    scaler = StandardScaler(with_mean=True, with_std=True)
+    Xs = scaler.fit_transform(X)
+    if hasattr(scaler, 'scale_'):
+        zero = ~np.isfinite(scaler.scale_) | (np.asarray(scaler.scale_) <= 1e-15)
+        if np.any(zero):
+            Xs[:, zero] = 0.0
+    return np.nan_to_num(Xs, nan=0.0, posinf=0.0, neginf=0.0)
+
+def _check_valid_pair(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray) -> bool:
+    y_src = np.asarray(y_src, dtype=int)
+    if X_src.ndim != 2 or X_tgt.ndim != 2:
+        return False
+    if X_src.shape[0] < 4 or X_tgt.shape[0] < 4 or X_src.shape[1] < 1 or (X_tgt.shape[1] < 1):
+        return False
+    n_pos = int(np.sum(y_src == 1))
+    n_neg = int(np.sum(y_src == 0))
+    return n_pos >= 1 and n_neg >= 1
+
+def _median_rbf_gamma(X: np.ndarray, rng: np.random.Generator, max_sub: int=200) -> float:
+    n = X.shape[0]
+    if n <= 1:
+        return 1.0
+    if n > max_sub:
+        idx = np.sort(rng.choice(n, size=max_sub, replace=False))
+        S = X[idx]
+    else:
+        S = X
+    d2 = cdist(S, S, metric='sqeuclidean')
+    pos = d2[d2 > 1e-12]
+    med = float(np.median(pos)) if pos.size > 0 else 1.0
+    return 1.0 / max(2.0 * med, 1e-08)
+
+def _nystrom_spectral_embedding(X: np.ndarray, rng: np.random.Generator, n_components: int=16, max_landmarks: int=MAX_KERNEL_LANDMARKS) -> np.ndarray:
+    """Normalized Laplacian / RBF Nystrom spectral embedding."""
+    n = X.shape[0]
+    if n <= 2:
+        return np.zeros((n, 1), dtype=np.float64)
+    gamma = _median_rbf_gamma(X, rng)
+    m = min(n, max_landmarks)
+    if n > m:
+        idx = np.sort(rng.choice(n, size=m, replace=False))
+        L = X[idx]
+    else:
+        L = X
+    W = np.exp(-gamma * cdist(L, L, metric='sqeuclidean'))
+    deg = np.maximum(W.sum(axis=1), 1e-08)
+    inv_sqrt_deg = 1.0 / np.sqrt(deg)
+    W_norm = W * inv_sqrt_deg[:, None] * inv_sqrt_deg[None, :]
+    W_norm = 0.5 * (W_norm + W_norm.T)
+    eigvals, eigvecs = np.linalg.eigh(W_norm)
+    order = np.argsort(eigvals)[::-1]
+    eigvals = eigvals[order]
+    eigvecs = eigvecs[:, order]
+    start = 1 if len(eigvals) > 2 else 0
+    keep = np.where(eigvals[start:] > 1e-06)[0] + start
+    if len(keep) == 0:
+        return np.zeros((n, 1), dtype=np.float64)
+    k = min(len(keep), n_components)
+    sel = keep[:k]
+    vals = eigvals[sel]
+    vecs = eigvecs[:, sel]
+    C = np.exp(-gamma * cdist(X, L, metric='sqeuclidean'))
+    c_deg = np.maximum(C.sum(axis=1), 1e-08)
+    C_norm = C / np.sqrt(c_deg)[:, None] * inv_sqrt_deg[None, :]
+    phi = C_norm @ (vecs / np.sqrt(vals)[None, :])
+    return np.nan_to_num(phi, nan=0.0, posinf=0.0, neginf=0.0)
+
+def _smote_oversample(X: np.ndarray, y: np.ndarray, rng: np.random.Generator, k_neighbors: int=5, max_ratio: float=1.0) -> Tuple[np.ndarray, np.ndarray]:
+    """Pure NumPy SMOTE for minority defect class (zero imblearn dependency)."""
+    y = np.asarray(y, dtype=int)
+    pos_idx = np.where(y == 1)[0]
+    neg_idx = np.where(y == 0)[0]
+    if len(pos_idx) < 2 or len(neg_idx) <= len(pos_idx):
+        return (X, y)
+    target_pos = min(int(len(neg_idx) * max_ratio), len(pos_idx) * 4)
+    n_synth = max(0, target_pos - len(pos_idx))
+    if n_synth <= 0:
+        return (X, y)
+    X_pos = X[pos_idx]
+    k = min(k_neighbors, len(pos_idx) - 1)
+    dists = cdist(X_pos, X_pos, metric='euclidean')
+    np.fill_diagonal(dists, np.inf)
+    nn_idx = np.argsort(dists, axis=1)[:, :k]
+    chosen = rng.integers(0, len(pos_idx), size=n_synth)
+    nbr_slot = rng.integers(0, k, size=n_synth)
+    nbrs = nn_idx[chosen, nbr_slot]
+    alpha = rng.uniform(0.0, 1.0, size=(n_synth, 1))
+    X_synth = X_pos[chosen] + alpha * (X_pos[nbrs] - X_pos[chosen])
+    X_out = np.vstack([X, X_synth])
+    y_out = np.concatenate([y, np.ones(n_synth, dtype=int)])
+    return (X_out, y_out)
+
+def _regularized_cca_align(A_full: np.ndarray, B_full: np.ndarray, rng: np.random.Generator, w_src: np.ndarray | None=None, reg: float=0.001, max_k: int=15) -> Tuple[np.ndarray, np.ndarray]:
+    """Align heterogeneous subspaces A_full (n_s, p) and B_full (n_t, q) via regularized CCA."""
+    n_s, n_t = (A_full.shape[0], B_full.shape[0])
+    n_align = min(max(n_s, n_t), MAX_ALIGN_SAMPLES)
+    idx_s = rng.choice(n_s, size=n_align, replace=n_s < n_align)
+    idx_t = rng.choice(n_t, size=n_align, replace=n_t < n_align)
+    A = A_full[idx_s].copy()
+    B = B_full[idx_t].copy()
+    if w_src is not None:
+        sw = np.sqrt(np.maximum(w_src[idx_s], 1e-06))[:, None]
+        A = A * sw
+    A -= A.mean(axis=0, keepdims=True)
+    B -= B.mean(axis=0, keepdims=True)
+    C_aa = A.T @ A / n_align + reg * np.eye(A.shape[1])
+    C_bb = B.T @ B / n_align + reg * np.eye(B.shape[1])
+    C_ab = A.T @ B / n_align
+    ea, Va = np.linalg.eigh(C_aa)
+    eb, Vb = np.linalg.eigh(C_bb)
+    C_aa_inv = Va @ np.diag(1.0 / np.sqrt(np.maximum(ea, 1e-08))) @ Va.T
+    C_bb_inv = Vb @ np.diag(1.0 / np.sqrt(np.maximum(eb, 1e-08))) @ Vb.T
+    M = C_aa_inv @ C_ab @ C_bb_inv
+    U, _s, Vt = np.linalg.svd(M, full_matrices=False)
+    k = max(1, min(U.shape[1], Vt.shape[0], max_k))
+    Ws = C_aa_inv @ U[:, :k]
+    Wt = C_bb_inv @ Vt[:k, :].T
+    Z_s = A_full @ Ws
+    Z_t = B_full @ Wt
+    return (_safe_standardize(Z_s), _safe_standardize(Z_t))
+
+def _ks_metric_matching(Xs: np.ndarray, Xt: np.ndarray, max_pairs: int | None=None, p_thresh: float=0.05) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Match heterogeneous source and target metrics via two-sample KS p-values
+    using Hungarian maximum-weight bipartite matching.
+    Returns (src_cols, tgt_cols, p_values).
+    """
+    ds, dt = (Xs.shape[1], Xt.shape[1])
+    P = np.zeros((ds, dt), dtype=np.float64)
+    for i in range(ds):
+        xi = Xs[:, i]
+        if np.std(xi) <= 1e-12:
+            continue
+        for j in range(dt):
+            xj = Xt[:, j]
+            if np.std(xj) <= 1e-12:
+                continue
+            try:
+                P[i, j] = float(ks_2samp(xi, xj).pvalue)
+            except Exception:
+                P[i, j] = 0.0
+    r_ind, c_ind = linear_sum_assignment(-P)
+    p_matched = P[r_ind, c_ind]
+    valid = np.where(p_matched >= p_thresh)[0]
+    if len(valid) < min(3, len(r_ind)):
+        order = np.argsort(p_matched)[::-1]
+        k = min(len(order), max(3, min(ds, dt) // 2))
+        sel = order[:k]
+    else:
+        sel = valid
+    if max_pairs is not None and len(sel) > max_pairs:
+        sub_ord = np.argsort(p_matched[sel])[::-1][:max_pairs]
+        sel = sel[sub_ord]
+    return (r_ind[sel], c_ind[sel], p_matched[sel])
+
+def _fit_lr_proba(Z_s: np.ndarray, y_s: np.ndarray, Z_t: np.ndarray, seed: int=42, sample_weight: np.ndarray | None=None, C: float=1.0) -> Tuple[np.ndarray, bool]:
+    clf = LogisticRegression(class_weight='balanced' if sample_weight is None else None, C=C, max_iter=500, random_state=seed)
+    clf.fit(Z_s, y_s, sample_weight=sample_weight)
+    if 1 not in clf.classes_:
+        return (np.full(Z_t.shape[0], 0.5, dtype=np.float64), True)
+    col = list(clf.classes_).index(1)
+    probs = clf.predict_proba(Z_t)[:, col]
+    return (np.nan_to_num(np.asarray(probs, dtype=np.float64), nan=0.5), False)
+
+def fit_predict_ksete_2021(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Tong, Liu & Wang, IEEE TSE 2021 (KSETE):
+    SMOTE imbalance handling + RBF Kernel Spectral Embedding + subspace transfer
+    + multi-classifier transfer ensemble (LR + RF + ExtraTrees).
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        rng = np.random.default_rng(seed)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        Xs_bal, ys_bal = _smote_oversample(Xs, y_src, rng, k_neighbors=5, max_ratio=0.8)
+        phi_s = _nystrom_spectral_embedding(Xs_bal, rng, n_components=MAX_SPECTRAL_DIM)
+        phi_t = _nystrom_spectral_embedding(Xt, rng, n_components=MAX_SPECTRAL_DIM)
+        Z_s, Z_t = _regularized_cca_align(phi_s, phi_t, rng, reg=0.01, max_k=14)
+        p_lr, fb1 = _fit_lr_proba(Z_s, ys_bal, Z_t, seed=seed, C=1.0)
+        rf = RandomForestClassifier(n_estimators=60, max_depth=6, min_samples_leaf=3, class_weight='balanced', random_state=seed, n_jobs=1)
+        rf.fit(Z_s, ys_bal)
+        p_rf = rf.predict_proba(Z_t)[:, list(rf.classes_).index(1)] if 1 in rf.classes_ else np.full(n_tgt, 0.5)
+        et = ExtraTreesClassifier(n_estimators=60, max_depth=6, min_samples_leaf=3, class_weight='balanced', random_state=seed + 1, n_jobs=1)
+        et.fit(Z_s, ys_bal)
+        p_et = et.predict_proba(Z_t)[:, list(et.classes_).index(1)] if 1 in et.classes_ else np.full(n_tgt, 0.5)
+        probs = 0.4 * p_lr + 0.3 * p_rf + 0.3 * p_et
+        return (np.nan_to_num(probs, nan=0.5), fb1)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def fit_predict_dtrmm_2023(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Bal & Kumar, IEEE TSE 2023 (DTRMM):
+    1) Rank source metrics by relevance to defect labels (|Spearman rho|).
+    2) Keep top relevant source metrics (up to 70% / min 5).
+    3) Match relevant source metrics to target metrics via KS-test Hungarian matching.
+    4) Quantile/rank distribution alignment + class-balanced classifier.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        ds = Xs.shape[1]
+        rel_scores = np.zeros(ds, dtype=np.float64)
+        for i in range(ds):
+            if np.std(Xs[:, i]) <= 1e-12:
+                continue
+            r, _ = spearmanr(Xs[:, i], y_src)
+            rel_scores[i] = abs(float(r)) if np.isfinite(r) else 0.0
+        k_rel = max(min(5, ds), int(np.ceil(0.7 * ds)))
+        rel_idx = np.argsort(rel_scores)[::-1][:k_rel]
+        Xs_rel = Xs[:, rel_idx]
+        s_cols, t_cols, p_vals = _ks_metric_matching(Xs_rel, Xt, p_thresh=0.05)
+        Z_s = np.column_stack([rankdata(Xs_rel[:, c]) / float(Xs_rel.shape[0] + 1) for c in s_cols])
+        Z_t = np.column_stack([rankdata(Xt[:, c]) / float(Xt.shape[0] + 1) for c in t_cols])
+        feat_w = 0.5 + 0.5 * np.clip(p_vals, 0.0, 1.0)
+        Z_s = _safe_standardize(Z_s * feat_w[None, :])
+        Z_t = _safe_standardize(Z_t * feat_w[None, :])
+        return _fit_lr_proba(Z_s, y_src, Z_t, seed=seed, C=1.0)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def _sinkhorn_log(cost: np.ndarray, p: np.ndarray, q: np.ndarray, eps: float=0.05, n_iter: int=30) -> np.ndarray:
+    """Log-stabilized Sinkhorn-Knopp optimal transport coupling."""
+    log_p = np.log(np.maximum(p, 1e-15))
+    log_q = np.log(np.maximum(q, 1e-15))
+    M = -cost / max(eps, 0.0001)
+    u = np.zeros_like(log_p)
+    v = np.zeros_like(log_q)
+    for _ in range(n_iter):
+        a = M + v[None, :]
+        a_max = np.max(a, axis=1, keepdims=True)
+        u = log_p - (a_max[:, 0] + np.log(np.sum(np.exp(a - a_max), axis=1) + 1e-15))
+        b = M + u[:, None]
+        b_max = np.max(b, axis=0, keepdims=True)
+        v = log_q - (b_max[0, :] + np.log(np.sum(np.exp(b - b_max), axis=0) + 1e-15))
+    log_T = M + u[:, None] + v[None, :]
+    T = np.exp(np.clip(log_T, -60.0, 20.0))
+    s = T.sum()
+    return T / s if s > 1e-15 else np.outer(p, q)
+
+def _entropic_gw_coupling(Cs: np.ndarray, Ct: np.ndarray, eps: float=0.05, n_outer: int=12, n_sinkhorn: int=25) -> np.ndarray:
+    """Pure NumPy Entropic Gromov-Wasserstein (EGW) coupling between metric spaces."""
+    ns, nt = (Cs.shape[0], Ct.shape[0])
+    p = np.full(ns, 1.0 / ns, dtype=np.float64)
+    q = np.full(nt, 1.0 / nt, dtype=np.float64)
+    T = np.outer(p, q)
+    Cs2_p = Cs ** 2 @ p
+    Ct2_q = Ct ** 2 @ q
+    const_C = Cs2_p[:, None] + Ct2_q[None, :]
+    for _ in range(n_outer):
+        L = const_C - 2.0 * (Cs @ T @ Ct.T)
+        L = L - L.min()
+        scale = float(np.median(L[L > 0])) if np.any(L > 0) else 1.0
+        L_norm = L / max(scale, 1e-06)
+        T_new = _sinkhorn_log(L_norm, p, q, eps=eps, n_iter=n_sinkhorn)
+        if np.linalg.norm(T_new - T) < 0.0001:
+            T = T_new
+            break
+        T = 0.7 * T_new + 0.3 * T
+    return T
+
+def fit_predict_ot_egw_2023(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Zong, Li, Gao et al., IEEE Access 2023 (OT-EGW):
+    Entropic Gromov-Wasserstein optimal transport between heterogeneous source
+    and target intra-domain distance matrices + barycentric target projection
+    into source space + class-balanced classifier.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        rng = np.random.default_rng(seed)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        ns, nt = (Xs.shape[0], Xt.shape[0])
+        if ns > MAX_OT_SAMPLES:
+            pos = np.where(y_src == 1)[0]
+            neg = np.where(y_src == 0)[0]
+            n_p = max(1, min(len(pos), int(round(MAX_OT_SAMPLES * len(pos) / ns))))
+            n_n = max(1, min(len(neg), MAX_OT_SAMPLES - n_p))
+            idx_s = np.sort(np.concatenate([rng.choice(pos, size=n_p, replace=False), rng.choice(neg, size=n_n, replace=False)]))
+        else:
+            idx_s = np.arange(ns)
+        if nt > MAX_OT_SAMPLES:
+            idx_t = np.sort(rng.choice(nt, size=MAX_OT_SAMPLES, replace=False))
+        else:
+            idx_t = np.arange(nt)
+        Xs_sub = Xs[idx_s]
+        Xt_sub = Xt[idx_t]
+        Cs = cdist(Xs_sub, Xs_sub, metric='euclidean')
+        Ct = cdist(Xt_sub, Xt_sub, metric='euclidean')
+        Cs /= max(float(np.max(Cs)), 1e-08)
+        Ct /= max(float(np.max(Ct)), 1e-08)
+        T = _entropic_gw_coupling(Cs, Ct, eps=0.06, n_outer=10, n_sinkhorn=20)
+        col_sums = np.maximum(T.sum(axis=0, keepdims=True), 1e-12)
+        Xt_sub_proj = (T / col_sums).T @ Xs_sub
+        if nt > len(idx_t):
+            gamma = _median_rbf_gamma(Xt_sub, rng)
+            K_ext = np.exp(-gamma * cdist(Xt, Xt_sub, metric='sqeuclidean'))
+            K_ext /= np.maximum(K_ext.sum(axis=1, keepdims=True), 1e-12)
+            Xt_proj = K_ext @ Xt_sub_proj
+        else:
+            Xt_proj = Xt_sub_proj
+        return _fit_lr_proba(Xs, y_src, _safe_standardize(Xt_proj), seed=seed, C=1.0)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def fit_predict_jifa_2024(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Ren, Liu & Wang, IEEE Trans. Reliability 2024 (JIFA):
+    Alternating joint feature alignment (CCA/KS subspace) and instance
+    adaptability reweighting (RBF kernel mean / density ratio weights).
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        rng = np.random.default_rng(seed)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        n_pos = max(1, int(np.sum(y_src == 1)))
+        n_neg = max(1, int(np.sum(y_src == 0)))
+        class_w = np.where(y_src == 1, n_neg / float(n_pos), 1.0)
+        class_w /= np.mean(class_w)
+        inst_w = np.ones(Xs.shape[0], dtype=np.float64)
+        Z_s, Z_t = (Xs, Xt)
+        for _ in range(3):
+            combined_w = class_w * inst_w
+            Z_s, Z_t = _regularized_cca_align(Xs, Xt, rng, w_src=combined_w, reg=0.01, max_k=14)
+            sub_t = Z_t if Z_t.shape[0] <= 200 else Z_t[rng.choice(Z_t.shape[0], 200, replace=False)]
+            gamma = _median_rbf_gamma(sub_t, rng)
+            K_st = np.exp(-gamma * cdist(Z_s, sub_t, metric='sqeuclidean'))
+            adapt_score = K_st.mean(axis=1)
+            med_a = max(float(np.median(adapt_score)), 1e-06)
+            inst_w = np.clip(adapt_score / med_a, 0.25, 4.0)
+            inst_w /= np.mean(inst_w)
+        final_w = class_w * inst_w
+        final_w /= np.mean(final_w)
+        return _fit_lr_proba(Z_s, y_src, Z_t, seed=seed, sample_weight=final_w, C=1.0)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def fit_predict_tsel_2019(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Li et al., ASE Journal 2019 (TSEL):
+    Stage 1: Multi-representation domain adaptation (KS-matched, CCA-aligned, PCA-aligned).
+    Stage 2: Heterogeneous ensemble (LR + RF + ExtraTrees) across adapted representations.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        rng = np.random.default_rng(seed)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        s_cols, t_cols, _ = _ks_metric_matching(Xs, Xt, p_thresh=0.05)
+        Z1_s, Z1_t = (Xs[:, s_cols], Xt[:, t_cols])
+        Z2_s, Z2_t = _regularized_cca_align(Xs, Xt, rng, reg=0.01, max_k=12)
+        k_pca = max(1, min(8, Xs.shape[1], Xt.shape[1], Xs.shape[0] - 1, Xt.shape[0] - 1))
+        Z3_s = _safe_standardize(PCA(n_components=k_pca, random_state=seed).fit_transform(Xs))
+        Z3_t = _safe_standardize(PCA(n_components=k_pca, random_state=seed).fit_transform(Xt))
+        views = [(Z1_s, Z1_t), (Z2_s, Z2_t), (Z3_s, Z3_t)]
+        preds = []
+        for v_idx, (Vs, Vt) in enumerate(views):
+            p_lr, _ = _fit_lr_proba(Vs, y_src, Vt, seed=seed + v_idx)
+            preds.append(p_lr)
+            rf = RandomForestClassifier(n_estimators=40, max_depth=6, min_samples_leaf=3, class_weight='balanced', random_state=seed + 10 + v_idx, n_jobs=1)
+            rf.fit(Vs, y_src)
+            if 1 in rf.classes_:
+                preds.append(rf.predict_proba(Vt)[:, list(rf.classes_).index(1)])
+        if not preds:
+            return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+        probs = np.mean(np.vstack(preds), axis=0)
+        return (np.nan_to_num(probs, nan=0.5), False)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def fit_predict_mvse_2019(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Xu et al., QRS 2019 (MVSE):
+    Constructs 3 complementary views (standardized raw, percentile-rank,
+    cosine-normalized), extracts spectral embeddings per view, aligns each
+    source-target spectral view via CCA, and fits a balanced predictor.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        rng = np.random.default_rng(seed)
+        Xs_raw = _safe_standardize(X_src)
+        Xt_raw = _safe_standardize(X_tgt)
+        v1_s = _nystrom_spectral_embedding(Xs_raw, rng, n_components=12)
+        v1_t = _nystrom_spectral_embedding(Xt_raw, rng, n_components=12)
+        a1_s, a1_t = _regularized_cca_align(v1_s, v1_t, rng, reg=0.01, max_k=8)
+        Xs_rk = np.column_stack([rankdata(Xs_raw[:, c]) / float(Xs_raw.shape[0] + 1) for c in range(Xs_raw.shape[1])])
+        Xt_rk = np.column_stack([rankdata(Xt_raw[:, c]) / float(Xt_raw.shape[0] + 1) for c in range(Xt_raw.shape[1])])
+        v2_s = _nystrom_spectral_embedding(Xs_rk, rng, n_components=12)
+        v2_t = _nystrom_spectral_embedding(Xt_rk, rng, n_components=12)
+        a2_s, a2_t = _regularized_cca_align(v2_s, v2_t, rng, reg=0.01, max_k=8)
+        Xs_l2 = Xs_raw / np.maximum(np.linalg.norm(Xs_raw, axis=1, keepdims=True), 1e-08)
+        Xt_l2 = Xt_raw / np.maximum(np.linalg.norm(Xt_raw, axis=1, keepdims=True), 1e-08)
+        v3_s = _nystrom_spectral_embedding(Xs_l2, rng, n_components=12)
+        v3_t = _nystrom_spectral_embedding(Xt_l2, rng, n_components=12)
+        a3_s, a3_t = _regularized_cca_align(v3_s, v3_t, rng, reg=0.01, max_k=8)
+        Z_s = np.hstack([a1_s, a2_s, a3_s])
+        Z_t = np.hstack([a1_t, a2_t, a3_t])
+        return _fit_lr_proba(Z_s, y_src, Z_t, seed=seed, C=0.5)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def _soft_threshold(A: np.ndarray, lam: float) -> np.ndarray:
+    return np.sign(A) * np.maximum(np.abs(A) - lam, 0.0)
+
+def fit_predict_hda_2018(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42) -> Tuple[np.ndarray, bool]:
+    """
+    Xu et al., IEEE Access 2018 (HDA / Dictionary Learning):
+    Coupled sparse dictionary learning mapping heterogeneous source & target
+    domains into a shared k-atom sparse coding space via alternating Ridge/ISTA
+    dictionary updates with shared code alignment, followed by balanced LR.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        rng = np.random.default_rng(seed)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        ds, dt = (Xs.shape[1], Xt.shape[1])
+        k = max(4, min(16, ds, dt))
+        U_s, U_t = _regularized_cca_align(Xs, Xt, rng, reg=0.01, max_k=k)
+        k_eff = U_s.shape[1]
+        Ds = np.linalg.lstsq(U_s, Xs, rcond=None)[0].T
+        Dt = np.linalg.lstsq(U_t, Xt, rcond=None)[0].T
+        Ds /= np.maximum(np.linalg.norm(Ds, axis=0, keepdims=True), 1e-06)
+        Dt /= np.maximum(np.linalg.norm(Dt, axis=0, keepdims=True), 1e-06)
+        reg = 0.1
+        l1_lam = 0.05
+        I_k = np.eye(k_eff, dtype=np.float64)
+        Zs = U_s.copy()
+        Zt = U_t.copy()
+        for _ in range(6):
+            Zs_lin = Xs @ Ds @ np.linalg.inv(Ds.T @ Ds + reg * I_k)
+            Zt_lin = Xt @ Dt @ np.linalg.inv(Dt.T @ Dt + reg * I_k)
+            Zs = _soft_threshold(Zs_lin, l1_lam)
+            Zt = _soft_threshold(Zt_lin, l1_lam)
+            Ds = Xs.T @ Zs @ np.linalg.inv(Zs.T @ Zs + reg * I_k)
+            Dt = Xt.T @ Zt @ np.linalg.inv(Zt.T @ Zt + reg * I_k)
+            Ds /= np.maximum(np.linalg.norm(Ds, axis=0, keepdims=True), 1e-06)
+            Dt /= np.maximum(np.linalg.norm(Dt, axis=0, keepdims=True), 1e-06)
+        Zs = _safe_standardize(Zs)
+        Zt = _safe_standardize(Zt)
+        return _fit_lr_proba(Zs, y_src, Zt, seed=seed, C=1.0)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)

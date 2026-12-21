@@ -1,0 +1,32 @@
+\begin{table*}[tp]\centering\footnotesize
+\caption{What information enters each decision? Each row replays 240 pairs. Changed counts differences in pair credit from the full batch for that judge, including moves to or from a tie. The final column compares each rule with 12-month history alone (0.6438), in percentage points.}\label{t:time71}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+Scorer & Reference set or policy & Exposed & Changed & H1 & H2 & Pooled & Difference [95\% CI]\\\midrule
+Flash & Full repository batch & 216 & 0 & 0.6875 & 0.6094 & 0.6354 & -0.83 [-9.17, +7.71]\\
+ & Recorded date & 26 & 11 & 0.6438 & 0.6094 & 0.6208 & -2.29 [-10.63, +6.25]\\
+ & Event time & 6 & 10 & 0.6562 & 0.6094 & 0.6250 & -1.88 [-10.21, +6.67]\\
+ & Parent time & 8 & 10 & 0.6562 & 0.6094 & 0.6250 & -1.88 [-10.21, +6.67]\\
+ & Strictly earlier events & 0 & 11 & 0.6500 & 0.6094 & 0.6229 & -2.08 [-10.42, +6.46]\\
+ & Two files only & 0 & 83 & 0.6500 & 0.6188 & 0.6292 & -1.46 [-6.67, +3.54]\\
+ & Break ties only & 0 & 61 & 0.6625 & 0.6750 & 0.6708 & +2.71 [+0.00, +5.42]\\
+\midrule
+Astra & Full repository batch & 216 & 0 & 0.7125 & 0.6813 & 0.6917 & +4.79 [-2.08, +11.88]\\
+ & Recorded date & 26 & 21 & 0.7000 & 0.6813 & 0.6875 & +4.38 [-2.08, +11.04]\\
+ & Event time & 6 & 22 & 0.7063 & 0.6813 & 0.6896 & +4.58 [-1.67, +11.04]\\
+ & Parent time & 8 & 22 & 0.6937 & 0.6813 & 0.6854 & +4.17 [-2.29, +10.83]\\
+ & Strictly earlier events & 0 & 22 & 0.7063 & 0.6813 & 0.6896 & +4.58 [-1.67, +11.04]\\
+ & Two files only & 0 & 82 & 0.6750 & 0.6687 & 0.6708 & +2.71 [-1.88, +7.29]\\
+ & Break ties only & 0 & 58 & 0.6562 & 0.6906 & 0.6792 & +3.54 [+1.88, +5.42]\\
+\midrule
+Opus & Full repository batch & 216 & 0 & 0.6312 & 0.6844 & 0.6667 & +2.29 [-4.58, +9.17]\\
+ & Recorded date & 26 & 14 & 0.6438 & 0.7031 & 0.6833 & +3.96 [-2.92, +10.83]\\
+ & Event time & 6 & 13 & 0.6500 & 0.7031 & 0.6854 & +4.17 [-2.71, +11.04]\\
+ & Parent time & 8 & 14 & 0.6625 & 0.7031 & 0.6896 & +4.58 [-2.29, +11.46]\\
+ & Strictly earlier events & 0 & 14 & 0.6562 & 0.7031 & 0.6875 & +4.38 [-2.50, +11.25]\\
+ & Two files only & 0 & 75 & 0.6562 & 0.6625 & 0.6604 & +1.67 [-3.33, +6.87]\\
+ & Break ties only & 0 & 51 & 0.6500 & 0.6844 & 0.6729 & +2.92 [+0.21, +5.62]\\
+\midrule
+Git & All visible commits & 0 & -- & 0.6125 & 0.6312 & 0.6250 & -1.88 [-6.46, +2.71]\\
+ & Visible commits on ties & 0 & -- & 0.6125 & 0.6719 & 0.6521 & +0.83 [-1.04, +2.71]\\
+\bottomrule\end{tabular*}\par\smallskip
+\begin{minipage}{.98\textwidth}\footnotesize Exposed counts queries whose reference set includes another pair with an event timestamp at or after the query parent. All ranks use both files of each included pair. The last two Git rules use only the local path history. Unadjusted percentile intervals use 50,000 common repository draws within cohorts, with eight and sixteen repositories respectively. The pool of candidate pairs was selected retrospectively.\end{minipage}\end{table*}

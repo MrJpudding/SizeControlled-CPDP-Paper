@@ -1,0 +1,15 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{The same source prefix for both encoders. Each row compares the original input limit with the common prefix on 240 pairs. The paired difference is common minus original in percentage points. Gains and losses count changes in pair decisions. Correlations use scores and full-file log SLOC across 480 files.}\label{t:commonprefix}
+\setlength{\tabcolsep}{6pt}\begin{tabular}{@{}lllrrcrrrr@{}}\toprule
+Encoder & Head & Setting & Original & Common & Difference [95\% CI] & Gains & Losses & $r_{\rm orig}$ & $r_{\rm common}$\\\midrule
+Jina & Linear & Base & 0.5542 & 0.5417 & $-1.25\ [ -7.08, +4.58 ]$ & 27 & 30 & $+0.323$ & $-0.091$\\
+Jina & Linear & R+P & 0.5375 & 0.5583 & $+2.08\ [ -3.75, +8.33 ]$ & 31 & 26 & $-0.270$ & $-0.229$\\
+Jina & MLP & Base & 0.5458 & 0.5667 & $+2.08\ [ -3.33, +7.50 ]$ & 38 & 33 & $+0.270$ & $-0.064$\\
+Jina & MLP & R+P & 0.5167 & 0.5792 & $+6.25\ [ -0.42, +13.33 ]$ & 41 & 26 & $-0.284$ & $-0.182$\\
+\midrule
+Qwen 1.5B & Linear & Base & 0.5458 & 0.5292 & $-1.67\ [ -6.67, +2.92 ]$ & 23 & 27 & $+0.147$ & $+0.107$\\
+Qwen 1.5B & Linear & R+P & 0.5417 & 0.5333 & $-0.83\ [ -4.58, +2.50 ]$ & 22 & 24 & $-0.390$ & $-0.369$\\
+Qwen 1.5B & MLP & Base & 0.5167 & 0.5625 & $+4.58\ [ -1.67, +11.25 ]$ & 32 & 21 & $+0.190$ & $+0.099$\\
+Qwen 1.5B & MLP & R+P & 0.5333 & 0.5750 & $+4.17\ [ -2.08, +10.42 ]$ & 29 & 19 & $-0.356$ & $-0.291$\\
+\bottomrule\end{tabular}
+\end{table*}

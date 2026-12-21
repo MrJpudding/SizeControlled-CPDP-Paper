@@ -1,0 +1,11 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{Sensitivity of matched concordance to parent weights. The last column weights Random LR minus target mean rank directly. Brackets give marginal 95\% parent bootstrap intervals.}\label{t:weights66}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lrrr@{}}\toprule
+Parent weight & Random LR & Target mean rank & Paired gap (pp)\\\midrule
+Equal & $0.5376\;[0.4878,0.5834]$ & $0.5339\;[0.4842,0.5799]$ & $+0.36\;[-0.27,+1.04]$\\
+$\log(1+n)$ & $0.5545\;[0.5207,0.5882]$ & $0.5523\;[0.5178,0.5866]$ & $+0.22\;[-0.37,+0.87]$\\
+Inverse variance & $0.5450\;[0.5204,0.5897]$ & $0.5478\;[0.5248,0.5913]$ & $-0.26\;[-0.67,+0.13]$\\
+Random effects & $0.5600\;[0.5271,0.5936]$ & $0.5583\;[0.5246,0.5922]$ & $-0.26\;[-0.67,+0.13]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.94\textwidth}\footnotesize Each parent contributes its mean across releases and $n$ is its total pair count. Precision weights depend on the outcome. In the last two rows, the paired gap can differ from the difference between the two separately weighted means. We resample 39 parents 50,000 times and refit the between-parent variance in each random-effects draw.\end{minipage}
+\end{table*}

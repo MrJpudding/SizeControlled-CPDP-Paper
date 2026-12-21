@@ -1,0 +1,21 @@
+\begin{table*}[tp]\centering\footnotesize
+\caption{Excluding every repeated predictor vector. All rows use the same 73 target datasets from 39 parents. Original uses 15,384 pairs. The two reduced panels share 9,106 new matches. Changes in $C$ are relative to Original for that rule and source pool.}\label{t:pruned73}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrr@{}}\toprule
+Rule & Pool & Scores & Edges & $A$ & $E$ & $B$ & $C$ & Change in pp [95\% CI]\\\midrule
+PCA & Cross & Original & 2,866 & 0.7325 & 0.6599 & 0.4973 & 0.5189 & --\\
+ &  & Reused & 2,841 & 0.7076 & 0.6349 & 0.5018 & 0.5213 & +0.24 [-1.05, +1.68]\\
+ &  & Refitted & 2,841 & 0.7040 & 0.6350 & 0.5011 & 0.5221 & +0.32 [-1.71, +2.40]\\
+\midrule
+PCA & Both & Original & 5,254 & 0.7368 & 0.6639 & 0.5013 & 0.5276 & --\\
+ &  & Reused & 5,184 & 0.7109 & 0.6376 & 0.5049 & 0.5244 & -0.33 [-1.62, +1.03]\\
+ &  & Refitted & 5,184 & 0.7100 & 0.6414 & 0.5035 & 0.5278 & +0.01 [-1.77, +2.00]\\
+\midrule
+CORAL & Cross & Original & 2,866 & 0.7254 & 0.6563 & 0.5012 & 0.5206 & --\\
+ &  & Reused & 2,841 & 0.6963 & 0.6272 & 0.5016 & 0.5158 & -0.49 [-1.65, +0.96]\\
+ &  & Refitted & 2,841 & 0.6991 & 0.6280 & 0.5018 & 0.5207 & +0.01 [-1.44, +1.34]\\
+\midrule
+CORAL & Both & Original & 5,254 & 0.7244 & 0.6548 & 0.5009 & 0.5191 & --\\
+ &  & Reused & 5,184 & 0.6951 & 0.6259 & 0.5021 & 0.5136 & -0.55 [-1.66, +0.73]\\
+ &  & Refitted & 5,184 & 0.6979 & 0.6269 & 0.5006 & 0.5171 & -0.19 [-1.70, +1.29]\\
+\bottomrule\end{tabular*}\par\smallskip
+\begin{minipage}{.97\textwidth}\footnotesize Cross excludes same-family sources. Both includes them. Source datasets carry equal weight within each target and never share its parent. Reused averages the original ranks of the remaining sources on surviving rows. Refitted repeats the transformations and fits on reduced inputs. Intervals resample target parents jointly, conditional on these inputs.\end{minipage}\end{table*}

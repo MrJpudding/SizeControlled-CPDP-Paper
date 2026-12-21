@@ -1,0 +1,11 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{Recorded fallbacks and ties on the matched sample. Each transfer implementation returned scores for all 2,916 directed edges.}\label{t:status67}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Rule & Flagged & Unflagged & All ties (flagged) & All ties (unflagged) & Releases/parents & Change (pp)\\\midrule
+KS Nam & 1,937 & 979 & 0 & 0 & 74/38 & $-0.74\;[-3.29,+1.84]$\\
+CTKCCA Fixed & 1 & 2,915 & 1 & 0 & 75/39 & $+0.00\;[+0.00,+0.00]$\\
+FD-HDP & 0 & 2,916 & 0 & 66 & 75/39 & $+0.00\;[+0.00,+0.00]$\\
+Other 21 rules & 0 & 61,236 & 0 & 0 & 75/39 & No removals\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.94\textwidth}\footnotesize All ties counts edges tying every matched pair. The last column removes the union of flagged and all-tie edges, holding supported releases fixed. A flag records a fallback. An unflagged return can include an undocumented substitution. Counts in the last row sum across 21 implementations. Support is per implementation.\end{minipage}
+\end{table*}

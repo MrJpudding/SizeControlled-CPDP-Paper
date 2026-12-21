@@ -1,0 +1,11 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{Age of path activity and ranking accuracy. The two difference columns evaluate distinct decisions on all 240 pairs.}\label{t:time67}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Count & H1 & H2 & Pooled & Ties & Replace annual (pp) & Break history ties (pp)\\\midrule
+Days 0--364 & 0.6375 & 0.6469 & 0.6438 & 39 & $+0.00\;[+0.00,+0.00]$ & $+0.00\;[+0.00,+0.00]$\\
+Days 0--179 & 0.6125 & 0.6656 & 0.6479 & 59 & $+0.42\;[-4.58,+5.62]$ & $+1.46\;[+0.42,+2.50]$\\
+Days 180--364 & 0.5125 & 0.5406 & 0.5312 & 81 & $-11.25\;[-16.25,-6.46]$ & $-1.46\;[-2.50,-0.42]$\\
+Year, no keyword & 0.5875 & 0.6406 & 0.6229 & 55 & $-2.08\;[-3.96,-0.21]$ & $-0.63\;[-1.46,+0.21]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.94\textwidth}\footnotesize H1 and H2 contain 80 and 160 pairs. Ties counts equal path counts. Replacement compares each literal-path rule with the annual literal-path rule. Tie breaking changes only the 39 ties of the archived rename-following rule. Intervals resample the 24 repositories. Ages are measured in complete days at the parent commit.\end{minipage}
+\end{table*}

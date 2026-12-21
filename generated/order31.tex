@@ -1,0 +1,21 @@
+\begin{table*}[t]\centering
+\caption{Post-hoc order-stability and position-bias audit on complete bidirectional judge pairs (no imputed directions).}
+\label{t:order31}\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Judge / Cohort & Complete & $AB$ acc. & $BA$ acc. & $AB{-}BA$ (pp) & Same-dir & Strict opp. & Tie-inv. & Calls (1st/2nd/tie) & 1st share & Mean bias\\\midrule
+Flash (Holdout-1) & 79/80 & 0.6329 & 0.5823 & $+5.06$ & 59 (74.7\%) & 20 (25.3\%) & 0 (0.0\%) & 83/75/0 & 0.5253 & $+2.97$\\
+Flash (Holdout-2) & 148/160 & 0.5405 & 0.5878 & $-4.73$ & 121 (81.8\%) & 27 (18.2\%) & 0 (0.0\%) & 141/155/0 & 0.4764 & $-0.76$\\
+Flash (Pooled) & 227/240 & 0.5727 & 0.5859 & $-1.32$ & 180 (79.3\%) & 47 (20.7\%) & 0 (0.0\%) & 224/230/0 & 0.4934 & $+0.54$\\
+\midrule
+Astra (Holdout-1) & 73/80 & 0.6849 & 0.6712 & $+1.37$ & 68 (93.2\%) & 5 (6.8\%) & 0 (0.0\%) & 74/72/0 & 0.5068 & $+0.60$\\
+Astra (Holdout-2) & 156/160 & 0.6410 & 0.6282 & $+1.28$ & 142 (91.0\%) & 14 (9.0\%) & 0 (0.0\%) & 158/154/0 & 0.5064 & $+0.64$\\
+Astra (Pooled) & 229/240 & 0.6550 & 0.6419 & $+1.31$ & 210 (91.7\%) & 19 (8.3\%) & 0 (0.0\%) & 232/226/0 & 0.5066 & $+0.63$\\
+\midrule
+Opus (Holdout-1) & 80/80 & 0.6312 & 0.6562 & $-2.50$ & 70 (87.5\%) & 8 (10.0\%) & 2 (2.5\%) & 77/81/2 & 0.4875 & $-1.18$\\
+Opus (Holdout-2) & 160/160 & 0.6687 & 0.6094 & $+5.94$ & 119 (74.4\%) & 38 (23.8\%) & 3 (1.9\%) & 168/149/3 & 0.5297 & $+0.77$\\
+Opus (Pooled) & 240/240 & 0.6562 & 0.6250 & $+3.12$ & 189 (78.8\%) & 46 (19.2\%) & 5 (2.1\%) & 245/230/5 & 0.5156 & $+0.12$\\
+Opus (Astra-complete 229) & 229/229 & 0.6528 & 0.6245 & $+2.84$ & 181 (79.0\%) & 43 (18.8\%) & 5 (2.2\%) & 233/220/5 & 0.5142 & $+0.17$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Post-hoc audit restricted to pairs with both $AB$ and $BA$ responses valid. $AB$ places the fix-side file first (File~A) and $BA$ places the partner first, with $BA$ scores restored via $100{-}BA$ and exact-50 ties worth 0.5. Same-dir counts strict non-tie agreement on the same file (Opus's five one-direction exact-50 ties are counted separately alongside 46 strict opposites). Calls count $2N$ paired prompt presentations (not independent trials); 1st share $=(\text{1st}+0.5\cdot\text{tie})/(2N)$ satisfies $AB{-}BA = 2(\text{1st share}-0.5)$, and Mean bias is $(AB+BA-100)/2$ (positive favors File~A).\end{minipage}
+\end{table*}

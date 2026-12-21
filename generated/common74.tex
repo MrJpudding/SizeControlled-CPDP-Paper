@@ -1,0 +1,37 @@
+\begin{table*}[tp]\centering\footnotesize
+\caption{Two source sensitivities. Left, all 75 targets with 2,916 edges. Right, the same 74 targets in each column of the comparison after excluding PC5. The restricted library contains 938 shared edges. Differences are in percentage points with marginal 95\% intervals.}\label{t:common74}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+&\multicolumn{3}{c}{Weight per source parent instead of per dataset}&\multicolumn{3}{c}{Shared sources instead of all eligible sources}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Rule & Dataset & Parent & Difference & All & Shared & Difference\\\midrule
+\multicolumn{7}{l}{\textit{Transfer controls}}\\
+Random LR & 0.5375 & 0.5368 & -0.07 [-0.30, +0.11] & 0.5362 & 0.5304 & -0.58 [-1.96, +0.45]\\
+Random SignFlip LR & 0.5281 & 0.5228 & -0.53 [-1.75, +0.56] & 0.5263 & 0.5150 & -1.13 [-3.49, +1.24]\\
+Spearman & 0.5146 & 0.5173 & +0.27 [-0.25, +1.04] & 0.5147 & 0.5174 & +0.27 [-0.28, +0.94]\\
+Construct & 0.5288 & 0.5297 & +0.10 [-0.50, +0.80] & 0.5277 & 0.5348 & +0.71 [-0.65, +2.25]\\
+PCA & 0.5205 & 0.5188 & -0.18 [-1.53, +1.18] & 0.5182 & 0.5158 & -0.24 [-1.33, +0.79]\\
+CORAL & 0.5190 & 0.5199 & +0.09 [-0.51, +0.67] & 0.5193 & 0.5155 & -0.38 [-1.76, +0.72]\\
+TCA & 0.5147 & 0.5168 & +0.21 [-0.01, +0.47] & 0.5147 & 0.5131 & -0.16 [-0.99, +0.49]\\
+SizeResidual TCA & 0.4958 & 0.4965 & +0.07 [-0.29, +0.52] & 0.4952 & 0.4934 & -0.18 [-1.08, +0.60]\\
+\midrule
+\multicolumn{7}{l}{\textit{Local transfer variants}}\\
+KS Nam & 0.5132 & 0.5106 & -0.26 [-1.52, +0.57] & 0.5118 & 0.4990 & -1.28 [-3.76, +1.27]\\
+FeSCH & 0.4924 & 0.4920 & -0.04 [-0.22, +0.13] & 0.4936 & 0.4989 & +0.53 [-0.34, +1.55]\\
+CCA Plus & 0.5064 & 0.5087 & +0.23 [-0.65, +1.07] & 0.5067 & 0.5041 & -0.26 [-2.47, +1.86]\\
+CTKCCA Fixed & 0.4844 & 0.4737 & -1.07 [-3.06, +0.74] & 0.4819 & 0.5054 & +2.35 [-5.11, +8.44]\\
+HDA & 0.4722 & 0.4628 & -0.94 [-3.80, +1.31] & 0.4746 & 0.4835 & +0.89 [-3.46, +5.07]\\
+MVSE & 0.4772 & 0.4680 & -0.92 [-3.07, +1.23] & 0.4768 & 0.5078 & +3.10 [-2.19, +9.90]\\
+KSETE & 0.5044 & 0.4944 & -1.00 [-3.92, +1.64] & 0.5049 & 0.5152 & +1.03 [-1.89, +4.11]\\
+DTRMM & 0.5318 & 0.5260 & -0.58 [-3.80, +1.78] & 0.5314 & 0.5165 & -1.49 [-3.78, +0.71]\\
+OT-EGW & 0.5315 & 0.5340 & +0.24 [-0.35, +0.83] & 0.5327 & 0.5364 & +0.37 [-1.38, +2.38]\\
+ENTL & 0.4448 & 0.4476 & +0.28 [-1.11, +1.69] & 0.4460 & 0.4549 & +0.90 [-0.85, +2.90]\\
+JIFA & 0.5251 & 0.4939 & -3.12 [-6.77, -0.28] & 0.5259 & 0.5348 & +0.89 [-2.01, +3.81]\\
+MNAFM & 0.5017 & 0.4974 & -0.43 [-1.42, +0.47] & 0.5004 & 0.5189 & +1.86 [+0.26, +3.63]\\
+PEAPOD & 0.5325 & 0.5295 & -0.30 [-1.41, +0.72] & 0.5306 & 0.5123 & -1.83 [-3.45, -0.18]\\
+FD-HDP & 0.5014 & 0.5027 & +0.13 [-0.98, +1.20] & 0.5010 & 0.5008 & -0.02 [-2.22, +2.11]\\
+\midrule
+\multicolumn{7}{l}{\textit{Proxies evaluated separately on the same source sets}}\\
+TSEL proxy & 0.5324 & 0.5428 & +1.04 [+0.02, +2.37] & 0.5314 & 0.5265 & -0.49 [-2.70, +1.61]\\
+FedCPDP proxy & 0.4956 & 0.4951 & -0.05 [-1.80, +1.54] & 0.4947 & 0.4808 & -1.39 [-2.81, -0.00]\\
+\bottomrule\end{tabular*}\par\smallskip
+\begin{minipage}{.97\textwidth}\footnotesize Scores use exact sums of source midrank differences. The restricted library retains an edge only if none of the 22 controls and variants reported a fallback or tied every assigned pair on it. Neither proxy determined eligibility. All sources on the right receive equal dataset weight. Each comparison resamples target parents with the corresponding source sets fixed.\end{minipage}\end{table*}

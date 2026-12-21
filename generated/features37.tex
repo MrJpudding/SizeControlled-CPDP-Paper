@@ -1,0 +1,17 @@
+\begin{table*}[!t]\centering
+\caption{Post-hoc evaluation-only sensitivity to exact cleaned-feature-vector equality and mixed-label feature groups (39 parents, frozen predictions).}
+\label{t:features37}\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Sensitivity / Contrast vs.\ $C$ & Rel/Par & Pairs & Dir ($>$/$=$/$<$) & Size & Rank (95\% CI) & Random LR (95\% CI) & $\Delta$ (pp, 95\% CI)\\\midrule
+Original assigned $C$ & 75/39 & 15,428 & 1,633/12,162/1,633 & 0.5000 & 0.5339 [0.4842, 0.5799] & 0.5376 [0.4878, 0.5834] & +0.36 [-0.27, +1.04]\\
+S1: Drop identical pairs & 75/39 & 14,889 & 1,633/11,623/1,633 & 0.5000 & 0.5350 [0.4848, 0.5815] & 0.5388 [0.4885, 0.5851] & +0.37 [-0.27, +1.06]\\
+S2: Drop mixed endpoints & 75/39 & 11,011 & 1,585/7,826/1,600 & 0.5000$^{\ast}$ & 0.5382 [0.4874, 0.5853] & 0.5423 [0.4917, 0.5891] & +0.42 [-0.26, +1.14]\\
+S3: Drop mixed \& rematch & 75/39 & 11,384 & 1,633/8,118/1,633 & 0.5000 & 0.5382 [0.4875, 0.5852] & 0.5425 [0.4919, 0.5891] & +0.43 [-0.25, +1.14]\\
+\midrule
+S1 ${}-{}$ $C$ (pp, 39 par.) & 75/39 & -539 & --- & 0.00 & +0.11 [-0.04, +0.29] & +0.12 [-0.02, +0.30] & +0.01 [-0.01, +0.03]\\
+S2 ${}-{}$ $C$ (pp, 39 par.) & 75/39 & -4,417 & --- & $-0.00^{\ast}$ & +0.42 [-0.00, +0.86] & +0.48 [+0.03, +0.97] & +0.05 [-0.04, +0.20]\\
+S3 ${}-{}$ $C$ (pp, 39 par.) & 75/39 & -4,044 & --- & 0.00 & +0.43 [+0.03, +0.86] & +0.49 [+0.06, +0.99] & +0.06 [-0.03, +0.20]\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Post-hoc, label-dependent, evaluation-only sensitivities (not bounds) on frozen predictions with no retraining; all 75 releases and 39 parents remain supported with zero simultaneous ties remaining (539 in $C$). Equal-release parent means use unadjusted paired 39-parent bootstrap 95\% CIs (50,000 replicates, seed 42); $\Delta$ is Random LR minus Rank. S3 removes all 14,436 rows in 2,999 release-wide mixed-label exact-feature groups before rerunning the original matcher. $^{\ast}$In S2, 9 releases lose exact directional balance (39-parent Size $.499993$, vs.\ $C$ $-0.001$ pp); $-0.00$ in S2${}-{}$$C$ Rank denotes $-0.00003$ pp (spanning zero). Identical cleaned static metrics across opposite labels do not prove mislabeling or duplicate files, and training sources are not assumed free of mixed-label rows.\end{minipage}
+\end{table*}

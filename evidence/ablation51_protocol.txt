@@ -1,0 +1,172 @@
+Post-Hoc 2x2 Residualization x Penalty Ablation Protocol on Frozen Phase-2 Embeddings (v51)
+===========================================================================================
+Fixed prior to running the 2x2 training, scoring, or statistical evaluation.
+No hyperparameter tuning, no backbone screening by outcomes, no external data in
+fitting or early stopping, and no replacement of archived Phase-2 scores.
+
+1. PURPOSE, SCOPE, AND INTERPRETATION BOUNDARIES
+   - Objective: On the exact existing complete frozen embedding caches of the
+     five modern code encoders (CodeT5+ 110M embedding, Qwen2.5-Coder-1.5B,
+     Jina-Code-v2, Qwen2.5-Coder-3B, StarCoder2-3B), decouple the two
+     interventions that were bundled together in the archived Phase-2 "+R+P"
+     condition:
+       * R (embedding ridge residualization): Dev-21 ridge regression (alpha=1)
+         residualizing frozen embeddings against log(SLOC) before Dev-21
+         StandardScaler and PCA(32).
+       * P (score-length correlation penalty): training-loss penalty
+         lambda * Corr^2(u, log SLOC) with lambda = 0.5 during head training on
+         Dev-21.
+   - Four fixed conditions (2 x 2 factorial):
+       1. base   (R=0, P=0): raw embeddings -> StandardScaler -> PCA(32), lambda=0.
+       2. r_only (R=1, P=0): Dev-21 ridge residualized -> StandardScaler -> PCA(32), lambda=0.
+       3. p_only (R=0, P=1): raw embeddings -> StandardScaler -> PCA(32), lambda=0.5.
+       4. rp     (R=1, P=1): Dev-21 ridge residualized -> StandardScaler -> PCA(32), lambda=0.5.
+   - Scope limits (explicitly fixed before viewing outcomes):
+       * Post-hoc diagnostic on ALREADY INSPECTED external cohorts (Holdout-1
+         and Holdout-2); NOT a fresh prospective or blinded validation.
+       * Holds the existing single-prefix frozen caches fixed (with their
+         original differing token limits and prefix-truncation rates); does NOT
+         test truncation removal or matched token budgets.
+       * Describes empirical win-rate shifts, score-length correlation changes,
+         and which conditions exhibit signed correlation reversal; does NOT
+         claim causal mechanisms or truncation explanations.
+       * Retains all five backbones and both head families (linear, MLP)
+         regardless of performance; never filters backbones by outcomes.
+
+2. SOFTWARE ENVIRONMENT, THREADING, AND NUMERICAL PRECISION
+   - Standalone CPU execution environment for ablation51_train.py:
+       * Python 3.11.3 (MSC v.1934 64-bit AMD64, Windows-10)
+       * PyTorch 2.6.0+cu124 (executed strictly on CPU; no GPU calls, no
+         backbone inference or retraining, no network requests)
+       * scikit-learn 1.9.1, numpy 2.4.6, pandas 2.3.3, scipy 1.15.2
+   - Thread & determinism controls (exact Phase-2 phase2.py parity):
+       * TOKENIZERS_PARALLELISM=false
+       * torch.set_num_threads(1)
+       * threadpoolctl.threadpool_limits(limits=1)
+       * Record observed torch.get_num_threads() and torch.get_num_interop_threads().
+   - Precision chain (exact Phase-2 phase2.py parity):
+       * Loaded frozen embeddings cast from float32 -> float64.
+       * Ridge residualization (when R=1) computed in float64 using log(SLOC)
+         in float64; then feature matrices cast to float32.
+       * StandardScaler() and PCA(n_components=32, random_state=42) fitted on
+         float32 Dev-21 features and applied to Dev-21, Holdout-1, Holdout-2.
+       * Head training in float32 tensors on CPU with torch.manual_seed(seed)
+         for seed in {42, 43, 44, 45, 46}; eval() inference accumulated in
+         float64 and divided by 5.
+   - Offline verification environment (ablation51.py wired into verify.py):
+       * Strictly offline without importing torch, scikit-learn, or subprocess.
+
+3. LOCKED INPUT MANIFEST, ORDERING, AND TRAIN/TEST ISOLATION
+   - Model processing order (exact phase2.py MODELS order):
+       1. codet5p_110m_emb   (dim=256,  max_length=512,  rev=d9f3a534af4252f04b10cd9f78e05037542d10f6)
+       2. qwen25_coder_1_5b  (dim=3072, max_length=2048, rev=df3ce67c0e24480f20468b6ef2894622d69eb73b)
+       3. jina_code_v2       (dim=1536, max_length=4096, rev=516f4baf13dec4ddddda8631e019b5737c8bc250)
+       4. qwen25_coder_3b    (dim=4096, max_length=2048, rev=09d9bc5d376b0cfa0100a0694ea7de7232525803)
+       5. starcoder2_3b      (dim=6144, max_length=2048, rev=733247c55e3f73af49ce8e9c7949bf14af205928)
+   - External read-only pair & source tables (never modified, never bundled):
+       * dev21    (200 pairs, 21 repos):
+           pairs_csv  SHA-256 = 168958533a50c4f06e735e5dc682daf9e770b6d399c3d487970f94bea8fa6508
+           sources    SHA-256 = 8c1776d711e91d1f75af6abb0a0a157d44f0dd600ff8cb868ab0d05d71fa55b5
+       * holdout1 (80 pairs, 8 repos):
+           pairs_csv  SHA-256 = c3affcafe3776a78634a96ca43aef4e83e5002e03c3106aec2df1c459c93a5a1
+           sources    SHA-256 = f364ffef28e9293ef3d2c8c032e477a382c1d14a1375c661fdf08b02b76afb4c
+       * holdout2 (160 pairs, 16 repos):
+           pairs_csv  SHA-256 = e92b065e5fce3bfeb940a8d850b0f89915e8ab3050c015b51c2fdaffd634ab72
+           sources    SHA-256 = a6ed1ffac107f5e7a8ec548866659bb4b3bedb5facd5026c733238a1d5e27a93
+   - External read-only frozen embedding caches (15 .npz files, never bundled):
+       * codet5p_110m_emb:
+           dev21    4e932ecff52d3a987dc289e30e863c0de0b8ee783d9c895366b888960df8d81a
+           holdout1 073755c994fc94bbee586e16a87e897ab61372f48fad162c571eadbedba1a745
+           holdout2 b13fffa0c843d1ac7bd874a362922a671bcf8a3c14da464b35c731c40f1fd04b
+       * qwen25_coder_1_5b:
+           dev21    af21c00656bdc80cbdce07698e009c7fb8b0e754f3ac762a6fd06039b0712633
+           holdout1 c8517ac2029b567293347be1c25d2c2ff66c4cda473e0036e21800a2b95b6f25
+           holdout2 42410b03332c21682053ef06c5fe3e0b3f48d383c632dbde847870eafc2d932c
+       * jina_code_v2:
+           dev21    6f0cc5aa21ea96d5860215ed041270ff329a73a2436e394fa6ce8e150edb5314
+           holdout1 923991ac4b6105f4ca7082c78365a0d95f89b1e1fcd832efc8bf2e8a7ec16573
+           holdout2 214d05aeaf669c229917148d7d77ae1bc87fb7ff68e17cbd97c01f960383222
+       * qwen25_coder_3b:
+           dev21    40893bf82ab2cdd9c9caaab92e3f5545263e98bdedfc1a0fbd6d800752bb2e8a
+           holdout1 42e4d2d66993f5cea2da313e6a2411f4e62c2217190626e1e30981ce3c839823
+           holdout2 79aba96593c0f4cad096eaf86f47e37d54955b5ffef8e9733e09f16d57822e4d
+       * starcoder2_3b:
+           dev21    8692d1d7a5621ff90d43ee28bbfadd9bececb8fc1d52d6fd2421d170620f2f8b
+           holdout1 335e15f182a18f9e6414c87a55f052eb678001e9882d490402b3c400a8bbbfd5
+           holdout2 27bbc9163a843f6dae061f1d443097dd9f144de734cbaf9c7d1fb7fa7c0241f7
+   - Row-order, file-ID, hash, and isolation checks enforced before fitting:
+       * Within each cohort, file_ids order MUST equal [f"{pid}::buggy" for pid
+         in frame.index] + [f"{pid}::clean" for pid in frame.index] (400 / 160 /
+         320 rows respectively).
+       * source_sha256 in every .npz MUST equal SHA-256 of UTF-8 source text for
+         every file_id; embedding array MUST have exact shape and all finite values;
+         metadata model_key and revision MUST match the pinned specification.
+       * Pair-table integrity: unique pair_id, SLOC > 0, rel_sloc_diff <= 0.1 + 1e-9,
+         no equal-SLOC pairs, 10 pairs/repo and 5 shorter + 5 longer per repo on
+         holdout1 and holdout2, and pairwise-disjoint repo and pair_id sets across
+         dev21, holdout1, and holdout2.
+       * Strict train/test isolation: ridge mean/slope, StandardScaler, PCA(32),
+         head weights, and score-penalty statistics are fitted exclusively on
+         dev21 (200 pairs, 400 files). External holdout1/holdout2 vectors enter
+         only read-only transform/eval inference. Any fit failure or non-finite
+         value aborts or is explicitly recorded without fallback tuning.
+
+4. ARCHITECTURE AND TRAINING HYPERPARAMETERS (PRIMARY 5-SEED GELU)
+   - Seeds: 42, 43, 44, 45, 46 (5-seed arithmetic mean of eval() scores).
+   - Linear head: nn.Linear(32, 1), epochs=100, AdamW(lr=0.005, weight_decay=0.05).
+   - MLP head: ResidualHead (LayerNorm(32)->Linear(32,32)->GELU->Dropout(0.4)->
+     Linear(32,32) added to skip x, then Linear(32,1)), epochs=80,
+     AdamW(lr=0.003, weight_decay=0.02).
+   - Loss:
+       softplus(sc - sb).mean()
+       + (0.5 * ((current_std * size_std).mean() ** 2) if P == 1 else 0)
+     where current = cat([sb, sc]), size = log(cat([sloc_buggy, sloc_clean])) on
+     dev21, standardized by (v - v.mean()) / (v.std() + 1e-8).
+
+5. ARCHIVED PHASE-2 REPLAY VERIFICATION POLICY
+   - Compare rerun base (R=0, P=0) and rp (R=1, P=1) against bundled archived
+     Phase-2 pair CSVs (inputs/phase2/pair_scores_holdout{1,2}_{model}.csv;
+     and P2 per_model dev21 CSVs logged in metadata) on both linear and mlp:
+       * Check pair_id, repo, SLOC, and direction alignment.
+       * Report maximum absolute score error across sb and sc, exact count of
+         direction/win mismatches, and win-rate difference per model x head x
+         condition x cohort.
+   - Non-replacement rule:
+       * Archived Phase-2 results in inputs/phase2/ and existing manuscript
+         tables are NEVER overwritten or replaced.
+       * If any replay deviation exceeds 1e-5 or produces any win mismatch,
+         retain original results intact, document all replay deviations
+         explicitly, compute all 2x2 paired effects strictly within the common
+         rerun, and NEVER tune parameters to fit archived numbers.
+
+6. OFFLINE OUTPUTS, METRICS, AND BOOTSTRAP INFERENCE
+   - Anonymized frozen pair-score table (ablation51_pairs.csv):
+       2,400 rows (240 external pairs x 5 models x 2 heads), storing cohort
+       (H1/H2), pair_id, repo, language, sloc_buggy, sloc_clean,
+       buggy_is_shorter, model, head, and for each of {base, r_only, p_only, rp}:
+       sb, sc, and win (1.0 if sb - sc > 1e-12, 0.0 if sb - sc < -1e-12, else
+       0.5; also cross-checking strict sb == sc exact ties).
+   - Zero raw code, zero commit SHAs, zero file paths, zero author identities,
+     zero model weights, zero embedding caches, and zero local paths bundled.
+   - Offline verifier (ablation51.py; NO torch, NO sklearn, NO subprocess)
+     reconstructs from ablation51_pairs.csv and inputs/phase2/:
+       * ablation51_cells.csv (120 rows: 3 scopes [H1, H2, Pooled] x 5 models x
+         2 heads x 4 conditions): equal-repository mean win rate, 50,000-rep
+         seed-42 unadjusted 95% CI, shorter/longer win rates, exact & 1e-12 tie
+         counts, signed Pearson r and r^2 of concatenated [sb, sc] against
+         log([sloc_buggy, sloc_clean]).
+       * ablation51_contrasts.csv (150 rows: 3 scopes x 5 models x 2 heads x 5
+         paired effects):
+           - R_minus_Base:             R_only - Base
+           - P_minus_Base:             P_only - Base
+           - RP_minus_R:               RP - R_only
+           - RP_minus_P:               RP - P_only
+           - Interaction_RP_R_P_Base:  RP - R_only - P_only + Base
+         with equal-repository mean paired difference, synchronized 50,000-rep
+         seed-42 repository-cluster bootstrap unadjusted 95% CI (shared draw
+         matrix over lexicographically sorted repositories per scope: K=8 H1,
+         K=16 H2, K=24 Pooled), and corresponding signed r and r^2 shifts.
+       * ablation51_replay.csv (60 rows: 3 scopes x 5 models x 2 heads x 2
+         archived conditions base/rp): max_abs_score_diff, n_win_mismatches,
+         win_rate_diff vs bundled inputs/phase2/.
+       * ../generated/ablation51.tex: one compact summary table for Section VI-C.

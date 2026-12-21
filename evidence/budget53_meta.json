@@ -1,0 +1,228 @@
+{
+  "budget53_files_csv_sha256": "c38fa91404e2df3365a5148f6545ae48bd03b90532be17386ef7f84bf2df2f29",
+  "budget_meta_sha256": "8c1d0a0a30bc95de82a3d8f57800012fcefc32209b34b3cc46ca322e8a1bb562",
+  "bundled_v51_ablation_pairs_sha256": "5cef20363716bebcebb9444f3b5cc95c3c800b5451bd438ffe707ed576c01f0d",
+  "fit_stats": {
+    "fit_failures": [],
+    "fit_warnings": [],
+    "n_fit_failures": 0,
+    "n_fit_warnings": 0
+  },
+  "hyperparameters": {
+    "condition_order": [
+      "base",
+      "rp"
+    ],
+    "linear": {
+      "epochs": 100,
+      "lr": 0.005,
+      "weight_decay": 0.05
+    },
+    "mlp": {
+      "arch": "ResidualHead(LN32-L32-GELU-Drop0.4-L32 + skip -> L1)",
+      "epochs": 80,
+      "lr": 0.003,
+      "weight_decay": 0.02
+    },
+    "model_order": [
+      "jina_code_v2",
+      "qwen25_coder_1_5b"
+    ],
+    "pca_components": 32,
+    "pca_random_state": 42,
+    "penalty_weight": 0.5,
+    "protocol_recipe": "primary_5seed_gelu",
+    "ridge_alpha": 1.0,
+    "rp_length_target": "full_file_log_sloc",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "models": {
+    "jina_code_v2": {
+      "checkpoint": "jinaai/jina-embeddings-v2-base-code",
+      "cohorts": {
+        "dev21": {
+          "encoding_seconds": 11.96,
+          "files": 400,
+          "max_shared_tokens": 1024,
+          "min_shared_tokens": 407,
+          "npz_sha256": "801f539737b4fcb694d8f3d054e7a31b38d01057110a69480fc488dee199039e",
+          "ordered_prefix_sha256_digest": "51bb5b400266ae8863d7c1e198cb20d546f157d0657571b5ef12aed97da0ef38",
+          "peak_allocated_gib": 0.4181,
+          "peak_reserved_gib": 0.5684,
+          "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+          "shape": [
+            400,
+            1536
+          ],
+          "stored_dtype": "float32",
+          "truncation_during_encoding": false
+        },
+        "holdout1": {
+          "encoding_seconds": 4.38,
+          "files": 160,
+          "max_shared_tokens": 1024,
+          "min_shared_tokens": 652,
+          "npz_sha256": "5847ea531ee0f0a8c7c2deed58ca793513bb2acfb87b8c40a7047ea73e47e5eb",
+          "ordered_prefix_sha256_digest": "b3bff72e42b6f08cdb82fec8074a193e4167cd2dee9ee8ca081d2e633ae71c31",
+          "peak_allocated_gib": 0.4181,
+          "peak_reserved_gib": 0.5684,
+          "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+          "shape": [
+            160,
+            1536
+          ],
+          "stored_dtype": "float32",
+          "truncation_during_encoding": false
+        },
+        "holdout2": {
+          "encoding_seconds": 8.73,
+          "files": 320,
+          "max_shared_tokens": 1024,
+          "min_shared_tokens": 437,
+          "npz_sha256": "e3dd0305d579480d04a6c2c3bc264b985b73f39a6e8d33772cc87ccb140462f1",
+          "ordered_prefix_sha256_digest": "c4044781ed56aa76154774a58154dc726ad77ff2ddbde10ec458b3fe44cfddf7",
+          "peak_allocated_gib": 0.4181,
+          "peak_reserved_gib": 0.5684,
+          "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+          "shape": [
+            320,
+            1536
+          ],
+          "stored_dtype": "float32",
+          "truncation_during_encoding": false
+        }
+      },
+      "dimension": 1536,
+      "encode_environment": {
+        "batch_size": 1,
+        "bf16_forbidden": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 2070 SUPER",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "pooling": "masked_mean_max_fp32",
+        "precision": "torch.float16",
+        "python": "3.11.3",
+        "tokenizers": "0.21.4",
+        "torch": "2.6.0+cu124",
+        "transformers": "4.51.3",
+        "use_cache": "n/a"
+      },
+      "ordered_shared_prefix_sha256_digest": "4e6d13439fd5688daeba5f39ba09fcc84607aeece60530d766fb0b245b560d77",
+      "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250"
+    },
+    "qwen25_coder_1_5b": {
+      "checkpoint": "Qwen/Qwen2.5-Coder-1.5B",
+      "cohorts": {
+        "dev21": {
+          "encoding_seconds": 104.01,
+          "files": 400,
+          "max_shared_tokens": 1017,
+          "min_shared_tokens": 370,
+          "npz_sha256": "5d00c04a472db8b283635497f8e43e9ee7b4e0f995733ce4f0a2fdacc6cce2ed",
+          "ordered_prefix_sha256_digest": "51bb5b400266ae8863d7c1e198cb20d546f157d0657571b5ef12aed97da0ef38",
+          "peak_allocated_gib": 3.0326,
+          "peak_reserved_gib": 3.459,
+          "revision": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+          "shape": [
+            400,
+            3072
+          ],
+          "stored_dtype": "float32",
+          "truncation_during_encoding": false
+        },
+        "holdout1": {
+          "encoding_seconds": 39.85,
+          "files": 160,
+          "max_shared_tokens": 1016,
+          "min_shared_tokens": 581,
+          "npz_sha256": "498e017f754b307672dfdc920a23183f0a67fc96cf7e8e13acfc61caa7fa0a96",
+          "ordered_prefix_sha256_digest": "b3bff72e42b6f08cdb82fec8074a193e4167cd2dee9ee8ca081d2e633ae71c31",
+          "peak_allocated_gib": 3.0325,
+          "peak_reserved_gib": 3.459,
+          "revision": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+          "shape": [
+            160,
+            3072
+          ],
+          "stored_dtype": "float32",
+          "truncation_during_encoding": false
+        },
+        "holdout2": {
+          "encoding_seconds": 77.45,
+          "files": 320,
+          "max_shared_tokens": 1020,
+          "min_shared_tokens": 386,
+          "npz_sha256": "aff404e906c9411f2ce0766ae817724cd33d68ce30127a7ef8db507ce9211c66",
+          "ordered_prefix_sha256_digest": "c4044781ed56aa76154774a58154dc726ad77ff2ddbde10ec458b3fe44cfddf7",
+          "peak_allocated_gib": 3.0338,
+          "peak_reserved_gib": 3.459,
+          "revision": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+          "shape": [
+            320,
+            3072
+          ],
+          "stored_dtype": "float32",
+          "truncation_during_encoding": false
+        }
+      },
+      "dimension": 3072,
+      "encode_environment": {
+        "batch_size": 1,
+        "bf16_forbidden": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 2070 SUPER",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "pooling": "masked_mean_max_fp32",
+        "precision": "torch.float16",
+        "python": "3.11.3",
+        "tokenizers": "0.23.3",
+        "torch": "2.6.0+cu124",
+        "transformers": "5.24.1",
+        "use_cache": false
+      },
+      "ordered_shared_prefix_sha256_digest": "4e6d13439fd5688daeba5f39ba09fcc84607aeece60530d766fb0b245b560d77",
+      "revision": "df3ce67c0e24480f20468b6ef2894622d69eb73b"
+    }
+  },
+  "outputs": {
+    "budget53_pairs_csv_sha256": "058284a920cfb0bf23ef3fa19c6f728900aeffc831657170c2ae2b8501e975a2",
+    "budget53_pairs_rows": 960
+  },
+  "protocol": "v53_posthoc_shared_visible_prefix_diagnostic",
+  "protocol_file": "budget53_protocol.txt",
+  "protocol_sha256": "6d1c6b747882e8f15cd0bfb1141c9c17f9c27a0327cde6cdadcf7eda30c60e9b",
+  "scope_disclaimer": "Post-hoc shared-visible-source-text-budget sensitivity diagnostic on Jina-Code-v2 and Qwen2.5-Coder-1.5B using already-inspected external cohorts (Holdout-1 and Holdout-2). Guarantees verbatim identical Unicode code-point prefix per file (<=4096 chars, <=1024 tokens in both tokenizers, zero post-slice truncation) rather than identical token representations or equal compute. Not a fresh holdout, not full context; RP uses full-file log(SLOC); both encoder input prefixes and Dev-21 head training change jointly versus v51, so no isolated causal truncation effect is identified.",
+  "smoke_summary_sha256": "0366935f8617d79eb9e32f1aa4a1a028a600606a52e7b3b7e0040bd1f6570c39",
+  "train_test_isolation": {
+    "all_880_input_prefix_hashes_equal_between_backbones": true,
+    "all_preprocessing_and_training_fit_on_dev21_only": true,
+    "dev21_pairs": 200,
+    "dev21_repos": 21,
+    "holdout1_pairs": 80,
+    "holdout1_repos": 8,
+    "holdout2_pairs": 160,
+    "holdout2_repos": 16,
+    "no_early_stopping_or_tuning": true,
+    "ordered_shared_prefix_sha256_digest": "4e6d13439fd5688daeba5f39ba09fcc84607aeece60530d766fb0b245b560d77"
+  },
+  "training_environment": {
+    "device": "cpu",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.3",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.17.1",
+    "threadpool_limits": 1,
+    "tokenizers_parallelism": "false",
+    "torch": "2.6.0+cu124",
+    "torch_num_interop_threads": 6,
+    "torch_num_threads": 1
+  }
+}

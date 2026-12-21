@@ -1,0 +1,447 @@
+from __future__ import annotations
+from typing import Callable, Dict, Optional, Tuple
+
+import numpy as np
+
+import torch
+
+import torch.nn as nn
+
+import torch.nn.functional as F
+
+from scipy.spatial.distance import cdist
+
+from scipy.stats import skew
+
+from hdp_post2020_cpu_algos import _check_valid_pair, _ks_metric_matching, _safe_standardize, _smote_oversample
+
+def resolve_device(device: Optional[str]=None) -> torch.device:
+    if device is None or device == 'auto':
+        return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    return torch.device(device)
+
+def _seed_everything(seed: int) -> None:
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+class _GradReverse(torch.autograd.Function):
+
+    @staticmethod
+    def forward(ctx, x: torch.Tensor, lambd: float) -> torch.Tensor:
+        ctx.lambd = lambd
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor) -> Tuple[torch.Tensor, None]:
+        return (-ctx.lambd * grad_output, None)
+
+def grad_reverse(x: torch.Tensor, lambd: float=1.0) -> torch.Tensor:
+    return _GradReverse.apply(x, lambd)
+
+def _coral_loss(z_s: torch.Tensor, z_t: torch.Tensor) -> torch.Tensor:
+    """Deep CORAL covariance + mean alignment loss."""
+    ns, d = z_s.shape
+    nt = z_t.shape[0]
+    if ns < 2 or nt < 2:
+        return torch.tensor(0.0, device=z_s.device)
+    ms = z_s.mean(dim=0, keepdim=True)
+    mt = z_t.mean(dim=0, keepdim=True)
+    cs = (z_s - ms).T @ (z_s - ms) / max(ns - 1, 1)
+    ct = (z_t - mt).T @ (z_t - mt) / max(nt - 1, 1)
+    cov_loss = torch.mean((cs - ct) ** 2)
+    mean_loss = torch.mean((ms - mt) ** 2)
+    return cov_loss + mean_loss
+
+def _mmd_rbf_loss(z_s: torch.Tensor, z_t: torch.Tensor) -> torch.Tensor:
+    """Multi-scale RBF MMD loss on latent features."""
+    if z_s.shape[0] > 128:
+        z_s = z_s[:128]
+    if z_t.shape[0] > 128:
+        z_t = z_t[:128]
+    d_ss = torch.cdist(z_s, z_s, p=2.0).pow(2)
+    d_tt = torch.cdist(z_t, z_t, p=2.0).pow(2)
+    d_st = torch.cdist(z_s, z_t, p=2.0).pow(2)
+    med = torch.median(d_st.detach()).clamp(min=0.001)
+    loss = torch.tensor(0.0, device=z_s.device)
+    for mult in (0.5, 1.0, 2.0):
+        gamma = 1.0 / (2.0 * med * mult)
+        k_ss = torch.exp(-gamma * d_ss).mean()
+        k_tt = torch.exp(-gamma * d_tt).mean()
+        k_st = torch.exp(-gamma * d_st).mean()
+        loss = loss + (k_ss + k_tt - 2.0 * k_st)
+    return loss / 3.0
+
+def _focal_bce_with_logits(logits: torch.Tensor, targets: torch.Tensor, pos_weight: float=1.0, gamma: float=2.0) -> torch.Tensor:
+    bce = F.binary_cross_entropy_with_logits(logits, targets, reduction='none')
+    probs = torch.sigmoid(logits)
+    pt = targets * probs + (1.0 - targets) * (1.0 - probs)
+    alpha = targets * pos_weight + (1.0 - targets) * 1.0
+    focal = alpha * (1.0 - pt).clamp(min=1e-06) ** gamma * bce
+    return focal.mean()
+
+def _to_tensors(Xs: np.ndarray, ys: np.ndarray, Xt: np.ndarray, dev: torch.device) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, float]:
+    t_xs = torch.tensor(Xs, dtype=torch.float32, device=dev)
+    t_ys = torch.tensor(ys, dtype=torch.float32, device=dev)
+    t_xt = torch.tensor(Xt, dtype=torch.float32, device=dev)
+    n_pos = max(1, int(np.sum(ys == 1)))
+    n_neg = max(1, int(np.sum(ys == 0)))
+    pos_w = float(np.clip(n_neg / float(n_pos), 1.0, 10.0))
+    return (t_xs, t_ys, t_xt, pos_w)
+
+class _FDHDPNet(nn.Module):
+
+    def __init__(self, d_s: int, d_t: int, h: int=64, z_dim: int=24):
+        super().__init__()
+        self.adapt_s = nn.Sequential(nn.Linear(d_s, h), nn.LayerNorm(h), nn.ReLU())
+        self.adapt_t = nn.Sequential(nn.Linear(d_t, h), nn.LayerNorm(h), nn.ReLU())
+        self.enc_inv = nn.Sequential(nn.Linear(h, z_dim), nn.ReLU())
+        self.enc_priv_s = nn.Sequential(nn.Linear(h, z_dim), nn.ReLU())
+        self.enc_priv_t = nn.Sequential(nn.Linear(h, z_dim), nn.ReLU())
+        self.dec_s = nn.Linear(z_dim * 2, d_s)
+        self.dec_t = nn.Linear(z_dim * 2, d_t)
+        self.cls = nn.Sequential(nn.Dropout(0.1), nn.Linear(z_dim, 1))
+        self.dom = nn.Sequential(nn.Linear(z_dim, 16), nn.ReLU(), nn.Linear(16, 1))
+
+    def forward_src(self, x: torch.Tensor):
+        h = self.adapt_s(x)
+        z_inv = self.enc_inv(h)
+        z_priv = self.enc_priv_s(h)
+        rec = self.dec_s(torch.cat([z_inv, z_priv], dim=1))
+        return (z_inv, z_priv, rec)
+
+    def forward_tgt(self, x: torch.Tensor):
+        h = self.adapt_t(x)
+        z_inv = self.enc_inv(h)
+        z_priv = self.enc_priv_t(h)
+        rec = self.dec_t(torch.cat([z_inv, z_priv], dim=1))
+        return (z_inv, z_priv, rec)
+
+def fit_predict_fd_hdp_2026(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42, device: Optional[str]=None) -> Tuple[np.ndarray, bool]:
+    """
+    Yu et al., ACM TOSEM 35(4), 2026 (FD-HDP):
+    Feature disentanglement into domain-invariant and domain-private subspaces
+    using GRL domain adversarial loss, orthogonality penalty, reconstruction
+    loss, and class-weighted defect classifier.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        _seed_everything(seed)
+        dev = resolve_device(device)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        t_xs, t_ys, t_xt, pos_w = _to_tensors(Xs, y_src, Xt, dev)
+        model = _FDHDPNet(Xs.shape[1], Xt.shape[1], h=64, z_dim=24).to(dev)
+        opt = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.0001)
+        pw_tensor = torch.tensor([pos_w], dtype=torch.float32, device=dev)
+        model.train()
+        n_epochs = 35
+        for ep in range(n_epochs):
+            opt.zero_grad(set_to_none=True)
+            z_inv_s, z_priv_s, rec_s = model.forward_src(t_xs)
+            z_inv_t, z_priv_t, rec_t = model.forward_tgt(t_xt)
+            logits_s = model.cls(z_inv_s).squeeze(-1)
+            loss_cls = F.binary_cross_entropy_with_logits(logits_s, t_ys, pos_weight=pw_tensor)
+            p_grl = float(ep + 1) / float(n_epochs)
+            lam_grl = 2.0 / (1.0 + np.exp(-5.0 * p_grl)) - 1.0
+            dom_s = model.dom(grad_reverse(z_inv_s, lam_grl)).squeeze(-1)
+            dom_t = model.dom(grad_reverse(z_inv_t, lam_grl)).squeeze(-1)
+            loss_dom = 0.5 * (F.binary_cross_entropy_with_logits(dom_s, torch.zeros_like(dom_s)) + F.binary_cross_entropy_with_logits(dom_t, torch.ones_like(dom_t)))
+            zs_in = F.normalize(z_inv_s, dim=1)
+            zs_pr = F.normalize(z_priv_s, dim=1)
+            zt_in = F.normalize(z_inv_t, dim=1)
+            zt_pr = F.normalize(z_priv_t, dim=1)
+            loss_orth = torch.mean((zs_in.T @ zs_pr) ** 2) + torch.mean((zt_in.T @ zt_pr) ** 2)
+            loss_rec = F.mse_loss(rec_s, t_xs) + F.mse_loss(rec_t, t_xt)
+            loss_coral = _coral_loss(z_inv_s, z_inv_t)
+            loss = loss_cls + 0.25 * loss_dom + 0.1 * loss_orth + 0.15 * loss_rec + 0.2 * loss_coral
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            z_inv_t, _, _ = model.forward_tgt(t_xt)
+            probs = torch.sigmoid(model.cls(z_inv_t).squeeze(-1)).detach().cpu().numpy()
+        return (np.nan_to_num(probs.astype(np.float64), nan=0.5), False)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def _signed_feature_hash(X: np.ndarray, out_dim: int=64, seed: int=42) -> np.ndarray:
+    """Deterministic signed feature hashing into a unified fixed-dim space."""
+    rng = np.random.default_rng(seed + X.shape[1] * 131)
+    d = X.shape[1]
+    buckets = rng.integers(0, out_dim, size=d)
+    signs = rng.choice([-1.0, 1.0], size=d)
+    H = np.zeros((X.shape[0], out_dim), dtype=np.float64)
+    for j in range(d):
+        H[:, buckets[j]] += signs[j] * X[:, j]
+    return _safe_standardize(H)
+
+class _FedCPDPNet(nn.Module):
+
+    def __init__(self, dim: int=64, h: int=48):
+        super().__init__()
+        self.enc = nn.Sequential(nn.Linear(dim, h), nn.LayerNorm(h), nn.ReLU(), nn.Dropout(0.1), nn.Linear(h, 24), nn.ReLU())
+        self.cls = nn.Linear(24, 1)
+
+    def forward(self, x: torch.Tensor):
+        z = self.enc(x)
+        return (z, self.cls(z).squeeze(-1))
+
+def fit_predict_fedcpdp_2026(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42, device: Optional[str]=None) -> Tuple[np.ndarray, bool]:
+    """
+    Nevendra & Shrivastava, IEEE TSE 52(8), 2026 (FedCPDP):
+    Unified fixed-dim signed feature hashing + FedProx proximal regularization
+    around a global shared encoder + CORAL distribution alignment + Focal Loss.
+    (Clean non-DP core to isolate representation transfer without privacy noise.)
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        _seed_everything(seed)
+        dev = resolve_device(device)
+        Xs_h = _signed_feature_hash(_safe_standardize(X_src), out_dim=64, seed=seed)
+        Xt_h = _signed_feature_hash(_safe_standardize(X_tgt), out_dim=64, seed=seed + 17)
+        t_xs, t_ys, t_xt, pos_w = _to_tensors(Xs_h, y_src, Xt_h, dev)
+        model = _FedCPDPNet(dim=64, h=48).to(dev)
+        opt = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.0001)
+        mu_prox = 0.05
+        model.train()
+        for _round in range(3):
+            global_params = [p.detach().clone() for p in model.parameters()]
+            for _ep in range(12):
+                opt.zero_grad(set_to_none=True)
+                zs, logits_s = model(t_xs)
+                zt, _ = model(t_xt)
+                loss_focal = _focal_bce_with_logits(logits_s, t_ys, pos_weight=pos_w, gamma=2.0)
+                loss_align = _coral_loss(zs, zt)
+                loss_prox = torch.tensor(0.0, device=dev)
+                for p, g in zip(model.parameters(), global_params):
+                    loss_prox = loss_prox + torch.sum((p - g) ** 2)
+                loss = loss_focal + 0.3 * loss_align + 0.5 * mu_prox * loss_prox
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+                opt.step()
+        model.eval()
+        with torch.no_grad():
+            _, logits_t = model(t_xt)
+            probs = torch.sigmoid(logits_t).detach().cpu().numpy()
+        return (np.nan_to_num(probs.astype(np.float64), nan=0.5), False)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+def _feature_meta_descriptors(X: np.ndarray) -> np.ndarray:
+    """Compute 6-dim distributional meta-descriptor for each metric column."""
+    d = X.shape[1]
+    desc = np.zeros((d, 6), dtype=np.float32)
+    for j in range(d):
+        col = X[:, j]
+        q25, q50, q75 = np.percentile(col, [25, 50, 75])
+        sk = float(skew(col)) if np.std(col) > 1e-12 else 0.0
+        if not np.isfinite(sk):
+            sk = 0.0
+        desc[j] = [float(np.mean(col)), float(np.std(col)), float(q25), float(q50), float(q75), float(np.clip(sk, -5.0, 5.0))]
+    return desc
+
+class _MNAFMNet(nn.Module):
+
+    def __init__(self, d_s: int, meta_dim: int=6, attn_dim: int=24, h: int=48):
+        super().__init__()
+        self.meta_q = nn.Linear(meta_dim, attn_dim)
+        self.meta_k = nn.Linear(meta_dim, attn_dim)
+        self.scale = float(attn_dim) ** (-0.5)
+        self.backbone = nn.Sequential(nn.Linear(d_s, h), nn.LayerNorm(h), nn.ReLU(), nn.Dropout(0.1), nn.Linear(h, 24), nn.ReLU())
+        self.cls = nn.Linear(24, 1)
+
+    def match_target(self, x_t: torch.Tensor, meta_s: torch.Tensor, meta_t: torch.Tensor) -> torch.Tensor:
+        Q = self.meta_q(meta_s)
+        K = self.meta_k(meta_t)
+        attn = F.softmax(Q @ K.T * self.scale, dim=-1)
+        return x_t @ attn.T
+
+    def forward(self, x: torch.Tensor):
+        z = self.backbone(x)
+        return (z, self.cls(z).squeeze(-1))
+
+def fit_predict_mnafm_2025(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42, device: Optional[str]=None) -> Tuple[np.ndarray, bool]:
+    """
+    Nevendra & Singh, ASE Journal 2025 (MNAFM):
+    Meta-network cross-attention over per-feature distributional descriptors to
+    soft-align target metrics into source feature space, trained jointly with
+    CORAL alignment and self-distillation regularization.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        _seed_everything(seed)
+        dev = resolve_device(device)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        t_xs, t_ys, t_xt, pos_w = _to_tensors(Xs, y_src, Xt, dev)
+        meta_s = torch.tensor(_feature_meta_descriptors(Xs), dtype=torch.float32, device=dev)
+        meta_t = torch.tensor(_feature_meta_descriptors(Xt), dtype=torch.float32, device=dev)
+        model = _MNAFMNet(d_s=Xs.shape[1], meta_dim=6, attn_dim=24, h=48).to(dev)
+        opt = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.0001)
+        pw_tensor = torch.tensor([pos_w], dtype=torch.float32, device=dev)
+        model.train()
+        for ep in range(35):
+            opt.zero_grad(set_to_none=True)
+            zs, logits_s = model(t_xs)
+            xt_aligned = model.match_target(t_xt, meta_s, meta_t)
+            zt, logits_t = model(xt_aligned)
+            loss_cls = F.binary_cross_entropy_with_logits(logits_s, t_ys, pos_weight=pw_tensor)
+            loss_align = _coral_loss(zs, zt)
+            p_t = torch.sigmoid(logits_t).clamp(1e-05, 1.0 - 1e-05)
+            loss_ent = -(p_t * torch.log(p_t) + (1.0 - p_t) * torch.log(1.0 - p_t)).mean()
+            loss = loss_cls + 0.4 * loss_align + 0.05 * loss_ent
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            xt_aligned = model.match_target(t_xt, meta_s, meta_t)
+            _, logits_t = model(xt_aligned)
+            probs = torch.sigmoid(logits_t).detach().cpu().numpy()
+        return (np.nan_to_num(probs.astype(np.float64), nan=0.5), False)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+class _PEAPODDANN(nn.Module):
+
+    def __init__(self, d_in: int, h: int=48):
+        super().__init__()
+        self.feat = nn.Sequential(nn.Linear(d_in, h), nn.LayerNorm(h), nn.ReLU(), nn.Linear(h, 24), nn.ReLU())
+        self.cls = nn.Linear(24, 1)
+        self.dom = nn.Sequential(nn.Linear(24, 16), nn.ReLU(), nn.Linear(16, 1))
+
+    def forward(self, x: torch.Tensor):
+        z = self.feat(x)
+        return (z, self.cls(z).squeeze(-1))
+
+def fit_predict_peapod_2025(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42, device: Optional[str]=None) -> Tuple[np.ndarray, bool]:
+    """
+    Zou et al., IJSEKE 2025 (PEAPOD):
+    1) KS-test + Hungarian metric matching into a shared metric subset.
+    2) Density-based source instance filtering (keep top-85% dense non-outlier samples)
+       + SMOTE minority oversampling.
+    3) Domain-Adversarial Neural Network (DANN with GRL) trained on matched space.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        _seed_everything(seed)
+        rng = np.random.default_rng(seed)
+        dev = resolve_device(device)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        s_cols, t_cols, _ = _ks_metric_matching(Xs, Xt, p_thresh=0.05)
+        Xs_m = Xs[:, s_cols]
+        Xt_m = Xt[:, t_cols]
+        if Xs_m.shape[0] > 20:
+            sub = Xs_m if Xs_m.shape[0] <= 300 else Xs_m[rng.choice(Xs_m.shape[0], 300, replace=False)]
+            dists = cdist(Xs_m, sub, metric='euclidean')
+            k_nn = min(6, sub.shape[0] - 1)
+            k_dist = np.partition(dists, k_nn, axis=1)[:, :k_nn].mean(axis=1)
+            thresh = np.percentile(k_dist, 85)
+            keep_mask = (y_src == 1) | (k_dist <= thresh)
+            if np.sum(keep_mask & (y_src == 0)) >= 2:
+                Xs_m = Xs_m[keep_mask]
+                y_s = y_src[keep_mask]
+            else:
+                y_s = y_src
+        else:
+            y_s = y_src
+        Xs_bal, ys_bal = _smote_oversample(Xs_m, y_s, rng, k_neighbors=5, max_ratio=0.9)
+        t_xs, t_ys, t_xt, pos_w = _to_tensors(Xs_bal, ys_bal, Xt_m, dev)
+        model = _PEAPODDANN(d_in=Xs_bal.shape[1], h=48).to(dev)
+        opt = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.0001)
+        pw_tensor = torch.tensor([pos_w], dtype=torch.float32, device=dev)
+        model.train()
+        n_epochs = 35
+        for ep in range(n_epochs):
+            opt.zero_grad(set_to_none=True)
+            zs, logits_s = model(t_xs)
+            zt, _ = model(t_xt)
+            loss_cls = F.binary_cross_entropy_with_logits(logits_s, t_ys, pos_weight=pw_tensor)
+            p_grl = float(ep + 1) / float(n_epochs)
+            lam_grl = 2.0 / (1.0 + np.exp(-5.0 * p_grl)) - 1.0
+            dom_s = model.dom(grad_reverse(zs, lam_grl)).squeeze(-1)
+            dom_t = model.dom(grad_reverse(zt, lam_grl)).squeeze(-1)
+            loss_dom = 0.5 * (F.binary_cross_entropy_with_logits(dom_s, torch.zeros_like(dom_s)) + F.binary_cross_entropy_with_logits(dom_t, torch.ones_like(dom_t)))
+            loss = loss_cls + 0.3 * loss_dom
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            _, logits_t = model(t_xt)
+            probs = torch.sigmoid(logits_t).detach().cpu().numpy()
+        return (np.nan_to_num(probs.astype(np.float64), nan=0.5), False)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+
+class _ENTLNet(nn.Module):
+
+    def __init__(self, d_s: int, d_t: int, z_dim: int=24):
+        super().__init__()
+        self.enc_s = nn.Sequential(nn.Linear(d_s, 48), nn.LayerNorm(48), nn.ReLU(), nn.Linear(48, z_dim))
+        self.dec_s = nn.Sequential(nn.ReLU(), nn.Linear(z_dim, 48), nn.ReLU(), nn.Linear(48, d_s))
+        self.enc_t = nn.Sequential(nn.Linear(d_t, 48), nn.LayerNorm(48), nn.ReLU(), nn.Linear(48, z_dim))
+        self.dec_t = nn.Sequential(nn.ReLU(), nn.Linear(z_dim, 48), nn.ReLU(), nn.Linear(48, d_t))
+        self.cls = nn.Sequential(nn.ReLU(), nn.Dropout(0.1), nn.Linear(z_dim, 1))
+
+    def forward(self, xs: torch.Tensor, xt: torch.Tensor):
+        zs = self.enc_s(xs)
+        zt = self.enc_t(xt)
+        rs = self.dec_s(zs)
+        rt = self.dec_t(zt)
+        logits_s = self.cls(zs).squeeze(-1)
+        return (zs, zt, rs, rt, logits_s)
+
+def fit_predict_entl_2023(X_src: np.ndarray, y_src: np.ndarray, X_tgt: np.ndarray, seed: int=42, device: Optional[str]=None) -> Tuple[np.ndarray, bool]:
+    """
+    IEEE Access 2023 (ENTL):
+    Domain-specific autoencoder networks mapping heterogeneous source & target
+    metrics into a shared latent space + RBF-MMD & CORAL alignment + classifier.
+    """
+    y_src = np.asarray(y_src, dtype=int)
+    n_tgt = int(np.asarray(X_tgt).shape[0])
+    if not _check_valid_pair(X_src, y_src, X_tgt):
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)
+    try:
+        _seed_everything(seed)
+        dev = resolve_device(device)
+        Xs = _safe_standardize(X_src)
+        Xt = _safe_standardize(X_tgt)
+        t_xs, t_ys, t_xt, pos_w = _to_tensors(Xs, y_src, Xt, dev)
+        model = _ENTLNet(Xs.shape[1], Xt.shape[1], z_dim=24).to(dev)
+        opt = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.0001)
+        pw_tensor = torch.tensor([pos_w], dtype=torch.float32, device=dev)
+        model.train()
+        for _ep in range(35):
+            opt.zero_grad(set_to_none=True)
+            zs, zt, rs, rt, logits_s = model(t_xs, t_xt)
+            loss_cls = F.binary_cross_entropy_with_logits(logits_s, t_ys, pos_weight=pw_tensor)
+            loss_rec = F.mse_loss(rs, t_xs) + F.mse_loss(rt, t_xt)
+            loss_mmd = _mmd_rbf_loss(zs, zt)
+            loss_coral = _coral_loss(zs, zt)
+            loss = loss_cls + 0.2 * loss_rec + 0.3 * loss_mmd + 0.2 * loss_coral
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            zt = model.enc_t(t_xt)
+            probs = torch.sigmoid(model.cls(zt).squeeze(-1)).detach().cpu().numpy()
+        return (np.nan_to_num(probs.astype(np.float64), nan=0.5), False)
+    except Exception:
+        return (np.full(n_tgt, 0.5, dtype=np.float64), True)

@@ -1,0 +1,30 @@
+\begin{table*}[tp]\centering
+\caption{Caliper sensitivity with fixed module scores. Panel A uses all 75 releases. Panel B compares protocols on the intersection of supported releases at each width. Rank denotes target mean rank. Gaps are Random LR minus Rank in percentage points with paired 95\% parent bootstrap intervals.}
+\label{t:width61}\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+\multicolumn{8}{@{}l}{\textit{A. One-to-one assignment and the ordering of changes across 28 rules}}\\
+Width & Eligible edges & Eligible pos. & Eligible neg. & Pairs & Rank & Random LR & $|B-A|>|C-B|$\\\midrule
+5\% & 3,231,587 & 16,741 & 100,619 & 15,114 & 0.5214 & 0.5254 & 28/28\\
+10\% & 5,981,695 & 17,332 & 103,499 & 15,428 & 0.5339 & 0.5376 & 28/28\\
+20\% & 11,164,585 & 17,762 & 106,147 & 15,684 & 0.5503 & 0.5523 & 27/28\\
+\midrule
+\multicolumn{8}{@{}l}{\textit{B. Protocols on common support}}\\
+Width & Protocol & Releases / parents & Comparisons & Size & Rank & Random LR & Gap [95\% CI]\\\midrule
+5\% & All edges & 73 / 37 & 3,231,579 & 0.5064 & 0.5545 & 0.5529 & $ -0.16~[-0.77,+0.41]$\\
+5\% & Direction balanced & 73 / 37 & 3,231,579 & 0.5000 & 0.5550 & 0.5533 & $ -0.17~[-0.78,+0.41]$\\
+5\% & Equal length & 73 / 37 & 906,832 & 0.5000 & 0.5415 & 0.5452 & $ +0.37~[-0.78,+1.82]$\\
+5\% & Assigned & 73 / 37 & 15,111 & 0.5000 & 0.5360 & 0.5402 & $ +0.42~[-0.33,+1.21]$\\
+\addlinespace
+10\% & All edges & 74 / 38 & 5,981,687 & 0.5267 & 0.5569 & 0.5569 & $ +0.01~[-0.48,+0.54]$\\
+10\% & Direction balanced & 74 / 38 & 5,981,687 & 0.5000 & 0.5512 & 0.5511 & $ -0.01~[-0.48,+0.52]$\\
+10\% & Equal length & 74 / 38 & 906,833 & 0.5000 & 0.5272 & 0.5309 & $ +0.36~[-0.77,+1.77]$\\
+10\% & Assigned & 74 / 38 & 15,426 & 0.5000 & 0.5348 & 0.5385 & $ +0.37~[-0.29,+1.07]$\\
+\addlinespace
+20\% & All edges & 74 / 38 & 11,164,571 & 0.5296 & 0.5659 & 0.5643 & $ -0.16~[-0.67,+0.32]$\\
+20\% & Direction balanced & 74 / 38 & 11,164,571 & 0.5000 & 0.5601 & 0.5569 & $ -0.32~[-1.12,+0.30]$\\
+20\% & Equal length & 74 / 38 & 906,833 & 0.5000 & 0.5272 & 0.5309 & $ +0.36~[-0.77,+1.77]$\\
+20\% & Assigned & 74 / 38 & 15,680 & 0.5000 & 0.5516 & 0.5537 & $ +0.20~[-0.63,+1.06]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.95\textwidth}\footnotesize
+Panel A counts rules after averaging release scores within parents and then across parents. Panel B preserves the equal-length share within each release when balancing directions. Counts describe comparisons, not independent observations. Intervals use 50,000 common draws within each width (seed 42).
+\end{minipage}\end{table*}

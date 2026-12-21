@@ -1,0 +1,183 @@
+{
+  "budget_rule": {
+    "initial_char_cap": 4096,
+    "label_free": true,
+    "max_tokens_including_special": 1024,
+    "no_post_slice_truncation": true,
+    "step_down_chars": 128,
+    "tail_step_down_chars": 1,
+    "unicode_codepoints_no_normalization": true
+  },
+  "cohort_summary": {
+    "All880": {
+      "limiting_counts": {
+        "both": 24,
+        "char_cap_only": 444,
+        "jina": 337,
+        "none": 62,
+        "qwen": 13
+      },
+      "mean_char_coverage": 0.3969201924568372,
+      "median_char_coverage": 0.30703397597392723,
+      "min_char_coverage": 0.029964300345291742,
+      "n_files": 880,
+      "n_truncated_files": 818,
+      "n_untruncated_files": 62,
+      "pct_truncated_files": 92.95454545454545,
+      "pct_untruncated_files": 7.045454545454545,
+      "shared_chars_max": 4096,
+      "shared_chars_median": 4096.0,
+      "shared_chars_min": 1408,
+      "shared_tokens_jina_max": 1024,
+      "shared_tokens_jina_median": 993.0,
+      "shared_tokens_jina_min": 407,
+      "shared_tokens_qwen_max": 1020,
+      "shared_tokens_qwen_median": 884.5,
+      "shared_tokens_qwen_min": 370
+    },
+    "H1": {
+      "limiting_counts": {
+        "both": 9,
+        "char_cap_only": 78,
+        "jina": 66,
+        "none": 3,
+        "qwen": 4
+      },
+      "mean_char_coverage": 0.347697340938175,
+      "median_char_coverage": 0.29310029050655506,
+      "min_char_coverage": 0.0490648608072064,
+      "n_files": 160,
+      "n_truncated_files": 157,
+      "n_untruncated_files": 3,
+      "pct_truncated_files": 98.125,
+      "pct_untruncated_files": 1.875,
+      "shared_chars_max": 4096,
+      "shared_chars_median": 3968.0,
+      "shared_chars_min": 2698,
+      "shared_tokens_jina_max": 1024,
+      "shared_tokens_jina_median": 995.0,
+      "shared_tokens_jina_min": 652,
+      "shared_tokens_qwen_max": 1016,
+      "shared_tokens_qwen_median": 895.5,
+      "shared_tokens_qwen_min": 581
+    },
+    "H2": {
+      "limiting_counts": {
+        "both": 8,
+        "char_cap_only": 157,
+        "jina": 125,
+        "none": 23,
+        "qwen": 7
+      },
+      "mean_char_coverage": 0.3671555745584405,
+      "median_char_coverage": 0.266008627516627,
+      "min_char_coverage": 0.029964300345291742,
+      "n_files": 320,
+      "n_truncated_files": 297,
+      "n_untruncated_files": 23,
+      "pct_truncated_files": 92.8125,
+      "pct_untruncated_files": 7.187499999999999,
+      "shared_chars_max": 4096,
+      "shared_chars_median": 3979.0,
+      "shared_chars_min": 1408,
+      "shared_tokens_jina_max": 1024,
+      "shared_tokens_jina_median": 997.0,
+      "shared_tokens_jina_min": 437,
+      "shared_tokens_qwen_max": 1020,
+      "shared_tokens_qwen_median": 882.0,
+      "shared_tokens_qwen_min": 386
+    },
+    "Pooled": {
+      "limiting_counts": {
+        "both": 17,
+        "char_cap_only": 235,
+        "jina": 191,
+        "none": 26,
+        "qwen": 11
+      },
+      "mean_char_coverage": 0.36066949668501874,
+      "median_char_coverage": 0.2736542826192739,
+      "min_char_coverage": 0.029964300345291742,
+      "n_files": 480,
+      "n_truncated_files": 454,
+      "n_untruncated_files": 26,
+      "pct_truncated_files": 94.58333333333333,
+      "pct_untruncated_files": 5.416666666666667,
+      "shared_chars_max": 4096,
+      "shared_chars_median": 3968.0,
+      "shared_chars_min": 1408,
+      "shared_tokens_jina_max": 1024,
+      "shared_tokens_jina_median": 996.0,
+      "shared_tokens_jina_min": 437,
+      "shared_tokens_qwen_max": 1020,
+      "shared_tokens_qwen_median": 885.5,
+      "shared_tokens_qwen_min": 386
+    },
+    "dev21": {
+      "limiting_counts": {
+        "both": 7,
+        "char_cap_only": 209,
+        "jina": 146,
+        "none": 36,
+        "qwen": 2
+      },
+      "mean_char_coverage": 0.44042102738301936,
+      "median_char_coverage": 0.38192297997853353,
+      "min_char_coverage": 0.0680500407037597,
+      "n_files": 400,
+      "n_truncated_files": 364,
+      "n_untruncated_files": 36,
+      "pct_truncated_files": 91.0,
+      "pct_untruncated_files": 9.0,
+      "shared_chars_max": 4096,
+      "shared_chars_median": 4096.0,
+      "shared_chars_min": 1618,
+      "shared_tokens_jina_max": 1024,
+      "shared_tokens_jina_median": 987.0,
+      "shared_tokens_jina_min": 407,
+      "shared_tokens_qwen_max": 1017,
+      "shared_tokens_qwen_median": 884.0,
+      "shared_tokens_qwen_min": 370
+    }
+  },
+  "outputs": {
+    "budget53_files_csv_sha256": "c38fa91404e2df3365a5148f6545ae48bd03b90532be17386ef7f84bf2df2f29",
+    "budget53_files_rows": 880
+  },
+  "protocol": "v53_shared_visible_prefix_budget",
+  "smoke_dev21_pairs": [
+    "MSOD_JAVA_P066",
+    "MSOD_PY_P088",
+    "MSOD_PY_P018",
+    "MSOD_PY_P076",
+    "MSOD_PY_P042",
+    "MSOD_JAVA_P072",
+    "MSOD_PY_P043",
+    "MSOD_JAVA_P099"
+  ],
+  "tokenizer_environments": {
+    "jina_code_v2": {
+      "platform": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.3",
+      "tokenizers": "0.21.4",
+      "transformers": "4.51.3"
+    },
+    "qwen25_coder_1_5b": {
+      "platform": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.3",
+      "tokenizers": "0.23.3",
+      "transformers": "5.24.1"
+    }
+  },
+  "verification": {
+    "all_880_jina_tokens_le_1024": true,
+    "all_880_orig_sha256_matched_p2": true,
+    "all_880_orig_tokens_matched_p2": true,
+    "all_880_qwen_tokens_le_1024": true,
+    "all_880_shared_prefix_hashes_equal_between_tokenizers": true,
+    "n_files_total": 880,
+    "ordered_orig_sha256_digest": "6842ffa5bac9eb9d334c36c0a60c840cb7d8c97f13a393c91131b755de352e2f",
+    "ordered_shared_prefix_sha256_digest_jina": "4e6d13439fd5688daeba5f39ba09fcc84607aeece60530d766fb0b245b560d77",
+    "ordered_shared_prefix_sha256_digest_qwen": "4e6d13439fd5688daeba5f39ba09fcc84607aeece60530d766fb0b245b560d77"
+  }
+}

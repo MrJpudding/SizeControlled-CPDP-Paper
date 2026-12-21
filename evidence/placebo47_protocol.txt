@@ -1,0 +1,191 @@
+Post-Hoc General-Activity Placebo Diagnostic Protocol (v47)
+===========================================================
+Fixed prior to running extraction, sampling, matching, or viewing any scores.
+No repository selection by results, no filter relaxation on shortfall, no direct
+differencing against the frozen 240 external pairs, and no replacement of
+original cohort scores.
+
+1. PURPOSE, SCOPE, AND INTERPRETATION BOUNDARIES
+   - Objective: Compare the discrimination of 12-month parent-reachable visible
+     commit counts between two freshly and symmetrically sampled arms on the
+     same local repository caches:
+       (a) Keyword-touch arm (kw): functional-like single-production-file
+           commits whose subject matches the Holdout-2 bug-fix keyword regex
+           and does not match the non-functional exclusion regex.
+       (b) Non-keyword-touch arm (nonkw; general-activity placebo):
+           functional-like single-production-file commits whose subject matches
+           neither the bug-fix keyword regex nor the non-functional exclusion
+           regex.
+   - Neither arm certifies true defect presence or true defect absence; the
+     non-keyword arm is a general-activity placebo (touched by an ordinary
+     non-keyword commit), NOT verified defect-free code.
+   - Both arms are sampled completely fresh under identical rules. Scores from
+     this diagnostic are NEVER directly differenced against the frozen 240
+     modern pairs and NEVER replace or alter the paper's locked modern scores.
+   - Strictly a post-hoc descriptive diagnostic on existing local caches:
+     cannot establish defect specificity, cannot treat zero-spanning intervals
+     as equivalence, cannot draw strong inference from small repository counts,
+     and is NOT an independent prospective validation.
+
+2. REPOSITORY COVERAGE AND PROCESSING ORDER
+   - Target scope: all 24 external modern repositories (16 Holdout-2 + 8
+     Holdout-1), processed in fixed deterministic order without outcome-based
+     selection: Holdout-2 (16 repositories, alphabetically by repo slug) first,
+     followed by Holdout-1 (8 repositories, alphabetically by repo slug).
+   - All Git operations are strictly read-only on local caches:
+       git --no-optional-locks --no-lazy-fetch -C <repo> ...
+     with GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0, GIT_PAGER=cat, LC_ALL=C.
+     No network access, no fetch, no checkout, and no cache mutation.
+   - For every repository, lock and record in the sanitized Git manifest:
+     HEAD SHA, shallow status, shallow-boundary count, SHA-256 digest of sorted
+     shallow-boundary SHAs, oldest and newest reachable committer timestamps,
+     and total first-parent non-merge commits.
+
+3. COMMIT FILTERING, LANGUAGE RULES, AND ARM PARTITION
+   - Production-source filter (exact Holdout-2 rule, applied identically across
+     H2 and H1):
+       * Extension: .java (Java repos) or .py (Python repos).
+       * Exclude paths matching TEST_PATH_RE:
+           (^|/)(test|tests|testing|spec|specs|bench|benchmark|benchmarks|
+           example|examples|doc|docs|demo|sample|samples)/
+           |Test\.java$|_test\.py$|^test_.*\.py$  (case-insensitive)
+       * Exclude __init__.py and package-info.java.
+   - Commit subject regexes (exact Holdout-2 rules):
+       * BUG_FIX_RE:
+           \b(fix|fixes|fixed|bug|defect|error|crash|npe|regression|issue)\b
+           (case-insensitive)
+       * NON_FUNC_RE:
+           \b(typo|javadoc|docstring|format|lint|flake8|ruff|mypy|black|
+           checkstyle|style|import|readme|changelog|bump|release|version|
+           merge|revert|ci|workflow|github|docs?)\b  (case-insensitive)
+     Commits matching NON_FUNC_RE are excluded symmetrically from BOTH arms.
+     Remaining commits partition exhaustively into:
+       * kw:    BUG_FIX_RE matches subject AND NON_FUNC_RE does not match.
+       * nonkw: BUG_FIX_RE does not match subject AND NON_FUNC_RE does not match.
+   - Visible commit eligibility (first-parent chain of HEAD):
+       * Visible committer UTC timestamp %ct in
+         [2024-06-01 00:00:00 UTC (1717200000),
+          2026-05-29 23:59:59 UTC (1780099199)].
+       * Ordinary single-parent non-merge commit on --first-parent chain
+         (verified len(parents) == 1 and rev-parse <commit>^1 == parent_sha).
+       * Diff vs. parent with --no-renames --no-ext-diff:
+         - Exactly ONE changed file in the commit satisfies is_prod_source.
+         - That single production file has status 'M' (modified in place:
+           literal path exists as a regular file blob 100644/100755 in BOTH
+           parent and commit; no add, delete, rename, copy, or type change).
+       * Actual changed lines (--numstat --no-renames --no-ext-diff on
+         parent..commit -- path): numeric additions + deletions in [1, 80]
+         (binary '-' and 0 or >80 rejected).
+       * Parent file conditions (applied identically to touched and control):
+         - Regular file blob in parent tree, 0 < byte_size <= 250,000.
+         - Non-blank, non-comment SLOC >= 30 via the exact Holdout-2
+           count_sloc_fast function (UTF-8 decode with latin-1 fallback).
+
+4. BLIND HASH ORDERING, CONTROL SAMPLING, AND DETERMINISTIC MATCHING
+   - All candidate ordering, control sampling, and cross-arm group matching are
+     strictly blind to prior commit counts and history scores.
+   - Step 4a (Candidate cap, up to 200 per repo and arm):
+     Order all commits passing the metadata + single-prod-file-'M' filter in
+     each (repo, arm) ascending by:
+       sha256(f"seed42|commit|{repo}|{arm}|{commit_sha}").hexdigest()
+     Evaluate at most the first 200 commits per (repo, arm), recording all
+     denominator counts, truncation beyond 200, and per-stage exclusions/skips.
+   - Step 4b (Control partner draw, up to 180 per surviving commit):
+     From the commit's parent tree (git ls-tree -r --full-tree <parent_sha>),
+     collect all regular file blobs (mode 100644/100755) satisfying
+     is_prod_source(fp, lang) and not touched by the commit.
+     Order controls ascending by:
+       sha256(f"seed42|ctrl|{repo}|{arm}|{commit_sha}|{ctrl_path}").hexdigest()
+     Inspect at most the first 180 controls and select the FIRST control
+     satisfying all identical file conditions (0 < bytes <= 250,000, SLOC >= 30),
+     strict length inequality (sloc_ctrl != sloc_touched), and the stricter
+     smaller-denominator 10% caliper:
+       abs(sloc_touched - sloc_ctrl) / min(sloc_touched, sloc_ctrl) <= 0.10
+     checked via exact integer arithmetic:
+       10 * max(sloc_touched, sloc_ctrl) <= 11 * min(sloc_touched, sloc_ctrl).
+     Record length direction: "short" if sloc_touched < sloc_ctrl else "long".
+     Record UTC calendar quarter of commit_ts: YYYY-Q{1..4}.
+   - Step 4c (Primary vs. future-180d screening):
+     * PRIMARY ANALYSIS: NO future screening is applied to controls in either
+       arm, isolating general activity cleanly and contrasting explicitly with
+       original H1 (pre-silence/activity screen) and H2 (180-day future
+       no-keyword screen on clean partners).
+     * SECONDARY SENSITIVITY (common-observable 180-day no-keyword-touch
+       control subset): without altering primary sampling or letting future
+       information enter the predictor, record for every matched pair whether
+       (i) repo_newest_ts >= commit_ts + 180*86400 (180-day post-commit window
+       is observable in the locked local clone) and (ii) the control file has
+       zero visible non-merge commits (reachable from HEAD, literal path,
+       --no-renames) with commit_ts < ts <= commit_ts + 180*86400 whose subject
+       matches BUG_FIX_RE. Retain matched groups where BOTH arms satisfy (i)
+       and (ii).
+   - Step 4d (Deterministic cross-arm group matching, no commit reuse):
+     Within each (repo, quarter, direction) cell, retain the fixed seed-42
+     commit hash order for surviving kw pairs and surviving nonkw pairs, and
+     form disjoint matched groups by pairing kw[i] with nonkw[i] for
+     i = 0, ..., min(len(kw), len(nonkw)) - 1.
+     Within each repository, sort all formed "short" groups ascending by:
+       sha256(f"seed42|group|{repo}|short|{kw_sha}|{nonkw_sha}").hexdigest()
+     and all formed "long" groups ascending by:
+       sha256(f"seed42|group|{repo}|long|{kw_sha}|{nonkw_sha}").hexdigest()
+     Set m_dir = min(5, len(short_groups), len(long_groups)) and keep the first
+     m_dir short groups and first m_dir long groups (equal directional counts,
+     up to 5 per direction = 10 matched groups per repo).
+     Commits are never reused. File reuse across distinct commits (unique
+     touched paths, unique control paths, cross-arm overlap, and within-group
+     shared paths) and any support loss (m_dir < 5) are recorded and reported
+     honestly without relaxing any filter.
+
+5. VISIBLE-HISTORY PREDICTOR AND SHALLOW/MISSINGNESS ACCOUNTING
+   - Computed ONLY after all matched groups are locked.
+   - Follows history39 extraction semantics strictly:
+     * Verify commit^1 == parent_sha.
+     * Reachable ancestor set from parent_sha via
+       git rev-list --timestamp <parent_sha> (committer timestamps).
+     * Parent timestamp t = anc[parent_sha]; window (t - 365*86400, t].
+     * Non-merge literal-path commit count without rename following via
+       git log --full-history --no-merges --no-renames --no-ext-diff
+       --format=@@%H %ct --name-only <parents> -- <paths>, counting commits
+       whose SHA is in anc and whose timestamp satisfies lower < ts <= t.
+     * Shallow boundary flags:
+       shallow_inside = count of shallow boundary commits in anc with ts > lower
+       older = 1 if min(anc.values()) <= lower else 0
+       coverage_warning = 1 if (shallow_inside > 0 or older == 0) else 0
+     * Missingness rule: any Git command failure, missing parent/ancestor, or
+       extraction error sets hist_ok = 0 and records NaN (NEVER coded as 0);
+       failed extractions are reported explicitly and excluded from scoring.
+
+6. SCORING, SENSITIVITIES, AND BOOTSTRAP INFERENCE
+   - Pair win score (higher 365-day count wins, half-credit for ties):
+       win = 1.0 if c_touched > c_ctrl else (0.5 if c_touched == c_ctrl else 0.0)
+   - Group-level paired contrast: diff = win_kw - win_nonkw.
+   - Primary and sensitivity regimes (each reporting exact repo count K, group
+     count G, direction split n_short/n_long, equal-repo and group-weighted
+     kw accuracy, nonkw accuracy, tie counts, paired kw - nonkw difference,
+     and 50,000-rep seed-42 repo-cluster bootstrap 95% percentile CIs):
+       1. main: all matched groups with hist_ok == 1 on both arms.
+       2. active_both_arms: matched groups where ALL FOUR files (touched and
+          control on BOTH kw and nonkw arms) have commits_12m > 0.
+       3. partner_active_both_arms (auxiliary CSV sensitivity): matched groups
+          where BOTH arms' control files have commits_12m > 0.
+       4. unflagged_both_arms: matched groups where BOTH arms have
+          coverage_warning == 0 (shallow_inside == 0 and older == 1).
+       5. followup180_both_arms: common-observable subset where BOTH arms have
+          180-day post-commit observability and zero BUG_FIX_RE touches on the
+          control file in (commit_ts, commit_ts + 180d].
+   - Reported by repository, by cohort (H2, H1), and pooled (all supported
+     repositories). Bootstrap uses shared draw indices across arms and
+     contrasts via numpy.random.default_rng(42).integers(K, size=(50000, K))
+     over lexicographically sorted supported repositories.
+
+7. PRIVACY, ANONYMIZATION, AND REPRODUCIBILITY
+   - Distribution package (source/evidence/) stores ONLY sanitized aggregate
+     and per-group numeric tables (no raw code, no author identities, no commit
+     messages, no file paths, no machine directories):
+       placebo47_protocol.txt, placebo47_extract.py (parameterized CLI, zero
+       local paths), placebo47_git_manifest.csv, placebo47_funnel.csv,
+       placebo47_groups.csv, placebo47.py (strictly offline verifier),
+       placebo47_repos.csv, placebo47_summary.csv, ../generated/placebo47.tex.
+   - Full local auditable mapping (group_id -> commit/parent SHAs and file
+     paths) and per-repo resume checkpoints are stored outside the distribution
+     package in local_audit_placebo47/.

@@ -1,0 +1,8 @@
+\begin{table*}[tp]\centering\caption{Outcomes after adding a judge to history by batch fusion. The three triplets count pairs. The last columns give changes in win equivalents.}\label{t:moves}\footnotesize
+\begin{tabular}{lrrrrrrrrrrrr}\toprule
+ & \multicolumn{3}{c}{History loss (66)} & \multicolumn{3}{c}{History tie (39)} & \multicolumn{3}{c}{History win (135)} & \multicolumn{3}{c}{Net wins}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}Judge & L & T & W & L & T & W & L & T & W & Strict & Tied & Total\\\midrule
+Flash & 40 & 0 & 26 & 12 & 2 & 25 & 34 & 1 & 100 & -8.5 & +6.5 & -2.0\\
+Astra & 35 & 2 & 29 & 10 & 2 & 27 & 27 & 0 & 108 & +3.0 & +8.5 & +11.5\\
+Opus & 41 & 2 & 23 & 12 & 1 & 26 & 25 & 1 & 109 & -1.5 & +7.0 & +5.5\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.93\textwidth}\footnotesize From left to right the triplets condition on a history loss, tie and win. Within each triplet L, T and W denote the resulting loss, tie and win. Strict includes both initial wins and initial losses. Each tie earns one half.\end{minipage}\end{table*}

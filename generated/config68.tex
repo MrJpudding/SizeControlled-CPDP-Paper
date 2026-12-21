@@ -1,0 +1,32 @@
+\begin{table*}[tp]\centering
+\caption{Selected implementation settings for the 28 local rules. The feature counts are $d_s,d_t$, the sample sizes $n_s,n_t$, and $k$ denotes the alignment width. Caps are upper bounds. The two proxies differ from the published procedures.}\label{t:config68}
+\footnotesize\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lp{.68\textwidth}@{}}\toprule
+Rule & Local setting or decision rule\\\midrule
+Size & LOC ordering\\
+Complexity & Complexity name priority then substring then first feature\\
+Target rank & Average target feature percentile ranks\\
+CLAMI & Median pseudo-labels and inconsistency screening\\
+\midrule
+Random LR & 10 draws up to 5 features\\
+Random SignFlip LR & 10 draws up to 5 features with sign reversal\\
+Spearman & Cap 5\\
+Construct & Switch to Spearman below 2 shared groups\\
+KS Nam & Screen up to available count using max(k,ceil(0.15 $d_s$)), KS $p>0.05$, top k if fewer than two\\
+FeSCH & Up to 5 clusters, KS pairing\\
+PCA & Cap min(5,$d_s$,$d_t$,$n_s-1$,$n_t-1$)\\
+CORAL & Up to 5, diagonal ridge 0.001\\
+CCA Plus & 5th to 95th percentiles, up to 50 anchors, iteration limit 800\\
+CTKCCA Fixed & Unit ridge, up to 15 kernel components, logistic iteration limit 2000\\
+TCA & Identity penalty on aligned coordinates\\
+SizeResidual TCA & Identity penalty with size residualization\\
+\midrule
+HDA & 6 iterations, requested max(4,min(16,$d_s$,$d_t$))\\
+TSEL proxy & 3 alignments, PCA cap 8, 40 trees depth 6\\
+MVSE & 3 spectral views cap 12 each, CCA ridge 0.01 cap 8, logistic C=.5\\
+KSETE & Spectral cap 20, CCA ridge 0.01 cap 14, LR RF ET .4 .3 .3, forests 60 trees depth 6\\
+DTRMM & max(min(5,$d_s$),ceil(.7 $d_s$)), C=1\\
+OT-EGW & 150 per domain cap, epsilon 0.06, 10 outer, 20 Sinkhorn\\
+ENTL, MNAFM, PEAPOD, FD-HDP & AdamW 35 epochs lr 0.003 weight decay 0.0001\\
+JIFA & 3 iterations CCA ridge 0.01 cap 14 C=1\\
+FedCPDP proxy & AdamW 3 local rounds of 12 epochs lr 0.003 weight decay 0.0001\\
+\bottomrule\end{tabular*}\end{table*}

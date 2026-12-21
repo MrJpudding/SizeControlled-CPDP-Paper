@@ -1,0 +1,28 @@
+ManualDown_Size|ManualDown|process_target|-|Rank files by lines of code (LOC).
+SingleMetric_Complexity|Complexity|detect_complexity_col|-|Use the detected complexity column, otherwise the first feature.
+TargetOnly_MeanRank|Mean Rank|targetonly_meanrank_scores|-|Average within-target percentile ranks across metrics.
+CLAMI|CLAMI|clami_scores|nam2015clami|Derive pseudo-labels and filter by median violations.
+HDP_Random_LR|Random LR|hdp_random_lr|-|Average ten logistic predictions using up to five random columns per side.
+HDP_Random_SignFlip_LR|Random SignFlip LR|hdp_random_signflip_lr|-|Randomize target signs in the random-column control.
+HDP_Spearman|Spearman|hdp_spearman|-|Pair label-associated source columns with central target metrics.
+HDP_Construct|Construct|hdp_construct|-|Average ranks by construct. Use Spearman below two shared groups.
+HDP_KS_Nam|KS Nam|hdp_ks_nam|nam2015hdp|Match by KS assignment. Retain top matches if fewer than two pass.
+HDP_FeSCH|FeSCH|hdp_fesch|ni2017fesch|Cluster columns on each side and match representatives by KS.
+HDP_PCA|PCA|hdp_pca|-|Fit components separately and calibrate their signs.
+HDP_CORAL|CORAL|hdp_coral|-|Align covariances after screening columns on each side.
+HDP_CCA_Plus|CCA Plus|hdp_cca_plus|jing2015hdp|Fit canonical projections on up to 50 marginal quantile anchors.
+HDP_CTKCCA_Fixed|CTKCCA Fixed|fit_predict_ctkcca_fixed|li2018ctkcca|Use separate radial kernel widths and unit regularization.
+HDP_TCA|TCA|hdp_tca|-|Use a linear transfer projection on preselected columns.
+HDP_SizeResidual_TCA|SizeResidual TCA|hdp_size_residual_tca|-|Remove size trends before transfer component analysis.
+HDP_HDA_2018|HDA|fit_predict_hda_2018|xu2018hda|Alternate sparse coding and dictionary updates.
+HDP_TSEL_2019|TSEL proxy|fit_predict_tsel_2019|li2019tsel|Average logistic and forest scores across three alignments.
+HDP_MVSE_2019|MVSE|fit_predict_mvse_2019|xu2019mvse|Align spectral features from raw, percentile and normalized views.
+HDP_KSETE_2021|KSETE|fit_predict_ksete_2021|tong2021ksete|Oversample and combine classifiers after kernel spectral embedding.
+HDP_DTRMM_2023|DTRMM|fit_predict_dtrmm_2023|bal2023dtrmm|Rank source metrics by absolute label association before matching.
+HDP_OT_EGW_2023|OT-EGW|fit_predict_ot_egw_2023|ot_hdp2023|Fit entropic transport using within-domain distances.
+HDP_ENTL_2023|ENTL|fit_predict_entl_2023|haque2023entl|Train encoders with reconstruction, kernel and covariance losses.
+HDP_JIFA_2024|JIFA|fit_predict_jifa_2024|ren2024jifa|Align features and weight source rows by mean target similarity.
+HDP_MNAFM_2025|MNAFM|fit_predict_mnafm_2025|nevendra2025mnafm|Match columns by attention over six descriptors per metric.
+HDP_PEAPOD_2025|PEAPOD|fit_predict_peapod_2025|zou2025peapod|Match columns before filtering majority rows by neighbor distance.
+HDP_FD_HDP_2026|FD-HDP|fit_predict_fd_hdp_2026|yu2026fdhdp|Train both branches and classify only the invariant vector.
+HDP_FedCPDP_2026|FedCPDP proxy|fit_predict_fedcpdp_2026|nevendra2026fedcpdp|Use hashed features from one source without client aggregation.

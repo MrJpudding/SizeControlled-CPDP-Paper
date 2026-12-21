@@ -1,0 +1,12 @@
+\begin{table*}[!t]\centering\caption{Exploratory replay. Only the 39 ties in history invoke a second score.}\label{t:route}\footnotesize
+\begin{tabular}{lrrrrrrrr}\toprule
+Second score & H1 & H2 & Pooled & Gain & 95\% CI & $p_F$ & Holm & $+ / 0 / -$\\\midrule
+Linear & 0.6125 & 0.6875 & 0.6625 & 0.0187 & [-0.0063, 0.0438] & 0.2179 & 0.8716 & 10/8/6\\
+Linear +R+P & 0.6125 & 0.6875 & 0.6625 & 0.0187 & [-0.0063, 0.0438] & 0.2179 & 0.8716 & 10/8/6\\
+MLP & 0.6125 & 0.6813 & 0.6583 & 0.0146 & [-0.0125, 0.0417] & 0.3806 & 0.8716 & 11/7/6\\
+MLP +R+P & 0.6000 & 0.6813 & 0.6542 & 0.0104 & [-0.0146, 0.0354] & 0.5205 & 0.8716 & 9/7/8\\
+Flash & 0.6625 & 0.6750 & 0.6708 & 0.0271 & [0.0000, 0.0542] & 0.0856 & 0.4280 & 12/8/4\\
+Astra & 0.6562 & 0.6906 & 0.6792 & 0.0354 & [0.0187, 0.0542] & 0.0016 & 0.0115 & 15/7/2\\
+Opus & 0.6500 & 0.6844 & 0.6729 & 0.0292 & [0.0021, 0.0563] & 0.0697 & 0.4180 & 11/8/5\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.93\textwidth}\footnotesize H1 and H2 use 80 and 160 pairs. Gain is a proportion relative to history across all 240 pairs. Linear and MLP use UniXcoder. Holm adjusts seven exact flip tests in this retrospective analysis. Counts refer to repositories.\end{minipage}\end{table*}

@@ -1,0 +1,21 @@
+\begin{table*}[tp]\centering
+\caption{Post-hoc symmetric general-activity placebo diagnostic across all 24 external repositories: parent-reachable 365-day literal-path non-merge commit counts on symmetrically drawn same-cache keyword-touch versus non-keyword-touch commits matched by repository, UTC quarter, and length direction.}
+\label{t:placebo47}\footnotesize
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Regime / Cohort & Repos / Grps (S/L) & Keyword (ties) & Non-kw (ties) & Kw ${}-{}$ Non-kw eq.-repo (pp) [95\% CI] & Grp.-wt.\ (pp) & $+/0/-$\\\midrule
+\multicolumn{7}{@{}l}{\textit{Panel A. Primary symmetric same-cache sampling (no future screen on either arm; max 5 groups/direction/repo; 18-group H2 shortfall)}}\\\midrule
+Pooled (all 24 repos) & 24 / 222 (111/111) & 0.6217 (45) & 0.6842 (35) & $-6.25$ [$-16.04$, $+2.64$] & $-6.31$ & 8/3/13\\
+Holdout-2 (16 repos) & 16 / 142 (71/71) & 0.6076 (37) & 0.6044 (28) & $+0.31$ [$-8.02$, $+9.17$] & $+1.06$ & 6/3/7\\
+Holdout-1 (8 repos; small $K$) & 8 / 80 (40/40) & 0.6500 (8) & 0.8438 (7) & $-19.38$ [$-39.38$, $-1.88$] & $-19.38$ & 2/0/6\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B. Symmetric paired sensitivities (groups retained only when both arms satisfy the criterion simultaneously; Pooled)}}\\\midrule
+No H1/H2 overlap (both arms) & 24 / 178 (86/92) & 0.6071 (39) & 0.6836 (27) & $-7.65$ [$-18.85$, $+2.57$] & $-5.62$ & 9/4/11\\
+180d no-kw control (both arms) & 23 / 126 (55/71) & 0.6865 (29) & 0.7148 (23) & $-2.83$ [$-16.57$, $+11.67$] & $-9.52$ & 7/5/11\\
+Unflagged boundary (both arms) & 24 / 206 (104/102) & 0.6163 (45) & 0.6833 (35) & $-6.70$ [$-17.91$, $+3.96$] & $-6.31$ & 8/3/13\\
+Both sides ${>}0$ (both arms) & 24 / 136 (63/73) & 0.6041 (13) & 0.6660 (17) & $-6.20$ [$-20.59$, $+7.22$] & $-5.15$ & 10/4/10\\
+Control ${>}0$ (both arms) & 24 / 148 (70/78) & 0.5752 (15) & 0.6115 (18) & $-3.63$ [$-15.53$, $+7.60$] & $-4.39$ & 10/5/9\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Fixed post-hoc diagnostic drawing single-production-file commits symmetrically from the same 24 locked repository caches in 2024-06-01--2026-05-29 UTC (first-parent non-merge, status \texttt{M}, 1--80 diff lines, parent $\ge 30$ SLOC and $\le 250{,}000$ bytes, Holdout-2 regexes applied uniformly, non-equal-SLOC untouched control under smaller-denominator $\le 10\%$ caliper, blind seed-42 hash order capped at 200 candidates/arm and 180 controls/commit, zero commit reuse within this sample, equal short/long counts up to 5/direction/repo). Because both arms draw from the same locked caches without pre-excluding locked Holdout-1/Holdout-2 commits, 45/444 arm touches (44 groups) overlap locked commits; Panel~B's first row excludes those 44 groups without resampling or rebalancing (178 groups across all 24 repos, 86 short/92 long; 12 repos lose exact 50:50 balance; H2 $-0.69$ pp $[-11.82,+9.72]$ on 108 groups, H1 $-21.56$ pp $[-43.99,-2.57]$ on 70 groups, small-$K$ descriptive only). Neither arm certifies true defect presence or absence (non-keyword commits are not verified defect-free); scores are never differenced against or substituted for the locked 240-pair cohorts. Predictor counts parent-reachable non-merge literal-path commits in $(T_p{-}365\mathrm{d},T_p]$ without rename following (half-credit ties; 0 missing lookups; future commits never enter prediction). Equal-repository means and unadjusted repository-cluster bootstrap 95\% CIs (50,000 draws, seed 42); $+/0/-$ counts repositories with positive, tied, or negative paired differences; small-$K$ splits ($K=8$) do not support strong inference, and zero-spanning intervals never imply non-inferiority, equivalence, defect specificity, or prospective validation.\end{minipage}
+\end{table*}

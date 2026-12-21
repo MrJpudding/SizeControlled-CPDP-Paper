@@ -1,0 +1,21 @@
+\begin{table*}[!t]\centering
+\caption{Post-hoc mechanistic stress tests across 75 releases (39 parents, 15,428 pairs): Panel~A contrasts original rules against unlabeled rank-OLS residual controls; Panel~B contrasts a depth-4 decision tree against a same-input linear reference across 2,916 edges.}
+\label{t:resid41}\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+Score / Contrast & $A$ & $E$ & $B$ & $C$ & $B{-}A$ (pp, 95\% CI) & $C{-}B$ (pp, 95\% CI) & Med.\ $\rho$ / $|\rho|$ & Ties ($C$)\\\midrule
+\multicolumn{9}{@{}l}{\emph{Panel A: Low-size-correlation rank-OLS residual stress test (unlabeled per-release residualization of two original rules)}}\\
+Target rank (orig.) & 0.7357 & 0.6661 & 0.5129 & 0.5339 & -22.28 [-27.56, -17.81] & +2.10 [-0.42, +4.66] & +0.8145 / 0.8145 & 539 (3.5\%)\\
+Random LR (orig.) & 0.7342 & 0.6654 & 0.5138 & 0.5376 & -22.04 [-27.33, -17.54] & +2.37 [-0.14, +4.95] & +0.8000 / 0.8000 & 539 (3.5\%)\\
+Target rank (rank-OLS resid.)$^{\ast}$ & 0.5720 & 0.5616 & 0.5354 & 0.5336 & -3.65 [-7.78, -0.53] & -0.19 [-1.57, +1.01] & +0.0618 / 0.0618 & 539 (3.5\%)\\
+Random LR (rank-OLS resid.)$^{\ast}$ & 0.5717 & 0.5627 & 0.5348 & 0.5378 & -3.69 [-7.72, -0.59] & +0.30 [-1.18, +1.62] & +0.0551 / 0.0551 & 539 (3.5\%)\\
+Target rank: resid. ${}-{}$ orig. & \multicolumn{4}{r}{$\Delta C$: -0.04 [-0.15, +0.05]} & +18.63 [+15.77, +21.70] & -2.29 [-4.26, -0.53] & --- & ---\\
+Random LR: resid. ${}-{}$ orig. & \multicolumn{4}{r}{$\Delta C$: +0.02 [-0.00, +0.05]$^{\dagger}$} & +18.35 [+15.34, +21.55] & -2.07 [-4.04, -0.33] & --- & ---\\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Panel B: Functional-form stress test on two unlabeled inputs (Target rank + Complexity; 2,916 cross-family, cross-parent edges)}}\\
+Depth-4 tree (2 unlab.\ inputs)$^{\ddagger}$ & 0.7284 & 0.6581 & 0.5004 & 0.5147 & -22.80 [-28.86, -17.78] & +1.44 [-0.33, +3.17] & +0.7765 / 0.7765 & 884 (5.7\%)\\
+Linear LR ref.\ (same 2 inputs)$^{\ddagger}$ & 0.7313 & 0.6599 & 0.4996 & 0.5125 & -23.17 [-29.22, -18.19] & +1.29 [-1.19, +3.73] & +0.8419 / 0.8419 & 539 (3.5\%)\\
+Tree ${}-{}$ Linear ref. & \multicolumn{4}{r}{$\Delta C$: +0.23 [-1.34, +1.86]} & +0.36 [-0.01, +0.75] & +0.15 [-1.34, +1.68] & --- & ---\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Both panels report post-hoc diagnostic stress tests distinct from the original nine cached rules (Tables~\ref{t:stages} and~\ref{t:panel25}), using release-then-parent equal weighting across 39 parents and unadjusted paired parent bootstrap 95\% CIs (50,000 replicates, seed 42); Ties ($C$) shows total matched-pair ties and pair-weighted tie rate across 15,428 pairs. $^{\ast}$Panel~A regresses each score's within-release average rank on LOC average rank without labels via exact arbitrary-precision integer ordering (0 of 75 undefined $\rho$; 0 flips on 12,162 exact-LOC pairs; $^{\dagger}$Random LR $\Delta C$ lower bound $-0.002$ pp, spanning zero; requiring $\ge 5$ or $\ge 25$ pairs shrinks residual $B{-}A$ to $-1.62$/$-1.73$ and $-0.50$/$-0.62$ pp, all spanning zero). $^{\ddagger}$Panel~B tests nonlinear functional form on existing size-correlated aggregate signals---not new algorithms, native HDP, or independent low-size-correlation evidence: each source fits a fixed depth-4 Gini tree (minimum leaf size 10) or L2 logistic reference ($C=1$, L-BFGS) once on within-release unlabeled midrank/$N$ of Target rank and Complexity (0 label access; 0/2,916 constant edges), aggregated per target via exact doubled-rank integer sums (release-then-parent tie rates 2.00\% vs.\ 1.53\%; 0 of 75 undefined $\rho$). Neither panel supports causal inference or generalization to native published predictors.\end{minipage}
+\end{table*}

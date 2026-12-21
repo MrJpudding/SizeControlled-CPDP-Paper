@@ -1,0 +1,6 @@
+category,clear_fix,functional_change,non_functional,mixed,insufficient_evidence
+clear_fix,65,6,0,0,1
+functional_change,0,13,0,0,1
+non_functional,0,0,20,0,0
+mixed,0,0,0,0,0
+insufficient_evidence,5,4,1,0,3

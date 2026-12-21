@@ -1,0 +1,38 @@
+\begin{table*}[tp]\centering
+\caption{Paired changes in percentage points. For each external contrast, H1 and H2 are the two cohort estimates. The pooled bootstrap allows the cohort counts to vary. The fixed bootstrap retains eight and sixteen repositories. The last column uses a paired cluster $t$ interval. All intervals are marginal 95\% intervals.}
+\label{t:precision62}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Contrast & H1 & H2 & Mean & Pooled bootstrap & Fixed bootstrap & Cluster $t$\\\midrule
+\multicolumn{7}{@{}l}{\textit{A. Legacy changes across 39 parents}}\\ 
+Random LR $B-A$ & -- & -- & $ -22.04$ & $[-27.33,-17.54]$ & -- & $[-27.23,-16.85]$\\
+Random LR $C-B$ & -- & -- & $ +2.37$ & $[-0.14,+4.95]$ & -- & $[-0.27,+5.02]$\\
+Target rank $B-A$ & -- & -- & $ -22.28$ & $[-27.56,-17.81]$ & -- & $[-27.45,-17.11]$\\
+Target rank $C-B$ & -- & -- & $ +2.10$ & $[-0.42,+4.66]$ & -- & $[-0.54,+4.75]$\\
+Random LR vs. target rank & -- & -- & $ +0.36$ & $[-0.27,+1.04]$ & -- & $[-0.32,+1.05]$\\
+\midrule\multicolumn{7}{@{}l}{\textit{B. External score minus history across 24 repositories}}\\
+UniXcoder linear & $ +3.75$ & $ -2.81$ & $ -0.63$ & $[-7.71,+6.88]$ & $[-7.50,+6.67]$ & $[-8.46,+7.21]$\\
+Linear +R+P & $ +1.25$ & $ -2.19$ & $ -1.04$ & $[-7.92,+6.25]$ & $[-7.92,+6.25]$ & $[-8.77,+6.68]$\\
+MLP & $ -1.25$ & $ -5.94$ & $ -4.38$ & $[-12.08,+3.75]$ & $[-12.08,+3.54]$ & $[-12.80,+4.05]$\\
+MLP +R+P & $ -5.00$ & $ -4.06$ & $ -4.38$ & $[-11.25,+2.71]$ & $[-11.04,+2.71]$ & $[-11.83,+3.08]$\\
+Flash & $ +1.25$ & $ -10.31$ & $ -6.46$ & $[-16.04,+2.71]$ & $[-15.62,+2.50]$ & $[-16.55,+3.63]$\\
+Flash + history & $ +6.25$ & $ -4.38$ & $ -0.83$ & $[-9.58,+7.92]$ & $[-9.17,+7.71]$ & $[-10.27,+8.60]$\\
+Astra & $ +3.75$ & $ -0.62$ & $ +0.83$ & $[-7.50,+9.17]$ & $[-7.50,+9.17]$ & $[-8.18,+9.85]$\\
+Astra + history & $ +8.75$ & $ +2.81$ & $ +4.79$ & $[-2.29,+11.88]$ & $[-2.08,+11.88]$ & $[-2.87,+12.45]$\\
+Opus & $ +3.75$ & $ -1.88$ & $ +0.00$ & $[-8.75,+8.75]$ & $[-8.54,+8.75]$ & $[-9.42,+9.42]$\\
+Opus + history & $ +0.62$ & $ +3.12$ & $ +2.29$ & $[-4.58,+9.38]$ & $[-4.58,+9.17]$ & $[-5.20,+9.79]$\\
+Jina LoRA & $ -8.75$ & $ -5.94$ & $ -6.88$ & $[-14.17,+0.62]$ & $[-14.38,+0.62]$ & $[-14.89,+1.14]$\\
+Jina LoRA +P & $ -8.75$ & $ -8.44$ & $ -8.54$ & $[-15.21,-2.08]$ & $[-15.00,-2.08]$ & $[-15.52,-1.57]$\\
+Qwen 1.5B LoRA & $ -12.50$ & $ -15.94$ & $ -14.79$ & $[-22.92,-7.08]$ & $[-22.92,-7.08]$ & $[-23.22,-6.36]$\\
+Qwen 1.5B LoRA +P & $ -12.50$ & $ -15.31$ & $ -14.38$ & $[-22.29,-6.67]$ & $[-22.08,-6.67]$ & $[-22.71,-6.04]$\\
+Tie Flash & $ +3.75$ & $ +2.19$ & $ +2.71$ & $[+0.00,+5.42]$ & $[+0.00,+5.42]$ & $[-0.14,+5.56]$\\
+Tie Astra & $ +3.12$ & $ +3.75$ & $ +3.54$ & $[+1.88,+5.42]$ & $[+1.88,+5.42]$ & $[+1.62,+5.46]$\\
+Tie Opus & $ +2.50$ & $ +3.12$ & $ +2.92$ & $[+0.21,+5.62]$ & $[+0.21,+5.62]$ & $[+0.00,+5.83]$\\
+\midrule\multicolumn{7}{@{}l}{\textit{C. Additional comparisons on the same repositories}}\\
+Fusion vs. Flash & $ +5.00$ & $ +5.94$ & $ +5.63$ & $[+2.29,+8.75]$ & $[+2.29,+8.96]$ & $[+2.14,+9.11]$\\
+Astra vs. Flash, both fused & $ +2.50$ & $ +7.19$ & $ +5.63$ & $[-0.42,+11.88]$ & $[-0.42,+11.88]$ & $[-1.09,+12.34]$\\
+Jina LoRA vs. frozen linear & $ -1.25$ & $ +3.75$ & $ +2.08$ & $[-3.33,+7.92]$ & $[-3.33,+7.92]$ & $[-4.01,+8.18]$\\
+Qwen LoRA vs. frozen linear & $ -2.50$ & $ -6.25$ & $ -5.00$ & $[-13.75,+3.33]$ & $[-13.33,+3.33]$ & $[-14.15,+4.15]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.95\textwidth}\footnotesize
+Legacy stage changes use the decomposition scores. The between-rule contrast uses the archived matching. Linear and MLP rows in Panel B use UniXcoder. Tie rows change only tied history decisions, counting all 240 pairs. Fusion in Panel C adds history to Flash. The two adapter comparisons change more than the training procedure.
+\end{minipage}\end{table*}

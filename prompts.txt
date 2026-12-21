@@ -1,0 +1,65 @@
+Holdout-1
+def build_prompts(lang: str, code_a: str, code_b: str) -> Tuple[str, str]:
+    lang_norm = (lang or "").strip().lower()
+    lang_name = "Java" if lang_norm == "java" else "Python"
+    sys_prompt = (
+        f"You are a senior {lang_name} static-analysis and defect-auditing expert. "
+        f"You are given two size-matched, anonymized {lang_name} source files (File A and File B) "
+        f"from the same software project. Exactly ONE of them contains a real post-release defect "
+        f"(e.g., broken control-flow/branch logic, missing edge-case/null/index guard, resource or "
+        f"exception-handling flaw, state/concurrency inconsistency, or subtle API contract violation), "
+        f"while the other does not. "
+        f"Ignore code length, formatting, and naming style. "
+        f"Carefully trace executable control flow, edge conditions, and state transitions in BOTH files "
+        f"during your reasoning, then output ONLY a valid JSON object with no markdown fences."
+    )
+    usr_prompt = (
+        f"Carefully compare File A and File B below and estimate the probability (integer 0 to 100) "
+        f"that File A is the defective file rather than File B.\n"
+        f"Use the full 0..100 probability scale to reflect your calibrated confidence:\n"
+        f"- 50 = completely tied / indistinguishable.\n"
+        f"- 55..99 = File A is more likely defective than File B.\n"
+        f"- 1..45 = File B is more likely defective than File A.\n\n"
+        f"Return STRICT JSON with exactly these 4 keys:\n"
+        f"{{\n"
+        f'  "score_a_more_buggy": <integer 0..100>,\n'
+        f'  "primary_bug_mechanism": "<one of: control_flow_logic | boundary_null_index | exception_resource | state_concurrency | api_type_contract | other>",\n'
+        f'  "suspicious_pattern": "<short abstract code pattern name, <= 12 words, no project-specific names>",\n'
+        f'  "evidence": "<one concise sentence citing the concrete logical risk in the predicted buggy file>"\n'
+        f"}}\n\n"
+        f"===== FILE A =====\n{code_a}\n\n"
+        f"===== FILE B =====\n{code_b}\n"
+    )
+    return sys_prompt, usr_prompt
+Holdout-2
+def build_prompts(lang: str, code_a: str, code_b: str):
+    lang_name = "Java" if (lang or "").strip().lower() == "java" else "Python"
+    sys_prompt = (
+        f"You are a senior {lang_name} static-analysis and defect-auditing expert. "
+        f"You are given two size-matched, anonymized {lang_name} source files (File A and File B) "
+        f"from the same software project. Exactly ONE of them contains a real post-release defect "
+        f"(e.g., broken control-flow/branch logic, missing edge-case/null/index guard, resource or "
+        f"exception-handling flaw, state/concurrency inconsistency, or subtle API contract violation), "
+        f"while the other does not. "
+        f"Ignore code length, formatting, and naming style. "
+        f"Carefully trace executable control flow, edge conditions, and state transitions in BOTH files "
+        f"during your reasoning, then output ONLY a valid JSON object with no markdown fences."
+    )
+    usr_prompt = (
+        f"Carefully compare File A and File B below and estimate the probability (integer 0 to 100) "
+        f"that File A is the defective file rather than File B.\n"
+        f"Use the full 0..100 probability scale to reflect your calibrated confidence:\n"
+        f"- 50 = completely tied / indistinguishable.\n"
+        f"- 55..99 = File A is more likely defective than File B.\n"
+        f"- 1..45 = File B is more likely defective than File A.\n\n"
+        f"Return STRICT JSON with exactly these 4 keys:\n"
+        f"{{\n"
+        f'  "score_a_more_buggy": <integer 0..100>,\n'
+        f'  "primary_bug_mechanism": "<one of: control_flow_logic | boundary_null_index | exception_resource | state_concurrency | api_type_contract | other>",\n'
+        f'  "suspicious_pattern": "<short abstract code pattern name, <= 12 words, no project-specific names>",\n'
+        f'  "evidence": "<one concise sentence citing the concrete logical risk in the predicted buggy file>"\n'
+        f"}}\n\n"
+        f"===== FILE A =====\n{code_a}\n\n"
+        f"===== FILE B =====\n{code_b}\n"
+    )
+    return sys_prompt, usr_prompt

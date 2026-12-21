@@ -1,0 +1,17 @@
+\begin{table*}[tp]\centering
+\caption{How the family and statistic affect Holm adjustment. Each pair of columns uses the same test before and after expanding the set of contrasts. The rank columns condition on the observed absolute differences.}
+\label{t:family62}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{Asymptotic ranks} & \multicolumn{2}{c}{Exact ranks} & \multicolumn{2}{c}{Exact mean flips}\\
+Contrast & Tests & Local & Wider & Local & Wider & Local & Wider\\\midrule
+ENTL vs. Random LR & 12$\to$27 & 0.0535 & 0.1159 & 0.0445 & 0.0965 & -- & --\\
+CodeT5+ MLP +R+P vs. history & 20$\to$41 & 0.0373 & 0.0749 & 0.0209 & 0.0429 & 0.0311 & 0.0623\\
+Astra fusion vs. Flash & 4$\to$6 & 0.0256 & 0.0384 & 0.0185 & 0.0278 & 0.0161 & 0.0241\\
+Astra vs. Flash, both fused & 2$\to$6 & 0.2143 & 0.3215 & 0.2201 & 0.3301 & 0.2201 & 0.3301\\
+Astra fusion vs. history & 4$\to$41 & 0.9111 & 1.0000 & 0.9586 & 1.0000 & 0.9122 & 1.0000\\
+Jina LoRA vs. chance & 4$\to$35 & 0.1474 & 0.8607 & 0.1592 & 0.9153 & 0.1708 & 1.0000\\
+Astra on ties vs. history & 7$\to$41 & 0.0128 & 0.0749 & 0.0113 & 0.0631 & 0.0115 & 0.0643\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.96\textwidth}\footnotesize
+The rows illustrate sensitivity to analysis choices made after inspection. Dashes denote an uncomputed flip test for the legacy contrast. The artifact reports raw, Holm and BH values for every member of each family.
+\end{minipage}\end{table*}

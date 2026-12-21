@@ -1,0 +1,29 @@
+method,display,role,input,unit
+ManualDown_Size,Size,control,unlabeled target,target
+SingleMetric_Complexity,Complexity,control,unlabeled target,target
+TargetOnly_MeanRank,Target rank,control,unlabeled target,target
+CLAMI,CLAMI,variant,unlabeled target,target
+HDP_Random_LR,Random LR,control,labeled source + unlabeled target,edge
+HDP_Random_SignFlip_LR,Random SignFlip LR,control,labeled source + unlabeled target,edge
+HDP_Spearman,Spearman,control,labeled source + unlabeled target,edge
+HDP_Construct,Construct,control,labeled source + unlabeled target,edge
+HDP_KS_Nam,KS Nam,variant,labeled source + unlabeled target,edge
+HDP_FeSCH,FeSCH,variant,labeled source + unlabeled target,edge
+HDP_PCA,PCA,control,labeled source + unlabeled target,edge
+HDP_CORAL,CORAL,control,labeled source + unlabeled target,edge
+HDP_CCA_Plus,CCA Plus,variant,labeled source + unlabeled target,edge
+HDP_CTKCCA_Fixed,CTKCCA Fixed,variant,labeled source + unlabeled target,edge
+HDP_TCA,TCA,control,labeled source + unlabeled target,edge
+HDP_SizeResidual_TCA,SizeResidual TCA,control,labeled source + unlabeled target,edge
+HDP_HDA_2018,HDA,variant,labeled source + unlabeled target,edge
+HDP_TSEL_2019,TSEL proxy,proxy,labeled source + unlabeled target,edge
+HDP_MVSE_2019,MVSE,variant,labeled source + unlabeled target,edge
+HDP_KSETE_2021,KSETE,variant,labeled source + unlabeled target,edge
+HDP_DTRMM_2023,DTRMM,variant,labeled source + unlabeled target,edge
+HDP_OT_EGW_2023,OT-EGW,variant,labeled source + unlabeled target,edge
+HDP_ENTL_2023,ENTL,variant,labeled source + unlabeled target,edge
+HDP_JIFA_2024,JIFA,variant,labeled source + unlabeled target,edge
+HDP_MNAFM_2025,MNAFM,variant,labeled source + unlabeled target,edge
+HDP_PEAPOD_2025,PEAPOD,variant,labeled source + unlabeled target,edge
+HDP_FD_HDP_2026,FD-HDP,variant,labeled source + unlabeled target,edge
+HDP_FedCPDP_2026,FedCPDP proxy,proxy,labeled source + unlabeled target,edge

@@ -1,0 +1,13 @@
+\begin{table*}[!t]\centering
+\caption{Post-hoc source-parent weighting and uniform single-source sensitivity across four refitted transfer rules (75 targets, 39 parents, 2,916 edges).}
+\label{t:source38}\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Rule & Baseline (Eq.\ src.\ rel.) & Ctrl A (Eq.\ src.\ par.) & A ${}-{}$ Base (pp) & Ctrl B (Unif.\ single src.) & B ${}-{}$ Base (pp) & Refit ${}-{}$ Hist.\\\midrule
+PCA & 0.5205 [0.4648, 0.5707] & 0.5188 [0.4653, 0.5670] & -0.18 [-1.53, +1.18] & 0.5156 [0.4831, 0.5449] & -0.49 [-2.77, +2.00] & -0.11\\
+CORAL & 0.5190 [0.4624, 0.5711] & 0.5199 [0.4630, 0.5721] & +0.09 [-0.51, +0.67] & 0.5185 [0.4740, 0.5599] & -0.04 [-1.82, +1.95] & $-0.00^{\dagger}$\\
+KS$^{\ast}$ & 0.5132 [0.4591, 0.5624] & 0.5106 [0.4566, 0.5595] & -0.26 [-1.52, +0.57] & 0.5177 [0.4945, 0.5400] & +0.45 [-2.44, +3.82] & 0.00\\
+Sign flip & 0.5281 [0.4800, 0.5719] & 0.5228 [0.4714, 0.5700] & -0.53 [-1.75, +0.56] & 0.5143 [0.5015, 0.5270] & -1.38 [-4.77, +2.57] & 0.00\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Post-hoc sensitivity on matched-pair endpoint per-source percentile ranks across the four locally refitted transfer rules (15,428 pairs in $C$, half-credit ties, equal-release target-parent means across 39 target parents; unadjusted paired 39-parent bootstrap 95\% CIs, 50,000 replicates, seed 42). Baseline averages per-source ranks equally across eligible cross-family, cross-parent source releases (reproducing Table~\ref{t:panel25}'s $C$); Ctrl A averages equally within each source parent before averaging source parents (identical to Baseline on all 50 PROMISE targets); Ctrl B scores each eligible source release first and averages win rates equally per target (expected accuracy of one uniformly drawn legal source, not oracle selection). Theoretical ties are verified via exact scaled-integer rank sums, matching floating-point tolerance $|{\Delta}\mathrm{rank}|\le 10^{-12}$ on all evaluations. Refit ${}-{}$ Hist.\ (pp) gives Baseline minus Table~\ref{t:legacy} ($^{\dagger}$CORAL $-0.0001$ pp; historical tables untouched); $^{\ast}$KS triggers its fallback on 1,937/2,916 edges (other three: 0). Evaluates archived harness percentile ranks only; neither reproduces native published algorithms nor implies equivalence where intervals cross zero.\end{minipage}
+\end{table*}

@@ -1,0 +1,15 @@
+\begin{table*}[!t]\centering
+\caption{Extended four-stage decomposition for six additional rules across 75 releases (39 parents, 15,428 assigned pairs).}
+\label{t:panel25}\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Rule & Edges & A & E & B & C & C $-$ B (pp) & 95\% CI (pp) & Med.\ $\rho_{\mathrm{size}}$ & Diff & Max $|\Delta C|$\\\midrule
+Complexity & 0 & 0.6944 & 0.6227 & 0.4731 & 0.4658 & -0.73 & [-2.89, +1.54] & 0.776 & 0 & $<10^{-15}$\\
+CLAMI & 0 & 0.7353 & 0.6632 & 0.5059 & 0.5104 & +0.45 & [-1.97, +2.69] & 0.849 & 1 & 0.0025\\
+PCA & 2,916 & 0.7330 & 0.6594 & 0.4973 & 0.5205 & +2.32 & [+0.02, +4.54] & 0.831 & 1 & 0.0417\\
+CORAL & 2,916 & 0.7245 & 0.6544 & 0.5002 & 0.5190 & +1.87 & [-0.70, +4.45] & 0.817 & 2 & 0.0004\\
+KS & 2,916* & 0.7201 & 0.6542 & 0.5014 & 0.5132 & +1.18 & [-0.88, +3.23] & 0.810 & 0 & $<10^{-15}$\\
+Sign flip & 2,916 & 0.7258 & 0.6580 & 0.5201 & 0.5281 & +0.80 & [-1.03, +2.46] & 0.758 & 0 & $<10^{-15}$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Panel fixed locally after historical matched scores were known, extending the three original rules (Table~\ref{t:stages}) to nine rules with 75-target cached target-level module scores. Complexity and CLAMI are target-only (0 source edges); PCA, CORAL, KS, and Sign flip each aggregate 2,916 cross-family, cross-parent edges; *KS falls back on 1,937 of 2,916 edges. Stages A, E, B, and C follow Table~\ref{t:stages} with release-then-parent equal weighting across 39 parents. Paired parent bootstrap 95\% intervals for $C-B$ (50,000 replicates, seed 42) are unadjusted for multiple comparisons. Med.\ $\rho_{\mathrm{size}}$ is the median within-release Spearman correlation with ManualDown size across 75 releases. Diff and Max $|\Delta C|$ count release-level disagreements ($>10^{-10}$) and maximum absolute discrepancy between recomputed $C$ and the corrected historical archive across 75 releases per rule (4 of 450 cells total).\end{minipage}
+\end{table*}

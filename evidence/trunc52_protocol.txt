@@ -1,0 +1,151 @@
+Post-Hoc Pairwise Truncation Stratification Protocol on Frozen Phase-2 Caches (v52)
+===================================================================================
+Fixed prior to extracting pairwise truncation labels or computing stratified
+accuracies, signed correlations, paired contrasts, or bootstrap intervals.
+No re-encoding, no hyperparameter tuning, no backbone screening by outcomes,
+no external data in fitting, and no replacement of archived Phase-2 or v51 scores.
+
+1. PURPOSE, SCOPE, AND INTERPRETATION BOUNDARIES
+   - Objective: Using ONLY the existing 15 frozen single-prefix Phase-2 embedding
+     caches (5 backbones x 3 cohorts) and the locked v51 common-rerun pair-level
+     scores (evidence/ablation51_pairs.csv), stratify external pairs by cached
+     prefix-truncation status and examine how equal-repository accuracy, paired
+     R-Base and RP-Base accuracy shifts, and signed score-length Pearson r behave
+     across truncation strata and shared-untruncated subsets.
+   - Five frozen backbones (exact Phase-2 order, retained regardless of performance;
+     NEVER filtered by outcomes):
+       1. codet5p_110m_emb   (max_length=512)
+       2. qwen25_coder_1_5b  (max_length=2048)
+       3. jina_code_v2       (max_length=4096)
+       4. qwen25_coder_3b    (max_length=2048)
+       5. starcoder2_3b      (max_length=2048)
+   - Scope and causal boundaries (fixed prior to viewing stratified outcomes):
+       * Post-hoc descriptive stratification on ALREADY INSPECTED external cohorts
+         (Holdout-1 and Holdout-2) using the exact v51 common-rerun scores; NOT
+         an independent validation, NOT a matched-token-budget comparison, and
+         NOT a causal estimate of full-context encoding or truncation removal.
+       * Different truncation strata co-vary systematically with pair difficulty,
+         directional length balance, programming language, repository composition,
+         and file-length (SLOC) range. Observed differences across strata CANNOT
+         be attributed to truncation alone.
+       * Cached tokenizer token counts record only whether a file exceeded a
+         backbone's single-prefix token limit; they MUST NOT be equated with
+         visible source lines (SLOC), defect/fix-edit location, or complete code
+         semantics.
+       * Files and pairs are distinguished explicitly throughout: previously
+         published Holdout-2 truncation figures (319/320, 133/320, 219/320,
+         219/320, 229/320) count file instances (2 x 160 = 320), whereas pair
+         strata count pairs (160 on H2, 80 on H1, 240 on Pooled-24, 200 on Dev-21).
+       * No re-encoding is performed in v52 (deferred to the next round under a
+         matched text budget). All v51 scores and archived Phase-2 tables are
+         preserved intact.
+
+2. READ-ONLY INPUTS, ALIGNMENT, AND HASH VERIFICATION
+   - External read-only inputs (never modified, never bundled, local CPU only,
+     old Phase-2 main programs NOT executed):
+       * 15 frozen embedding .npz caches under Phase-2 embeddings/:
+         {model}_{cohort}.npz for 5 models x {dev21, holdout1, holdout2}.
+       * 3 locked raw pair/source table pairs (dev21: 200 pairs / 21 repos;
+         holdout1: 80 pairs / 8 repos; holdout2: 160 pairs / 16 repos).
+       * Reference metadata/code in Phase-2 extract.py, phase2.py, and
+         phase2_modern_encoders_audit.json.
+   - Bundled inputs (within source/evidence/):
+       * ablation51_pairs.csv (2,400 rows: 240 external pairs x 5 models x 2 heads)
+       * ablation51_meta.json (pinned SHA-256 hashes of all 15 .npz caches and
+         6 external pair/source files)
+       * inputs/phase2/pair_scores_holdout{1,2}_{model}.csv (archived pair tables)
+   - Strict pre-analysis alignment checks (enforced by trunc52_extract.py):
+       * SHA-256 of all 15 .npz caches and 6 external pairs/sources files MUST
+         match ablation51_meta.json exactly.
+       * Within every .npz, file_ids MUST align strictly by pair_id and both
+         sides ([f"{pid}::buggy" ...] + [f"{pid}::clean" ...]); source_sha256
+         MUST match SHA-256 of UTF-8 source text for every file_id; token_counts
+         MUST be positive finite integers matching len(file_ids); metadata
+         model_key, revision, and max_length MUST match pinned specifications.
+       * File-level truncation count sum(token_counts > max_length) MUST equal
+         int(metadata["truncated"]) in every cache and match published Holdout-2
+         denominators (319/320, 133/320, 219/320, 219/320, 229/320).
+       * External H1/H2 pair_id, repo, language, sloc_buggy, sloc_clean, and
+         buggy_is_shorter MUST match ablation51_pairs.csv and bundled archived
+         inputs/phase2/ tables with zero discrepancies.
+
+3. STRICT TRUNCATION DEFINITION AND COVERAGE REPORTING
+   - File-level truncation rule: a file is truncated if and only if its cached
+     token_count > metadata["max_length"] (strict inequality). Boundary equality
+     (token_count == max_length) is NOT counted as truncated and is logged
+     explicitly.
+   - Four-pattern pairwise classification (reported separately for Dev-21 [200
+     pairs], Holdout-1 [80 pairs], Holdout-2 [160 pairs], and Pooled-24 [240
+     external pairs]):
+       1. neither      : trunc_buggy == 0 and trunc_clean == 0
+       2. touched_only : trunc_buggy == 1 and trunc_clean == 0
+       3. control_only : trunc_buggy == 0 and trunc_clean == 1
+       4. both         : trunc_buggy == 1 and trunc_clean == 1
+     For each scope x backbone x pattern (plus collapsed single_side =
+     touched_only + control_only), report pair count, pair coverage share,
+     directional counts (buggy_shorter vs buggy_longer), language counts
+     (Java vs Python), repository support (n_repos), and SLOC range, alongside
+     file-level truncation counts and denominators.
+
+4. PRIMARY THREE-STRATUM DIAGNOSTIC AND STATISTICAL RULES
+   - Three mutually exclusive pair strata on external cohorts (Pooled-24,
+     Holdout-2, Holdout-1):
+       * neither     : trunc_buggy == 0 and trunc_clean == 0
+       * single_side : trunc_buggy != trunc_clean (touched_only + control_only)
+       * both        : trunc_buggy == 1 and trunc_clean == 1
+   - Within each scope x backbone x stratum, evaluate on the EXACT same sample
+     of pairs for both heads (linear, mlp) and all four v51 conditions
+     (base, r_only, p_only, rp) using the locked v51 common-rerun pair scores:
+       * Equal-repository win rate (mean of per-repository mean pair wins across
+         all supported repositories in that stratum; pair-weighted win rate also
+         logged for transparency).
+       * Paired differences R_minus_Base (r_only - base) and RP_minus_Base
+         (rp - base), weighted equally across supported repositories in that
+         stratum, with synchronized 50,000-draw seed-42 repository-cluster
+         bootstrap unadjusted 95% intervals over lexicographically sorted
+         supported repositories.
+       * Signed Pearson correlation r (and r^2) between concatenated file scores
+         [sb, sc] and full-file log SLOC log([sloc_buggy, sloc_clean]) across
+         all files (2 * n_pairs) in that stratum, verified against pure-Python
+         Pearson r within 1e-13.
+   - Explicit edge-case and low-support rules (fixed before analysis):
+       * Zero sample (n_pairs == 0): report n_pairs=0, n_repos=0, NaN metrics,
+         sample_status="zero_sample", ci_status="not_computed_zero_sample",
+         r_status="not_computed_zero_sample".
+       * Insufficient support for non-degenerate Pearson r: require n_files >= 3
+         (i.e., n_pairs >= 2) and non-zero variance in both log SLOC and scores;
+         otherwise set signed_r=NaN and flag r_status explicitly (e.g.,
+         "not_computed_insufficient_n_files_lt_3" or "not_computed_zero_variance").
+       * Low repository support (n_repos < 8): NO bootstrap interval inference is
+         performed (ci_lo=NaN, ci_hi=NaN, ci_status="not_computed_k_lt_8",
+         sample_status="low_repo_k_lt_8"). Point estimates are descriptive only.
+       * Report denominator (n_pairs, n_files), repository support (n_repos),
+         direction counts (n_shorter, n_longer), language counts, SLOC range, and
+         tie counts (exact sb==sc and |sb-sc|<=1e-12) in every cell.
+
+5. SHARED-UNTRUNCATED SUBSETS ACROSS BACKBONES
+   - Evaluate two pre-specified shared-untruncated intersections (never filtered
+     by model performance):
+       1. all5_shared_untruncated: pairs where ALL five backbones have neither
+          side truncated.
+       2. non_codet5_4_shared_untruncated: pairs where all four non-CodeT5+
+          backbones (Jina-Code-v2, Qwen2.5-Coder-1.5B, Qwen2.5-Coder-3B,
+          StarCoder2-3B) have neither side truncated.
+   - Report support (Dev-21, H1, H2, Pooled-24) and external evaluation metrics
+     under the exact same rules above; empty intersections are recorded verbatim
+     with zero counts and NaN metrics.
+
+6. ANONYMIZATION AND OFFLINE VERIFICATION
+   - Parameterized extractor trunc52_extract.py writes ONLY anonymized
+     trunc52_pairs.csv (2,200 rows: 440 pairs x 5 backbones; zero raw source
+     code, zero embeddings, zero file paths, zero commit SHAs, zero author
+     identities, zero local machine paths, zero model weights) and
+     trunc52_meta.json.
+   - Offline verifier trunc52.py (wired into verify.py; NO torch, NO sklearn,
+     NO subprocess, NO external cache access) deterministically rebuilds:
+       * trunc52_coverage.csv
+       * trunc52_strata_cells.csv
+       * trunc52_strata_contrasts.csv
+       * trunc52_shared_support.csv
+       * trunc52_shared_results.csv
+       * ../generated/trunc52.tex

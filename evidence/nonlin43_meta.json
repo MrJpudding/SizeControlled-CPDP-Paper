@@ -1,0 +1,78 @@
+{
+  "aggregation": "each source release fitted once and reused; equal-weight target ensemble via exact int64 sum of doubled within-target midranks (constant predictions retained)",
+  "constant_edge_stats": {
+    "lr_const_edges_strict": 0,
+    "lr_const_edges_tol1e12": 0,
+    "src_lr_const_train": 0,
+    "src_lr_n_iter_max": 18,
+    "src_tree_const_train": 0,
+    "src_tree_leaves_max": 16,
+    "src_tree_leaves_min": 3,
+    "tree_const_edges_strict": 0,
+    "tree_const_edges_tol1e12": 0
+  },
+  "graph_verification": {
+    "fit_warnings": 0,
+    "lucene_members": [
+      "AEEEM/LC",
+      "PROMISE/lucene-2.0",
+      "PROMISE/lucene-2.2",
+      "PROMISE/lucene-2.4"
+    ],
+    "lucene_parent": "apache_lucene",
+    "n_parents": 39,
+    "n_targets": 75,
+    "n_valid_edges": 2916,
+    "same_family_edges": 0,
+    "same_parent_edges": 0
+  },
+  "input_preprocessing": "within-release independent unlabeled average midrank divided by N (ties preserved)",
+  "input_sha256": {
+    "additional25.npz": "c805a88a1ec31e4f5058be50d868a8acd68d4b0205462545b4cc6ef529d40577",
+    "feature_groups.npz": "b4440a6e09941e9da1ff140b705aa74e666e466199aeb62573e45a43106e9cee",
+    "inputs/p04/p0_4_rerun_manifest_sha256.json": "3533cd5dceb7ddc292160072831fe26d338979870ae0567667eb3409cf6133eb",
+    "ks_edges42.csv": "023b2b4139475f5790d536aa6e82294512b5c49d237c9742363e057beb23defd",
+    "modules.npz": "be9ad2061804ffe358efcb26025cee52605ae31323d360a6452c51b095812d1d"
+  },
+  "input_unsupervised_verification": {
+    "complexity_selection_basis": "static column-name matching (no label access); verified invariant across all identical cleaned-feature groups in feature_groups.npz",
+    "n_modules_checked": 129962,
+    "n_releases_checked": 75,
+    "single_metric_complexity_group_mismatches": 0,
+    "target_only_meanrank_group_mismatches": 0
+  },
+  "inputs": [
+    "TargetOnly_MeanRank (modules.npz)",
+    "SingleMetric_Complexity (additional25.npz)"
+  ],
+  "models": {
+    "Linear_LR_Ref": {
+      "class": "sklearn.linear_model.LogisticRegression",
+      "params": {
+        "C": 1,
+        "class_weight": null,
+        "max_iter": 1000,
+        "random_state": 42,
+        "solver": "lbfgs"
+      }
+    },
+    "Nonlin_Tree_D4": {
+      "class": "sklearn.tree.DecisionTreeClassifier",
+      "params": {
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 4,
+        "min_samples_leaf": 10,
+        "random_state": 42
+      }
+    }
+  },
+  "protocol": "v43_posthoc_nonlinear_mechanism_stress_test",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "python": "3.11.3",
+    "scikit_learn": "1.5.0",
+    "scipy": "1.15.2"
+  }
+}

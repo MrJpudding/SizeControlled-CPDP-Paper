@@ -1,0 +1,34 @@
+\begin{table*}[!t]
+\centering
+\begin{threeparttable}
+\caption{Post-hoc $2\times 2$ ablation decoupling Modern-21 ridge residualization ($R$) and score--length penalty ($P$, $\lambda=0.5$) on the existing frozen caches (primary 5-seed GELU). Pooled-24 equal-repository win rates, paired effects (pp, unadjusted 50,000-draw seed-42 24-repository bootstrap 95\% CIs), and Holdout-2 signed score--length Pearson $r$.}
+\label{t:ablation51}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{Pooled-24 paired effects (pp)}} & \multicolumn{4}{c}{\textbf{Holdout-2 signed $r$}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-10}
+\textbf{Encoder} & \textbf{Head} & \textbf{Base / $R$ / $P$ / $R{+}P$} & \textbf{$R{-}$Base} & \textbf{$P{-}$Base} & \textbf{Int.} & \textbf{Base} & \textbf{$R$} & \textbf{$P$} & \textbf{$R{+}P$} \\
+\midrule
+CodeT5+ & Linear & 0.554 / 0.537 / 0.571 / 0.537 & $-$1.67 [$-$5.00, +1.67] & +1.67 [0.00, +3.75] & $-$1.67 [$-$3.75, 0.00] & $-$0.045 & +0.010 & $-$0.071 & +0.010 \\
+ & MLP & 0.517 / 0.483 / 0.529 / 0.483 & $-$3.33 [$-$6.67, +0.42] & +1.25 [0.00, +2.50] & $-$1.25 [$-$2.50, 0.00] & $-$0.031 & $-$0.139 & $-$0.042 & $-$0.139 \\
+\addlinespace[2pt]
+Jina-Code-v2 & Linear & 0.554 / 0.537 / 0.537 / 0.537 & $-$1.67 [$-$4.58, +1.25] & $-$1.67 [$-$6.25, +2.50] & +1.67 [$-$2.50, +6.25] & +0.362 & $-$0.316 & $-$0.005 & $-$0.316 \\
+ & MLP & 0.546 / 0.517 / 0.550 / 0.517 & $-$2.92 [$-$7.08, +1.25] & +0.42 [$-$2.92, +3.75] & $-$0.42 [$-$3.75, +2.92] & +0.297 & $-$0.335 & +0.037 & $-$0.335 \\
+\addlinespace[2pt]
+Qwen 1.5B & Linear & 0.546 / 0.542 / 0.525 / 0.542 & $-$0.42 [$-$2.92, +2.08] & $-$2.08 [$-$6.25, +2.08] & +2.08 [$-$2.08, +6.25] & +0.211 & $-$0.474 & $-$0.041 & $-$0.474 \\
+ & MLP & 0.517 / 0.533 / 0.525 / 0.533 & +1.67 [$-$2.08, +5.83] & +0.83 [$-$1.67, +3.33] & $-$0.83 [$-$3.33, +1.67] & +0.268 & $-$0.417 & +0.050 & $-$0.415 \\
+\addlinespace[2pt]
+Qwen 3B & Linear & 0.558 / 0.546 / 0.533 / 0.546 & $-$1.25 [$-$4.58, +1.67] & $-$2.50 [$-$7.08, +1.67] & +2.50 [$-$1.67, +7.08] & +0.226 & $-$0.389 & +0.058 & $-$0.389 \\
+ & MLP & 0.562 / 0.562 / 0.554 / 0.567 & 0.00 [$-$3.33, +3.33] & $-$0.83 [$-$5.00, +3.33] & +1.25 [$-$3.33, +5.83] & +0.237 & $-$0.388 & +0.154 & $-$0.388 \\
+\addlinespace[2pt]
+StarCoder2-3B & Linear & 0.579 / 0.567 / 0.546 / 0.567 & $-$1.25 [$-$4.17, +1.67] & $-$3.33 [$-$8.33, +1.25] & +3.33 [$-$1.25, +8.33] & +0.183 & $-$0.408 & $-$0.107 & $-$0.408 \\
+ & MLP & 0.571 / 0.546 / 0.558 / 0.546 & $-$2.50 [$-$5.83, +0.83] & $-$1.25 [$-$5.00, +2.08] & +1.25 [$-$2.08, +5.00] & +0.233 & $-$0.434 & +0.038 & $-$0.434 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item All parameters (Modern-21 ridge $\alpha=1$, standardization, PCA-32, and five-seed heads, seeds 42--46) are fitted strictly on Modern-21 (200 pairs) using the exact frozen single-prefix caches (41.6\%--99.7\% H2 truncation); Holdout-1 and Holdout-2 were previously inspected, making this a post-hoc diagnostic rather than a fresh validation, truncation control, or causal test. Win rates are equal-repository means across all 24 external repositories (240 pairs; zero ties in all 40 pooled cells). Int.\ denotes $(R{+}P)-R-P+\text{Base}$; adding $P$ atop $R$ ($R{+}P-R$) yields 0.00~pp in 9/10 heads and $+0.42$~pp ($[0.00, +1.25]$) in Qwen 3B MLP, while $R{+}P-P$ spans $-4.58$ to $+2.08$~pp (only CodeT5+ MLP excludes zero on Pooled-24: $-4.58$~pp, $[-8.75, -0.42]$). Replay against archived Base and $R{+}P$ yields 0/4,800 external win mismatches (observed approximately additive raw uncentered score shift under $R{+}P$ up to $3.47\times 10^{-2}$, mechanism unverified; centered score diff $\le 1.73\times 10^{-5}$; pair-diff error $\le 1.80\times 10^{-5}$; signed $r$ diff $\le 5.48\times 10^{-7}$); archived tables are preserved untouched and all paired effects are computed within the common rerun. Complete H1, H2, and Pooled-24 four-cell tables, all five paired effects, and replay ledgers are bundled in the replication package.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}

@@ -1,0 +1,12 @@
+stratum,description,inclusion_prob,extrapolates_to_240,n_pairs,share_of_240,h1_n,h2_n,java_n,python_n,n_repos,git_valid_n,evidence_available_n,evidence_unavailable_n,builder_diff_locked_n,prior32_overlap_status,prior32_overlap_n
+tie_zero,"Locked history tie 0/0 (cb=cc=0, hist=0.5)",1.0,no,12,0.05,0,12,11,1,6,12,12,0,0,verified,2
+tie_pos,"Locked history positive tie (cb=cc>0, hist=0.5)",1.0,no,27,0.1125,8,19,16,11,16,27,27,0,4,verified,5
+opp_hist1_ux0,"Strict opposite: history=1, UniXcoder linear_base=0",1.0,no,43,0.17916666666666667,9,34,21,22,21,43,43,0,9,verified,4
+opp_hist0_ux1,"Strict opposite: history=0, UniXcoder linear_base=1",1.0,no,37,0.15416666666666667,13,24,18,19,19,37,37,0,7,verified,2
+agree_both1,"Unsampled agreeing: history=1, UniXcoder linear_base=1",0.0,no,92,0.38333333333333336,37,55,41,51,24,92,0,0,11,verified,15
+agree_both0,"Unsampled agreeing: history=0, UniXcoder linear_base=0",0.0,no,29,0.12083333333333333,13,16,13,16,16,29,0,0,3,verified,4
+subtotal_ties_39,Subtotal: all locked history ties (0/0 + positive),1.0,no,39,0.1625,8,31,27,12,19,39,39,0,4,verified,7
+subtotal_strict_opposite_80,Subtotal: all strict history vs UniXcoder opposites,1.0,no,80,0.3333333333333333,22,58,39,41,23,80,80,0,16,verified,6
+subtotal_selected_119,Census total: included strata (ties + strict opposites),1.0,no,119,0.49583333333333335,30,89,66,53,24,119,119,0,20,verified,13
+subtotal_unsampled_121,Unsampled total: agreeing non-tie strata (not audited),0.0,no,121,0.5041666666666667,50,71,54,67,24,121,0,0,14,verified,19
+total_all_240,All locked modern pairs (24 repos x 10 pairs),mixed_1_or_0,no,240,1.0,80,160,120,120,24,240,119,0,34,verified,32

@@ -1,0 +1,115 @@
+Post-Hoc Target-Weighting Sensitivity Protocol for the Author-Code HDP Replay (v45)
+====================================================================================
+Fixed prior to execution. Strictly offline and read-only over bundled v44 artifacts.
+Does NOT alter the original 28 entries, author code, historical scores, or the 1,645
+shared source-target edges.
+
+1. FROZEN INPUTS (BUNDLED ONLY)
+   - evidence/native44.npz (author probabilities p<ID> on 1,645 matched edges;
+     exact doubled adapted KS midranks k<ID> on all 2,916 valid edges).
+   - evidence/native44_index.csv (2,916 directed cross-family, cross-parent edges;
+     edge IDs 0..2915 aligned with ks_edges42.csv).
+   - evidence/ks_edges42.csv (historical KS fallback flags ks_fallback on 2,916 edges).
+   - evidence/inputs/r/01_sealed_legacy_and_core/results_v15/stage1_matched_pairs_detail.csv
+     (15,428 frozen size-matched pairs across 75 target releases).
+   - evidence/inputs/p04/p0_4_rerun_manifest_sha256.json (corrected 39-parent mapping,
+     cross-checked against evidence/eligibility.csv).
+   - Parity cross-check targets: evidence/native44_releases.csv, native44_summary.csv,
+     native44_parents.csv, native44_checks.csv.
+
+2. EDGE SET, EXACT DOUBLED-RANK SCORING, AND SOURCE AGGREGATION REGIMES
+   - Restrict to the exact 1,645 shared edges where the author HDP code produced a
+     match (nmatch > 0, verified identical to p<ID> presence in native44.npz).
+   - For each shared edge e = (s -> t) on target release t with n_t positive-LOC
+     modules and m_t matched pairs (u_k, v_k):
+     * Compute exact doubled midranks (int64) over all n_t modules:
+       - Author HDP: a_e = exact_doubled_midrank(p_e) (exact integer ties via
+         arbitrary-precision/exact sorting, verified equal to 2 * rankdata(p_e)).
+       - Adapted KS: k_e = native44.npz['k<ID>'] (int64, verified equal to exact
+         doubled midranks).
+     * Single-source score-first-then-average ("single"):
+       For each edge e into target t, compute matched-pair concordance C(s_e)
+       using exact integer comparison (1 if s_e[u] > s_e[v], 0.5 if ==, 0 if <),
+       then average C(s_e) equally across all shared source edges into target t.
+     * Rank-average-first-then-score ("ensemble"):
+       Sum exact int64 doubled midranks across all shared source edges into target t
+       (S_t = sum_e r_e, exact int64, preserving all ties without floating-point
+       summation error), then compute matched-pair concordance C(S_t) via exact
+       integer comparison.
+   - Verify exact agreement (max |diff| <= 1e-12) on all 75 releases against
+     native44_releases.csv and on all 39-parent means and 95% CIs against
+     native44_summary.csv and native44_checks.csv.
+
+3. CONTRAST DEFINITIONS (ALWAYS AUTHOR MINUS ADAPTED KS)
+   - single_gap  = C_single(Author HDP) - C_single(Adapted KS)
+   - ens_gap     = C_ensemble(Author HDP) - C_ensemble(Adapted KS)
+   - interaction = ens_gap - single_gap
+     (difference-in-differences contrasting rank-ensemble gap vs single-source gap).
+   Target weighting (parent vs release vs pair) and source aggregation (score-first
+   vs rank-average-first) are kept explicitly separate as two distinct protocol
+   choices.
+
+4. TARGET-WEIGHTING REGIMES AND PARENT-CLUSTER RATIO BOOTSTRAP
+   Report complete estimates and 95% percentile CIs for single_gap, ens_gap, and
+   interaction (plus underlying four levels) across four target-weighting regimes:
+   (a) parent_39p: equal parent weight (release-then-parent: average releases
+       equally within each parent, then equally across 39 parents; 75 releases,
+       15,428 pairs). Weight w_t = 1 / R_{p(t)}, parent denominator D_p = 1.
+   (b) release_75r: equal release weight across 75 releases (39 parent clusters,
+       15,428 pairs). Weight w_t = 1, parent denominator D_p = R_p.
+   (c) pair_15428: equal pair weight across 15,428 matched pairs (39 parent
+       clusters, 75 releases). Weight w_t = m_t, parent denominator D_p = sum_{t in p} m_t.
+   (d) pair_no_prop_6964 (POST-HOC DIAGNOSTIC ONLY -- NEVER REPLACES PRIMARY):
+       equal pair weight across 6,964 pairs after excluding the 6 PROMISE/prop
+       releases (38 parent clusters, 69 releases). Weight w_t = m_t on the 38
+       non-prop parents.
+
+   Bootstrap rule:
+   - Target parent is the SOLE resampling unit.
+   - Sort included parents lexicographically (39 parents for a-c; 38 parents for d).
+   - Draw 50,000 resamples with replacement using numpy.random.default_rng(42)
+     via integers(P, size=(50000, P)), where P in {39, 38}.
+   - All metrics and contrasts within the same P-parent scope share the EXACT SAME
+     draw matrix (paired draws).
+   - For every draw b, recompute the ratio estimator from actual resampled parent
+     multiplicities:
+         est^(b) = sum_{j=1..P} N_{idx[b,j]} / sum_{j=1..P} D_{idx[b,j]}
+     where N_p = sum_{t in p} w_t * y_t and D_p = sum_{t in p} w_t.
+     Never average unweighted parent means for release- or pair-weighted regimes.
+   - 95% CI = empirical [2.5%, 97.5%] percentiles (numpy.quantile(..., [0.025, 0.975])).
+   - All intervals are unadjusted for multiplicity and condition on the fixed
+     source library and matched pairs.
+
+5. PER-RELEASE, PER-PARENT, LEAVE-ONE-PARENT-OUT, AND PROP-ALONE DIAGNOSTICS
+   - Output per-release contribution table (75 rows) and per-parent contribution
+     table (39 rows) detailing release counts, pair counts, pair shares, levels,
+     gaps, interaction, and exact additive contributions to parent-, release-,
+     and pair-weighted estimates.
+   - Output leave-one-parent-out (LOO) table (39 rows): for each omitted parent,
+     recompute remaining 38-parent equal-parent, equal-release, and equal-pair
+     point estimates of single_gap, ens_gap, and interaction.
+   - PROMISE/prop alone comprises only 1 parent (6 releases, 8,464 pairs): report
+     descriptive point summaries only in contribution tables with NO bootstrap CI
+     or statistical inference.
+
+6. COMMON-TARGET HISTORICAL FALLBACK STRATIFICATION (REPRODUCTION CSV ONLY)
+   - Stratify the 1,645 shared edges by historical ks_edges42.csv flag
+     (ks_fallback == 0 non-fallback vs ks_fallback == 1 fallback).
+   - Restrict strictly to the common target support where each retained target
+     has >= 1 non-fallback shared edge AND >= 1 fallback shared edge, preventing
+     confounding with changing target support.
+   - On that common target support, recompute single_gap, ens_gap, and interaction
+     (and levels) via exact doubled-rank sums under parent, release, pair, and
+     pair-without-prop target weights (parent-cluster ratio bootstrap on the
+     common supported parents, seed 42, 50,000 draws).
+   - Store strictly in reproduction CSV (not promoted as a main table or causal
+     finding): historical fallback flags come from the archived run and cannot
+     isolate the causal effect of any single implementation difference.
+
+7. INTERPRETATION BOUNDARIES
+   - Point estimates shift with target weighting on the exact same frozen
+     predictions; any zero-spanning interval (notably under equal-pair weights)
+     is reported candidly without exaggerating significance.
+   - Excluding PROMISE/prop is strictly a post-hoc diagnostic and never replaces
+     primary all-39-parent or all-15,428-pair analyses.
+   - No new experiments, no retraining, no changes to the 28-entry panel.

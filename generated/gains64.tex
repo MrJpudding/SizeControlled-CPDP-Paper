@@ -1,0 +1,19 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{Breaking the 39 history ties. Net credit is the change from half credit per tie. The last two columns use all 240 pairs, including 201 unchanged decisions.}\label{t:gains64}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Second score & W/T/L & Net H1 & Net H2 & Net total & Per 100 [95\% CI] & Astra minus row (pp) [95\% CI] \\ \midrule
+90-day count & 10/25/4 & $+1.0$ & $+2.0$ & $+3.0$ & $+1.25 [+0.21, +2.29]$ & $+2.29 [+0.21, +4.58]$\\
+Churn & 15/13/11 & $+1.0$ & $+1.0$ & $+2.0$ & $+0.83 [-1.04, +2.92]$ & $+2.71 [+0.00, +5.62]$\\
+Authors & 4/33/2 & $-0.5$ & $+1.5$ & $+1.0$ & $+0.42 [-0.62, +1.46]$ & $+3.12 [+1.25, +5.21]$\\
+Visible history & 15/13/11 & $-1.0$ & $+3.0$ & $+2.0$ & $+0.83 [-1.25, +2.92]$ & $+2.71 [+0.42, +5.00]$\\
+Weighted fixes & 6/30/3 & $+0.5$ & $+1.0$ & $+1.5$ & $+0.62 [-0.42, +1.67]$ & $+2.92 [+1.04, +4.79]$\\
+Complexity & 20/1/18 & $+1.0$ & $+0.0$ & $+1.0$ & $+0.42 [-1.46, +2.29]$ & $+3.12 [+0.42, +5.83]$\\
+\midrule
+UniXcoder & 24/0/15 & $-1.0$ & $+5.5$ & $+4.5$ & $+1.88 [-0.62, +4.38]$ & $+1.67 [-1.46, +4.58]$\\
+\midrule
+Flash & 24/4/11 & $+3.0$ & $+3.5$ & $+6.5$ & $+2.71 [+0.00, +5.42]$ & $+0.83 [-1.25, +3.12]$\\
+Astra & 26/4/9 & $+2.5$ & $+6.0$ & $+8.5$ & $+3.54 [+1.88, +5.42]$ & $\text{---}$\\
+Opus & 26/1/12 & $+2.0$ & $+5.0$ & $+7.0$ & $+2.92 [+0.21, +5.62]$ & $+0.62 [-1.67, +2.92]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.95\textwidth}\footnotesize H1 and H2 contain 8 and 31 history ties, respectively. W/T/L counts wins, ties and losses against the proxy label. Incomplete judge pairs retain half credit in both cohorts. Marginal percentile intervals resample 24 repositories jointly across policies (50,000 draws, seed 42). These exploratory contrasts do not account for selection among policies.\end{minipage}
+\end{table*}

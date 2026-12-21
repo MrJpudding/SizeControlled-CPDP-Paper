@@ -1,0 +1,1166 @@
+Detailed artifact notes accumulated across revisions. The manuscript sources and the compiled paper are not part of this repository; passages below that mention main.tex, main.pdf, section .tex files, xelatex, pack.py, CHANGELOG.txt or versioned PDF and ZIP names describe earlier package builds. Start from README.md.
+
+Two-wave human review of 240 external patches
+The two waves cover 119 and 121 patches. No model was refitted. Run evidence/review82.py for the combined review. ratings82.csv contains initial counts by repository. votes82.csv groups initial and final decisions. Agreements stand. C resolved the first 18 disputes. All 27 second-wave decisions by C matched B, with 17 identical reasons. We retained those decisions for audit (prior_C_only) and used D for all 27 instead. The authors confirm that D independently reviewed only redacted code changes and identify the llm_baseline ID and AI baseline text as export artifacts. These fields do not identify a comparator. The file itself cannot verify review conditions. Individual forms are restricted. The main descriptive subset consists of 126 joint clear-fix calls (agreed), selected retrospectively. The adjudicated sensitivity subset contains 149 clear fixes (clear_fix).
+
+blocks82.csv gives repository totals for overlapping subsets and 56 scoring configurations. hist is 12-month history, judge is Flash, claude is Opus, break invokes a judge on ties only. The 24 whole repositories are resampled jointly. Empty replicates for small subsets are omitted and their complement counted in nonempty. results82.csv stores proportions, and paired differences from history in percentage points. Disputes82 (lowercase filename) stores frequencies of twice the credit differences among all 45 disagreements. bounds82.csv allows arbitrary inclusion of disputes with all initial agreements held fixed. Intervals condition on recorded scores and memberships and do not capture selection of rules or labeling error. Some small strata can support linkage.
+
+The final layout pass is evidence/layout80.py (run in evidence after all other generators). It formats the numeric cells of the 51 generated tables. verify.py runs this step on a temporary copy only.
+Audit and scoring guide
+Run verify.py for the full offline replay. In evidence, python -B audit79.py NEW_DIRECTORY also exports one CSV per target, with the filtered zero-based row index used in the matched pairs, a binary outcome and 28 reconstructed scores. A second copy of the large uncompressed export is unnecessary. scores79.csv identifies the archived array, data type, digest and paired accuracy of each vector. Use round-trip parsing. Reconstructed vectors do not recover missing individual source predictions.
+
+The four implementation_*.py.txt files are inspectable, syntax-normalized extracts of the historical Python functions and supporting definitions. config68.csv links all 28 entries to function, source line span, settings and SHA-256 of the syntax tree (Python 3.11). The historical process_target function predates the Lucene correction. Its source filter alone is insufficient. For scoring use the corrected arrays and paired ledgers. For the fixed kernel function, s1 denotes the core script. The deep module imports the CPU helpers. These are not a self-contained raw-data trainer. Source and target normalization, filtered rows and parent mapping must match the data described in inputs68.csv and the corrected manifest. External repositories, original raw datasets and runtime-specific adapters are not bundled.
+
+Review records
+The 200 development ids (dev_audit79.csv) and 160 Holdout-2 ids (consensus79.csv) include the available historical classifications. Blank means unsampled. strata79.py repeats the seeded selection on the stored warning flags and recomputes the repository-specific inclusion probabilities and the consensus slices. historical79.json identifies original input files and case-insensitive warning substrings. Commit subjects and unredacted file paths are not distributed. Individual votes for the earlier 32 cases are unknown.
+
+frame79.csv reconstructs who was eligible for the separate 119-case review. A tie has priority. Otherwise require strict opposite decisions. The header-only forms blank_rating79.csv and blank_decision79.csv reproduce the columns used. See rubric79.txt. rating_blocks79.csv contains unlinked repository contingency matrices in the category order of review_counts.csv. Each row is a repository. These are aggregates, not a guarantee against linkage. Recompute agreement using audit79.py. review_decoder79.csv holds counts from a private join. No item-level key or free text is included. Keep that join restricted. Older notes about empty forms describe preparation before ratings were received.
+
+Offline premise comparison
+This exploratory local decoder experiment used 240 existing pairs and four forward passes per pair on 2026-12-18. No remote inference. In evidence, analyze77.py uses forward77.jsonl (per-pair next-token margins in the order strong AB, strong BA, relaxed AB, relaxed BA) and length76.csv. The normal verifier reproduces decoder77.csv and premise77.csv. Credit is one for a positive half-difference between AB and BA margins, zero for a negative value and half within absolute tolerance 1e-12. Raw first-position credit also gives half for ties. Order inconsistency means the credited file differs when the order reverses, counting a tie versus a strict choice as different. The bootstrap samples whole repositories and pools their pairs with multiplicity.
+
+Optional CUDA replay in a separate empty directory requires the two source archives and cached model snapshot listed in locked77.json (hashes of inputs, hardware and software versions). Invoke python -B judge77.py H1_JSONL H2_JSONL LENGTH76_CSV SNAPSHOT_DIRECTORY using original basenames. The original files used buggy_code_raw / clean_code_raw in H1 and buggy_source / clean_source in H2. Filenames, commit metadata, defect labels and history are not supplied as prompt fields. Comments, identifiers and code text can still reveal identities. The prompt is tokenized in segments, with 768 leading tokens independently retained per file. Use the base model and the recorded revision, not an instruction-tuned release. The optional GPU stage is not a bitwise portability claim. The primary audit uses recorded margins. protocol77.txt is a local analysis plan, not public preregistration.
+
+Size-only controls
+The offline verification now refits the three controls in size76.py (scikit-learn 1.5.0, threadpoolctl, SciPy 1.15.2). length76.csv contains all 440 paired credits per specification. scale76.csv compares log(1 + SLOC) minus log SLOC with paired percentile intervals resampling whole repositories, retaining their original pair counts. The development resampling conditions on the fitted out-of-fold predictions. The primary specification is log SLOC. These are length-only controls, not neural refits.
+
+Figure reconstruction (current version)
+Run verify.py as below. For manual regeneration, run figures75.py last in evidence after all earlier steps. It writes the final charts and three ledgers for changes in matched scores, signed correlations and cohort-specific net credits. The CD, gap_order and adapters plots are retained for audit only. Earlier notes describe the historical pipeline.
+
+Size-Controlled Cross-Project Defect Prediction (v79)
+Common-source sensitivity. Run common74.py after rank66.py, single60.py
+and terms66.py. returns74 records output flags; mask74 records aligned
+eligibility. cells74 and contrasts74 compare two source weighting rules and
+two common-source filters. The latter estimates condition on a shared
+fallback and tie screen, not on proven successful execution. Proxy data
+never determine the filter. deletions74 records every archived reference
+difference by parent and every deleted-parent mean in percentage points.
+metadata70.csv follows the current reference list, including Benavoli et al.
+
+Repeated predictors. Run pruned73.py from evidence after library72.py.
+The anonymous input pruned73.npz carries global group IDs aligned with
+the rows of modules.npz. Within a table, refining group IDs by recorded
+LOC reproduces the earlier feature_groups.npz partition. For each supported
+target, pos and neg index the reduced table. sources and ranks follow
+the two-method axis of library72, using the new target row count.
+Optional external regeneration uses train73.py with the same arguments as
+train72.py in a separate empty output folder, then combine73.py with
+that folder and a fresh NPZ file. The presence of the raw data and original
+loader is required for callback and preprocessing fidelity. The inclusion
+rule requiring at least two source rows per class was applied after the
+initial source check found one ineligible table. This is exploratory.
+
+Source eligibility. Run library72.py in evidence after audit68.py.
+library72.npz holds doubled source-specific midranks for every retained
+module of each target, indexed by target/sources and target/ranks.
+Method axis: HDP_PCA, HDP_CORAL. First come historical cross-family
+sources in storage order, then eligible same-family sources sorted by key.
+The offline replay also checks floating-point averaging against additional25.
+Optional external rebuild from evidence: run train72.py with raw data root,
+sealed core root, external refit25 cache, and an empty output folder.
+Then run combine72.py with that folder and a fresh destination NPZ filename.
+Cross-family checks refit the first eligible alphabetical source per target
+and method. Stage 1 loading can warn about ill-conditioned residual
+regressions, which neither of these two rules uses. No labels or module
+identifiers beyond the archived row indices are added by this extension.
+
+Decision-time audit. In evidence, run replay71.py after history39 and replay64.
+times71.csv contains recorded dates as archived, Git timestamps in Unix
+seconds, visible non-merge literal-path counts and local milliseconds.
+peers71.csv lists other pair IDs admitted to each reference set. Pair IDs
+identify both files. decisions71.csv gives the inputs, archive-imputed scores
+and decision credits. contrasts71.csv uses fractional differences.
+Optional raw extraction: run visible71.py and then dates71.py, with the
+sealed benchmark project, lab root and a fresh private output folder in
+that order. Intermediate visible71.csv records the builder tie flag only.
+All analyses use is_locked_tie from history39_pairs.csv. Timing varies
+by cache and machine. Only times71.csv is required for offline use in
+addition to the older bundled inputs. Do not treat event times as API dates.
+The archived multiplicity families are unchanged. New comparisons are
+descriptive, with unadjusted intervals.
+
+metadata70.csv lists public bibliographic records in citation order, with
+raw response digests and notes resolving preprint and issue differences.
+The issue year is used for journal articles where available. A missing
+published-online field is left blank. The arXiv dates are separate. Author
+order refers to the available record, including omitted names after et al.
+The verifier checks keys and cited years offline, without fetching records.
+This is a metadata check, independent of access to the full text.
+
+Run audit68.py from evidence after tables67.py. The offline verifier uses
+inputs68, bindings68 and trail68 as frozen extracts. lineage68 links input
+fields, parent assignments and pair counts. config68 documents selected
+settings transcribed from the fingerprinted functions (ds/dt features,
+ns/nt rows in source/target). influence68 holds target omission results
+with fixed scores, seed 42 and 50,000 shared draws within each panel.
+Optional extract68.py takes the original benchmark root, the sealed project
+root and an existing output directory. These external inputs are not bundled.
+Use a fresh folder. Function AST hashes can depend on the Python version.
+trail68 records local log times, not independent registration or proof that
+any particular script revision ran.
+
+Added offline analysis
+Run analysis67.py then tables67.py from evidence after the other tables.
+The released inputs are pathcounts67.csv (240 pairs) and scores67.csv
+(9,600 paired ensemble scores). The main verifier regenerates summaries,
+not model training. All numeric deltas in the CSVs are fractions.
+placement67 and adjusted67 record exact support, edge and case weighting.
+window67 compares path counts. In its filtered subset pair_mean is a pair
+mean while deltas average repository means. The two age windows are
+complements within a year. Unmarked means no listed keyword in the subject.
+strata67, restriction67 and fallback67 separate output flags from all ties.
+The informative filter excludes flagged edges and all-tie edges only.
+heads67 and contrasts67 report the same ten heads under four conditions.
+Blank r_cap means no within-repository variance. Holm10 is within comparator
+and Holm30 includes all three comparators. The uncapped token condition was
+added after seeing the first capped run. No external sample was used to fit.
+Optional extraction from original external inputs, with a fresh output path:
+python -B paths67.py HDP_ROOT LAB_ROOT OUT
+python -B train67.py PHASE2_CACHE HDP_ROOT OUT
+Use the ablation51 training dependencies. training67.json fingerprints
+the 15 frozen caches and records versions and seeds. Train67 makes no
+model downloads. Git extraction does not fetch or write to checkouts.
+
+CURRENT OFFLINE REPLAY
+Run python -B verify.py here, without -O. The verifier uses a temporary copy.
+Use the same SciPy and Times New Roman environment as the archived build.
+Earlier analysis notes below describe intermediate versions. The current
+article contains 65 tables (51 generated), 11 figures and 77 references.
+The old CD plot is regenerated for provenance only. It is not in the paper.
+After the earlier replay scripts, run the following from evidence.
+* weights66.py recomputes individual release credits from the module scores,
+  release dispersion, parent weights and 50,000-draw bootstrap intervals.
+  The primary display uses alpha=0.5. The two other alpha values are
+  random-effects sensitivities. Credits and limits are fractions in CSV.
+  Non-random rows use zero in the tau2 column as a placeholder. The gap
+  rows use Random LR minus target mean rank on the very same pairs.
+* lucene66.py consumes the corrected 17,400 score records for 12 later rules
+  in lucene_modules66.csv. The original pre/post archive SHA-256 is
+  0787a9101f3b728f5c619ebc83e4d803358bdce60809d323a709b74d47deff26.
+  Included rows derive from the post-removal vectors of that archive.
+  It rebuilds lucene_48.csv, lucene_bins.csv and corrected_900.csv and
+  compares all four descriptive columns with the regenerated post.tex.
+* rank66.py checks the archived means, sign-rank distributions, paired
+  intervals, Holm families, Friedman statistics and four label permutations.
+  forest_data.csv uses percentage points. gap uses the corrected archive,
+  refit_gap the fixed-score reconstruction. The chart uses only gap.
+  Each Holm family includes 27 alternatives to one reference.
+* Run terms66.py before analysis67.py. It maps archive identifiers to short display names
+  in dictionary66.csv and checks the per-direction sample sizes. Historical
+  filenames and CSV keys retain their original identifiers.
+
+Run replay64.py from evidence after order31.py and inference62.py.
+It extends order31.tex with Flash. orders64.csv supersedes the earlier
+two-judge audit and adds absolute restored order gaps. directions64.csv records valid
+AB and BA only. Archive, neutral, half, lower and upper are AB minus BA
+margins. Convert a margin to the pair score with 50 + margin/2.
+sensitivity64.csv recomputes common-subset ranks. gains64.csv and
+paired64.csv use neutral fallback. adjust64.csv includes 729 joint
+tie outcomes plus neutral fallback, using the original seven-policy family.
+For optional raw extraction supply extract64.py with project root, archive
+lab root and a fresh existing output directory. External Git clones and
+raw response caches are not bundled. rawhash64.json fingerprints inputs.
+Use controls64.csv and flash64.csv for the offline replay.
+
+
+The Jina matched-control analysis is retrospective. Run paired63.py from
+evidence/ for offline replay. scores63.npz holds paired file scores and
+token counts, not embeddings. locked63.json contains splits, checkpoint
+hashes, validation objectives and training histories. roster63.csv provides
+the ordered development roster to regenerate the split. audit63.json
+identifies the score, lock, trainer, loader, model and tokenizer hashes.
+paired63.csv gives paired intervals in percentage points. reference and
+comparator are proportions. The first two conditions compare LoRA minus
+frozen within loss. The final two rows compare penalized minus Base within
+arm. votes63.csv holds raw scores per seed and standardized ensemble
+scores. The neither subset is selected after normalization. The separate
+neither_restandardized row also restricts normalization to those pairs.
+
+Optional GPU regeneration requires the external original model and source
+archive. Use a fresh output location outside the input tree. ROOT denotes
+the original project, PHASE2 the local model folder containing models/jina,
+PHASE3 the separate archive and OUT a new work folder. Use the archived
+CUDA Python 3.11 environment (torch 2.6.0+cu124, PHASE2/runtime on the
+Python search path) and local transformer code cache. Disable bytecode.
+Run seal63.py ROOT PHASE3 OUT before, train63.py ROOT PHASE2 OUT,
+then seal63.py ROOT PHASE3 OUT after, all with python -B. The wrapper
+imports the original train_phase4.py under the sixth output directory.
+It requires the original training manifests, checkpoints, loader and raw
+inputs. It never writes to the original output location. Copy locked.json,
+audit.json and scores63.npz as locked63.json, audit63.json and scores63.npz
+for a fresh replay. The six new controls are separate from the earlier
+35/41 sensitivity families. No new adjusted discovery claim is made.
+
+
+Run verify.py for a clean rebuild. After the other tables have been built,
+run evidence/inference62.py then evidence/tables62.py from evidence/.
+The latter adds exact signed ranks to five existing tables and generates
+precision62.tex and family62.tex. units62.csv stores twice the win totals
+for ten pairs per repository. contrasts62.csv covers external contrasts.
+H1 and H2 denote separate cohort changes, pooled and fixed denote paired
+percentile intervals with variable and fixed cohort counts. t uses one
+observation per independent cluster. The same draws are shared across
+scores. legacy62.csv uses corrected archive scores and stages62.csv uses
+decomposition scores. Differences, standard errors and limits are in
+percentage points. power62.csv concerns Astra fusion versus history.
+families62.csv reports the membership, test and adjustment for each family.
+Blocks 1 to 6 follow the printed comparison table in order. Asym denotes
+the normal signed-rank approximation, rank the exact conditional version,
+and flip the exact sign flip of the sum. Very small nonzero samples make
+the approximation unreliable. No test was prospectively registered here.
+
+
+Post hoc legacy matching checks. Run match61.py then tables61.py from
+evidence/. Scoring arrays are frozen. pairs61.csv reproduces the archived
+10 percent assignments and adds two alternative widths. degree61.csv
+counts partners before assignment by release, class and degree, including
+zero. cells61.csv supplies all 28 scores by release and width. protocol61.csv
+uses the two focal rules and size. compare61.csv separates available and
+common support. margins61.csv reports absolute selection minus absolute
+assignment changes in points. coverage61.csv gives retention by class.
+draws61.csv contains paired gaps in percentage points on the same identity
+draws under three weighting schemes. loo61.csv deletes each parent without
+redrawing. Gaps within 1e-12 points of zero are ties. Do not interpret the
+identity quantiles as project confidence limits. The wider and narrower
+calipers concern the legacy data only.
+
+
+The single-source comparison is post hoc. In evidence/, run
+single60.py and provenance60.py in this order, or use verify.py at the root.
+The 20 static Panel A score-length values are checked against 320 file scores
+each. The 24 rules use 2,916 identical eligible edges per rule. edge60.csv
+contains matched wins, ties and explicit flags. targets60.csv distinguishes
+exact from floating refits, cached decomposition scores and historical scores.
+summary60.csv includes unadjusted and simultaneous target-parent bands.
+provenance60.csv maps 28 entries to functions and file hashes. Operation
+descriptions are manual code readings, not certified replications.
+
+External regeneration is optional. Use the inputs in refit_inputs.json.
+Run inspect60.py RAW SEALED from an empty workspace for the metadata.
+Run extra60.py --raw RAW --sealed SEALED --out EXTRA --workers 6 for the
+151 additional fits and export60.py EXTRA PREVIOUS from evidence/, where
+PREVIOUS is the expanded_refit.py output with the 1,349 cells. Reuse
+source_ranks38.npz for the four earlier rules. The extra refit emitted
+ill-conditioned matrix warnings during data preparation. No edges were
+excluded. The package does not include the external training files.
+The earlier analyses below describe their own coverage at the time.
+
+Source, Evidence, and Verification Package
+
+The targeted review followed the earlier preparation stage. The original
+preparation protocol is preserved as a historical record. Run review59.py
+from evidence/ to check aggregate pre-adjudication agreement, resolved counts
+and descriptive rates. The inputs are counts and sums, without identifiers,
+review text, allocation keys or per-item decisions. Recreating the review,
+linking decisions to scores and reproducing the clustered intervals require
+restricted local data. The selected cases do not represent all external pairs.
+
+The five appendices are part of the main PDF. Run support58.py in evidence to recompute all 11 common-caliper rows from stored pair credits. Batch ranks stay fixed during filtering.
+
+Additions in v57 (post hoc)
+Run from evidence after expanded.py. robust.py reproduces margins, alternative
+matching results and the size-order decomposition. h and z in robust_mix are
+full and retained conditional means in shorter/equal/longer order. Unsupported
+means are zero placeholders with zero weight. source_draws.py and ties.py
+use integer contrasts in source_delta.npz and the earlier four-rule rank file.
+tree.py uses anonymous event counts. slope.py checks replay against ablation51.
+The three new manuscript tables are static. Summary files are regenerated.
+Optional external rebuilds (outside offline verification)
+- source_export.py takes the expanded replay workspace with plan.csv and cells.
+- tree_extract.py takes the archive root, two repository cache roots and an
+  empty destination. Pass that destination to tree.py to regenerate counts.
+- slope_replay.py takes the archive root and embedding cache parent using
+  the ablation51 training environment. Raw offsets can vary. Check pair signs.
+The scope_protocol records the initial plan. The directional mixture analysis,
+arithmetic tie audit and shallow-history restriction are additional checks.
+
+
+Changes in the current edition
+------------------------------
+Evidence filenames identify tables more reliably than historical numbering
+in older notes below. The anonymous archive is sufficient for offline
+analysis and typesetting. Raw data, training libraries and weights remain
+external. All new investigations are post hoc.
+
+From evidence/ run the following in order with Python -B.
+* expanded.py joins modules.npz, additional25.npz and expanded_scores.npz
+  with the frozen indices to reproduce A, E, B and C for 28 x 75 releases.
+  The 19 new rows per release use the corrected historical vectors on the
+  four Lucene targets and fresh rank ensembles on the other 71. Do not mix
+  refitted intermediate stages with C from the archive. expanded_refits.csv
+  gives source counts, method fallback flags, uniformly averaged source C,
+  C restricted to unflagged sources and the historical comparison. The
+  optional expanded_refit.py expects the original external raw and sealed
+  trees and an absent --out directory. The actual run cached exact KS
+  p-values for identical ordered input vectors. A no-cache replay on EQ
+  agreed for all three affected methods. refit_inputs.json gives digests.
+* assoc.py produces association.pdf, expanded_joint.csv and expanded_sensitivity.csv. Dropping
+  archive discrepancies conditions on outputs and changes support by method.
+* orientation.py checks the within-release orientation diagnosis from scores.
+  Optional orient.py RAW_ROOT WORK_DIR uses hdp/loader.py, the original
+  external implementation files and 75 CSVs. See orientation_protocol.txt.
+* window.py rebuilds the all-window comparison from window_pairs.csv and
+  window_counts.csv. Compare first windows to complete sets of windows.
+  Per-cohort and pooled Holm families each contain eight contrasts. The
+  first-window arm is different from budget53 (a common character prefix).
+  For an external rerun use the same models, environments and repository
+  inputs as budget53. Run chunks.py MODE MODEL_KEY MODEL_DIR HDP_ROOT WORK
+  in separate offline environments, both smoke runs before both full runs.
+  Supply the pinned custom Jina model code in WORK/hf_cache. Then run
+  verify_stream.py MODEL_KEY MODEL_DIR HDP_ROOT WORK for each encoder and
+  chunk_train.py HDP_ROOT WORK. Write into a separate working copy.
+  Token counts refer to the supplied snapshots, not a guarantee of source
+  completeness. See chunks_protocol.txt.
+
+Shared input experiment (v54)
+The budget53 filenames retain the original protocol identifier. The experiment
+completed in a clean v54 copy after correcting a transcription error in the
+Jina Holdout-2 checksum before encoding. See evidence/budget53_protocol.txt.
+Run evidence/budget53.py with the verification environment to reconstruct the
+table and three CSVs from archived scores. The original and common-prefix
+conditions share the same files and fitting recipe, but use separately fitted
+heads. All comparisons reuse inspected cohorts.
+
+Optional local re-encoding requires the original pair and source files, the
+Phase 2 cache package and runtime, both pinned models, a private HF cache with
+the pinned Jina code, and a CUDA device. Use evidence/budget53_rebuild.py
+--help for arguments. Supply a new work directory outside the package and an
+isolated copy of the model cache. This writes private material to that work
+directory. Never distribute it. Timestamps, run durations and floating-point
+outputs may differ. Compare paired decisions as well as scores.
+
+
+HDP REPLAY, TARGET-WEIGHTING SENSITIVITY, MATCHED-FEATURE STRESS TEST, GENERAL-ACTIVITY PLACEBO, HUMAN-AUDIT PREPARATION, 2x2 FROZEN-ENCODER ABLATION, AND PAIRWISE TRUNCATION STRATIFICATION (Sections IV-H, V-G, VI-C & VIII-A, Tables XV--XVI, XXV, XXIX & XXX)
+See evidence/hdp/REPLAY.md for the frozen v44 replay inputs, fit instructions,
+and implementation differences, evidence/native45_protocol.txt for the fixed
+post-hoc v45 target-weighting sensitivity protocol,
+evidence/matched46_protocol.txt for the fixed post-hoc v46 raw matched-feature
+classifier and input-representation protocol,
+evidence/placebo47_protocol.txt (supplemented by the v48 commit-overlap audit
+in evidence/placebo48_overlap_extract.py and evidence/placebo48_overlap.py) for
+the fixed post-hoc symmetric general-activity placebo diagnostic across all 24
+external modern repositories, evidence/audit49_protocol.txt for the fixed
+post-hoc independent dual-rater human-audit preparation protocol (v49/v50
+blinding patch; preparation stage only, before receipt of the review forms), evidence/ablation51_protocol.txt for the fixed
+post-hoc v51 2x2 residualization (R) vs. score-length penalty (P, lambda=0.5)
+ablation on the existing complete frozen Phase-2 embedding caches, and
+evidence/trunc52_protocol.txt for the fixed post-hoc v52 pairwise truncation
+stratification on those same frozen caches and common-rerun scores (already-
+inspected external holdouts; no re-encoding; not a matched-budget test,
+independent validation, or causal truncation attribution).
+The original 28 legacy entries, author code, historical scores, 1,645 shared
+edges, locked 240 modern pairs, and archived Phase-2 pair tables in
+evidence/inputs/phase2/ are unchanged. All post-hoc diagnostics and audit
+preparations remain strictly outside the primary denominators.
+
+OVERVIEW AND DELIVERABLES
+-------------------------
+This directory is the anonymous source and verification package for the master
+manuscript "Separating Sample Selection from Pair Assignment in Size-Matched Defect Prediction Benchmarks".
+  - Compiled article: main.pdf (distributed alongside as SizeControlled_CPDP_v79.pdf;
+    65 tables, 11 figures, 77 references in first-citation order).
+  - Source archive: SizeControlled_CPDP_v79_source.zip (built deterministically via
+    pack.py; contains main.tex, SHA256.json, all TeX sources, bundled
+    evidence/inputs, anonymous feature-group IDs and manifest, anonymous
+    matched-pair endpoint per-source percentile ranks and cache SHA-256 manifest,
+    anonymous historical KS per-edge fallback flags and single-source accuracies,
+    frozen module scores, per-target source lists, metadata, and standalone
+    training/offline evaluation scripts for the v43 nonlinear functional-form
+    stress test, frozen v44 HDP replay probabilities and adapted KS ranks,
+    fixed v45 post-hoc target-weighting protocol and sensitivity scripts/CSVs,
+    fixed v46 raw matched-feature protocol, standalone training script, frozen
+    module-level ensemble scores, per-edge summaries, metadata, and offline
+    verification scripts/CSVs (zero ARFF matrices or local paths bundled),
+    anonymous visible-history aggregate counts and optional extractors,
+    fixed v47 symmetric general-activity placebo protocol, parameterized
+    read-only Git extractor, sanitized per-group counts, attrition funnel,
+    Git snapshot manifest, offline verifier, derived per-repo/summary CSVs,
+    v48 sanitized group-ID boolean H1/H2 commit/path-pair overlap index,
+    parameterized overlap-flag rebuilder, offline 178-group non-overlapping
+    sensitivity verifier/CSVs, v49/v50 sanitized post-hoc independent human-
+    audit preparation protocol, aggregate external verification/overlap ledger,
+    parameterized local packet builder (private CSPRNG HMAC-SHA256 keys stored
+    strictly outside this package), offline coverage/inclusion-probability
+    verifier, and derived stratum/repo/summary CSVs (zero source code, diffs,
+    rater packets, rating sheets, private keys, old fixed seeds, key mappings,
+    per-case evidence fingerprints, human or AI-generated labels, author
+    identities, commit messages, file paths, commit SHAs, or local paths
+    bundled), v51 post-hoc 2x2 residualization-versus-penalty ablation
+    protocol, parameterized standalone CPU trainer, anonymized pair-level
+    scores, training/replay metadata, offline verifier, derived cell/contrast/
+    replay CSVs, and compact Table XXIX, and v52 post-hoc pairwise truncation
+    stratification protocol, parameterized read-only CPU extractor, anonymized
+    pair-level token-count/truncation indicators, alignment/hash metadata,
+    offline verifier, derived coverage/stratum/contrast/shared-subset CSVs, and
+    compact Table XXX (zero external embedding caches, raw source code,
+    original Phase-2 scripts, model weights, or local paths bundled), generated
+    tables and figures, verification scripts, and CHANGELOG.txt at the archive
+    root).
+  - Revision history: full chronological notes for prior revisions (v23--v51)
+    and the v52 Priority-5 Step-2 replay-bound corrections and pairwise
+    truncation stratification are maintained in CHANGELOG.txt.
+
+QUICK REPRODUCTION
+------------------
+1. Build the PDF from this directory (run XeLaTeX three times):
+     xelatex -halt-on-error -interaction=nonstopmode main.tex
+     xelatex -halt-on-error -interaction=nonstopmode main.tex
+     xelatex -halt-on-error -interaction=nonstopmode main.tex
+
+2. Run full deterministic verification from this directory:
+     python -X utf8 -B verify.py
+   No network access is used. verify.py validates SHA256.json in place, tests
+   tamper detection in a temporary copy, verifies zero ARFF files and zero
+   external Phase-2 embedding caches are bundled, regenerates all 51 generated
+   tables, all 11 article figures plus three archived plots, and all derived CSV ledgers (including the
+   75-check key-number audit and the offline audit49_prepare.py --self-test,
+   strictly offline without importing torch), compiles main.tex
+   three times with zero warnings or overfull boxes, verifies Times New Roman /
+   TeX Gyre Termes Math fonts and page bounds, checks all 50 figure/table labels
+   and 72 unique bibliography keys in exact first-citation order, and compares
+   rebuilt PDF text against main.pdf.
+
+3. Build the verified source archive from this directory:
+     python -X utf8 -B pack.py --out ../SizeControlled_CPDP_v79_source.zip
+
+4. Optional scratch inspection (run inside a scratch copy of evidence/):
+     python -X utf8 -B plots.py
+
+TESTED ENVIRONMENT AND EXTERNAL DEPENDENCIES
+--------------------------------------------
+- TeX setup: TeX Live 2026 (XeLaTeX), bundled IEEEtran.cls, Windows Times New
+  Roman (times.ttf, timesbd.ttf, timesi.ttf, timesbi.ttf; font files not
+  distributed), and TeX Gyre Termes Math. Exact PDF/raster comparison assumes
+  the same fonts, platform, and TeX installation.
+- Python packages (offline verification via verify.py; including scikit-learn 1.5.0):
+  Python 3.11.3, numpy 1.26.4, scipy 1.15.2, pandas 2.2.2, matplotlib 3.8.4,
+  PyMuPDF 1.27.2.3.
+- Optional standalone retraining environment (only if re-running
+  evidence/nonlin43_train.py or evidence/matched46_train.py):
+  scikit-learn 1.5.0 alongside the same Python/numpy/scipy/pandas stack above:
+    python -X utf8 -B nonlin43_train.py
+    python -X utf8 -B matched46_train.py --data-dir <path-to-prepared-arff-dir>
+  where <path-to-prepared-arff-dir> contains the 75 cleaned ARFF matrices and
+  edges.csv reconstructed from the external raw 75-release CSV tables via
+  evidence/hdp/prepare.py (never bundled in this archive).
+- Optional external (non-bundled) dependencies:
+  * evidence/lucene_stages.py reproduces evidence/lucene_stages.csv (112
+    per-target rows and 28 equal-weight Lucene mean rows) given an external
+    cached score file:
+      python -X utf8 -B lucene_stages.py <path-to>/affected_4targets_ensemble_scores.npz
+    Expected external SHA-256:
+      0787a9101f3b728f5c619ebc83e4d803358bdce60809d323a709b74d47deff26
+    The script verifies the SHA-256 against local modules.npz,
+    stage1_matched_pairs_detail.csv, and affected_4targets_before_after.csv,
+    and checks all 112 C values within 1e-12.
+  * evidence/features_rebuild.py is an optional parameterized reconstruction
+    script rebuilding evidence/feature_groups.npz and evidence/features_check.csv
+    from the external 75-release raw CSV tables and original loader
+    (run_ccfa_step1_all2all.py) without bundling raw CSVs or local user paths:
+      python -X utf8 -B features_rebuild.py --raw <raw-75-csv-root> --loader <path-to-run_ccfa_step1_all2all.py>
+  * evidence/source_extract38.py is an optional parameterized extraction script
+    rebuilding evidence/source_ranks38.npz and evidence/source_ranks38_check.csv
+    from the 75 external per-target refit caches (<family>__<project>.npz
+    produced by refit25.py) without bundling the full 75 caches or local paths:
+      python -X utf8 -B source_extract38.py --refits <path-to-75-refit-npz-dir>
+    It excludes any same-family or same-parent directed edges under the
+    corrected 39-parent mapping, verifies all 2,916 valid edges x 4 methods,
+    full-module lengths, finiteness, external cache SHA-256 digests, and exact
+    0.0 max full-module agreement with bundled additional25.npz.
+  * evidence/history_extract39.py is an optional parameterized Git visible-
+    history extraction script rebuilding evidence/history39_counts.csv from
+    external raw Holdout-1/Holdout-2 builder pair tables and local Git caches
+    without bundling Git repositories, author identities, or hardcoded local
+    paths:
+      python -X utf8 -B history_extract39.py --h1-pairs <h1_raw.csv> --h1-cache <h1_git_dir> --h2-pairs <h2_raw.csv> --h2-cache <h2_git_dir>
+    It traverses first-parent reachable non-merge commits over committer time
+    (T_p - 365d, T_p] on literal paths (--full-history --no-merges --no-renames),
+    exports aggregate counts only (renaming initial builder-table columns to
+    builder_buggy/builder_clean; never substituting them for locked cb/cc), and
+    verifies exact agreement with bundled evidence/history39_counts.csv.
+  * evidence/ks_extract42.py is an optional parameterized extraction script
+    rebuilding evidence/ks_edges42.csv (2,916 valid directed edges) from the
+    external frozen step1_all2all_directed_pairs.csv (expected SHA-256:
+    2C55E16C6A56033B0DDAC39AEEA148D0B7649CFCBE3FD6A487FECCDF87209A2A) without
+    bundling the raw table or hardcoded local paths:
+      python -X utf8 -B ks_extract42.py --step1 <path-to-step1_all2all_directed_pairs.csv>
+    It removes the six same-parent Apache Lucene edges under the corrected
+    39-parent mapping, asserts 2,922 raw -> 2,916 valid edges -> 1,937
+    fallbacks / 979 non-fallbacks across 74 targets / 38 parents, and checks
+    exact agreement with bundled evidence/ks_edges42.csv.
+  * evidence/placebo47_extract.py is an optional parameterized read-only Git
+    extractor rebuilding evidence/placebo47_git_manifest.csv,
+    evidence/placebo47_funnel.csv, and evidence/placebo47_groups.csv (plus
+    external local auditable SHA/path mappings and per-repo checkpoints outside
+    this distribution archive) from external Holdout-2 and Holdout-1 pair
+    tables and local Git caches without network access, checkout, optional
+    locks, lazy fetch, or hardcoded local paths:
+      python -X utf8 -B placebo47_extract.py --h2-pairs <h2.csv> --h2-cache <h2_git_dir> --h1-pairs <h1.csv> --h1-cache <h1_git_dir> --out-dir <out_dir> --audit-dir <external_audit_dir> --resume
+  * evidence/placebo48_overlap_extract.py is an optional parameterized
+    read-only overlap-flag rebuilder reconstructing strictly sanitized
+    evidence/placebo48_overlap_flags.csv (ONLY group_id and 9 0/1 boolean
+    flags; zero commit messages, SHAs, file paths, identities, mapping tables,
+    or hardcoded local paths) from the external local audit mapping and locked
+    Holdout-1/Holdout-2 pair tables:
+      python -X utf8 -B placebo48_overlap_extract.py --audit-map <placebo47_audit_map.csv> --h1-pairs <p2a_holdout_pairs.csv> --h2-pairs <holdout2_pairs.csv> --out placebo48_overlap_flags.csv --verify-bundled placebo48_overlap_flags.csv
+  * evidence/audit49_prepare.py is an optional parameterized read-only local
+    builder for the v50 Priority-4 independent dual-rater human-audit
+    preparation (protocol in evidence/audit49_protocol.txt; zero hardcoded local
+    paths, zero hardcoded ordering seeds, zero network/fetch/checkout/cache
+    mutation, zero code execution, zero AI-generated or human labels). Given
+    external raw Holdout-1/Holdout-2 pair tables, local Git caches, and
+    optionally the prior 32-pair Holdout-2 audit key JSON (reading ONLY the
+    `pair_id` field; never copying or exporting old keys, labels, or annotator
+    info), it writes strictly sanitized aggregate checks to
+    evidence/audit49_external_checks.csv (completely independent of private
+    randomization; also runnable alone via --sanitized-only) and constructs
+    two self-contained standalone rater folders (rater_A/, rater_B/ with full
+    Chinese category/operating guides, zero upward ../ references, zero
+    stratum/model/other-rater hints, anonymized write order, and uniform
+    fixed-epoch mtime) plus an isolated admin_restricted/ custody folder
+    (holding local CSPRNG 256-bit HMAC-SHA256 private keys, full stratified
+    MANUAL_ADMIN_ZH.md, key mappings, and blank adjudication_sheet.csv) STRICTLY
+    OUTSIDE this distribution package. Refuses to overwrite existing files by
+    default; administrators can explicitly rebuild locally via --keys-file (and
+    --overwrite-existing for blank-only targets; non-blank sheets are always
+    protected). Includes strictly offline --self-test:
+      python -X utf8 -B audit49_prepare.py --self-test
+      python -X utf8 -B audit49_prepare.py --h1-pairs <p2a_holdout_pairs.csv> --h1-cache <h1_git_dir> --h2-pairs <holdout2_pairs.csv> --h2-cache <h2_git_dir> --v8-key <v8_holdout2_blind_audit_key.json> --sanitized-out audit49_external_checks.csv --local-audit-dir <external_local_audit49_dir>
+  * evidence/ablation51_train.py is an optional parameterized standalone CPU
+    trainer reproducing evidence/ablation51_pairs.csv (2,400 anonymized external
+    pair rows) and evidence/ablation51_meta.json from the external Phase-2
+    frozen embedding caches (15 .npz files) and external raw pair/source tables
+    without bundling caches, raw code, original Phase-2 scripts, or local paths
+    (tested locally on CPU with Python 3.11.3, PyTorch 2.6.0+cu124,
+    scikit-learn 1.9.1, numpy 2.4.6, pandas 2.3.3, scipy 1.15.2,
+    torch.set_num_threads(1), threadpool_limits(1)):
+      python -X utf8 -B ablation51_train.py --p2-dir <path-to-Phase2-dir> --hdp-dir <path-to-OrthoDistill-HDP> --out-dir .
+  * evidence/trunc52_extract.py is an optional parameterized read-only CPU
+    extractor (NO torch, NO sklearn, NO subprocess, NO re-encoding) reproducing
+    evidence/trunc52_pairs.csv (2,200 anonymized pair-backbone rows across
+    Dev-21, H1, and H2) and evidence/trunc52_meta.json from the 15 external
+    Phase-2 frozen embedding caches and 3 locked raw pair/source tables while
+    strictly verifying file_ids alignment by pair_id and side, source_sha256,
+    npz SHA-256, token_counts, metadata.max_length, published H2 file
+    denominators, and v51/archived Phase-2 consistency (zero source code,
+    embeddings, file paths, commit SHAs, model weights, or local paths bundled):
+      python -X utf8 -B trunc52_extract.py --p2-dir <path-to-Phase2-dir> --hdp-dir <path-to-OrthoDistill-HDP> --out-dir .
+  * evidence/recover.py and evidence/refit25.py are optional reconstruction
+    scripts requiring external raw 75-release CSV tables and original external
+    algorithm code trees.
+
+BUNDLED SCRIPTS AND IMPLEMENTATION DETAILS
+------------------------------------------
+- verify.py: end-to-end integrity, regeneration, compilation, and PDF audit.
+- pack.py: verifies SHA256.json and creates deterministic source ZIP archive.
+- evidence/pair_checks.py, plots.py, comparisons.py, review22.py: core
+  resampling, four-stage decomposition (Table II, Figure 2), identity controls
+  (Table V, Figure 3), legacy summaries (Tables X--XIII, Figures 4--5), modern
+  comparisons (Tables XVII, XIX, XXIV, XXVII, XXVIII, XXX, XXXI; Figures 6--11).
+  * Table XIII uses evidence/weighting.csv (39-parent cluster ratio bootstrap).
+  * Figure 5 uses evidence/parent_ranks.csv and evidence/cd_pairs.csv (39
+    blocks, 28 entries, 378 gaps; Nemenyi studentized-range threshold per
+    Demsar 2006; final columns give a 50,000-rep within-parent permutation
+    null sensitivity check).
+  * Table XIX and Figures 6 and 10 use evidence/commit_gap.csv and gap_order.csv.
+- evidence/weighting24.py -> Table VI (generated/protocol_weights.tex,
+  evidence/weighting24_*.csv): four fixed-score within-caliper weightings.
+- evidence/panel25.py -> Table III (generated/panel25.tex,
+  evidence/panel25_*.csv): extended six-rule four-stage decomposition from
+  evidence/additional25.npz.
+- evidence/resid41.py -> Table IV Panel A (combined with Panel B in
+  generated/resid41.tex by nonlin43.py; evidence/resid41_releases.csv,
+  resid41_summary.csv): post-hoc low-size-correlation rank-OLS residual
+  diagnostic stress test (strictly distinguished from the original nine cached
+  size-correlated rules; not new algorithms or native HDP) using only bundled
+  modules.npz, stage1_matched_pairs_detail.csv, and corrected_parent_mapping
+  (cross-checking original A/E/B/C against decomposition.csv and eligibility.csv
+  within <1e-12 on all 75 releases).
+  * Unlabeled per-release construction on all LOC > 0 modules (verified: all
+    129,962 modules across 75 releases have LOC > 0; zero label access):
+    converts LOC and each original score (TargetOnly_MeanRank, HDP_Random_LR)
+    to average ranks, linearly regresses score rank on LOC rank with intercept,
+    and resolves floating-point ties via exact Python arbitrary-precision
+    integer keys K_i = Y_i * sum(X^2) - X_i * sum(X*Y) on centered doubled
+    ranks X, Y (retaining Y if X is constant), mapped to ascending dense
+    ordinal ranks (larger residuals prioritized). Includes synthetic unit tests
+    and independent pure-Python verification across all 75 releases.
+  * Evaluates four rules across 75 releases / 39 parents / 15,428 pairs using
+    panel25.py A/E/B/C definitions: median signed and absolute Spearman rho
+    drop from +0.8145/+0.8000 to +0.0618/+0.0551 (0/75 undefined; linear
+    rank-OLS removes only linear rank-space projection, not full size
+    dependence or independence); exact ties in C remain 539/15,428 (0 flips on
+    12,162 exact-LOC pairs; 12 and 9 flips on 3,266 non-exact pairs).
+  * Release-then-equal-parent 39-parent means and unadjusted paired bootstrap
+    95% CIs (50,000 reps, seed 42): residual B - A is -3.65 pp [-7.78, -0.53]
+    (Target rank) and -3.69 pp [-7.72, -0.59] (Random LR), shrinking the
+    original drop by +18.63 pp [+15.77, +21.70] and +18.35 pp [+15.34, +21.55];
+    C - B shifts to -0.19 [-1.57, +1.01] and +0.30 [-1.18, +1.62] pp; Delta C
+    is -0.04 [-0.15, +0.05] and +0.02 [-0.002, +0.05] pp (both spanning zero).
+  * CSV sensitivities (resid41_summary.csv): excluding PROMISE/prop (38 parents)
+    keeps residual B - A at -3.68/-3.74 pp (excluding zero); small-parent
+    cutoffs >=5 pairs (37 parents) shrink residual B - A to -1.62/-1.73 pp,
+    >=10 pairs (35 parents) to -1.24/-1.38 pp, and >=25 pairs (31 parents) to
+    -0.50/-0.62 pp (all spanning zero). Consumes the unlabeled target release
+    distribution and alters rankings; supports neither causal inference nor
+    generalization to other models.
+- evidence/nonlin43_train.py (standalone training script; scikit-learn 1.5.0)
+  and evidence/nonlin43.py (strictly offline evaluation/verification script;
+  NO scikit-learn import) -> Table IV Panel B (combined with Panel A in
+  generated/resid41.tex), evidence/nonlin43_scores.npz, nonlin43_sources.csv,
+  nonlin43_meta.json, nonlin43_releases.csv (150 rows), and
+  nonlin43_summary.csv (15 rows): post-hoc nonlinear functional-form mechanism
+  stress test on existing size-correlated aggregate signals (distinct from the
+  original nine cached rules and the 28 archived entries; NOT new CPDP
+  algorithms, NOT native HDP, and NOT independent low-size-correlation evidence;
+  preserves v41 rank-OLS residuals and original nine-rule denominators intact).
+  * Target-unsupervised inputs (strictly bundled; never using HDP_Random_LR,
+    target labels, or target matching status): TargetOnly_MeanRank from
+    modules.npz (unlabeled within-release mean feature percentile rank) and
+    SingleMetric_Complexity from additional25.npz (selected by static
+    column-name matching without label access). Verified 0 label-dependence
+    mismatches within every identical cleaned-feature group in
+    feature_groups.npz across all 75 releases (129,962 LOC>0 modules, including
+    all 2,999 mixed-label groups). Each column is converted independently per
+    release to unlabeled midrank / N (ties preserved).
+  * Graph & fitting: verified 75 targets, 39 corrected parents (Apache Lucene
+    merging AEEEM/LC and PROMISE/lucene-2.0, 2.2, 2.4), and all 2,916 legal
+    cross-family, cross-parent directed edges (0 same-family, 0 same-parent;
+    exact set match with ks_edges42.csv). Each source release is fitted once
+    and reused across all its valid targets without resampling or class
+    weighting: DecisionTreeClassifier(max_depth=4, min_samples_leaf=10,
+    random_state=42, criterion='gini') [3--16 leaves] and same-input
+    LogisticRegression(C=1, solver='lbfgs', max_iter=1000, random_state=42)
+    [max 18 iterations, 0 convergence warnings].
+  * Constant edges & exact integer ensembling: 0/2,916 constant single-source
+    predictions for both rules (all 2,916 edges retained without dropping;
+    recorded per target in nonlin43_sources.csv). Per target, legal source
+    probabilities are converted to exact doubled within-target average ranks
+    (int64) and summed across legal sources (avoiding floating-point summation
+    artifacts; 0 float-vs-int stage or tie discrepancies across all 75 targets;
+    pure-Python verified on all 75 targets).
+  * Release-then-equal-parent 39-parent means and unadjusted paired 39-parent
+    bootstrap 95% CIs (50,000 replicates, seed 42):
+    - Depth-4 tree (Nonlin_Tree_D4): A=0.7284, E=0.6581, B=0.5004, C=0.5147
+      [0.4612, 0.5630], B-A=-22.80 pp [-28.86, -17.78], C-B=+1.44 pp [-0.33,
+      +3.17], median size rho=+0.7765 (|rho|=0.7765, 0/75 undefined; median rho
+      with linear reference 0.9516), ties in C=884/15,428 (5.73% pair-weighted;
+      2.00% release-then-parent equal-weighted).
+    - Linear reference (Linear_LR_Ref): A=0.7313, E=0.6599, B=0.4996, C=0.5125
+      [0.4547, 0.5657], B-A=-23.17 pp [-29.22, -18.19], C-B=+1.29 pp [-1.19,
+      +3.73], median size rho=+0.8419 (|rho|=0.8419, 0/75 undefined), ties in
+      C=539/15,428 (3.49% pair-weighted; 1.53% equal-parent).
+    - Paired Tree minus Linear reference: Delta C=+0.23 pp [-1.34, +1.86],
+      Delta(B-A)=+0.36 pp [-0.01, +0.75], Delta(C-B)=+0.15 pp [-1.34, +1.68]
+      (all spanning zero). Scope sensitivities in nonlin43_summary.csv:
+      excluding PROMISE/prop (38p) gives Delta C=+0.20 pp, Delta(B-A)=+0.37 pp;
+      >=5 pairs (37p) gives +0.24 / +0.37 pp; >=25 pairs (31p) gives -0.23 /
+      +0.46 pp.
+- evidence/discrepancy32.py -> evidence/discrepancy32_releases.csv and
+  evidence/discrepancy32_summary.csv: 4/450 release-level archive discrepancy
+  audit (>1e-10 threshold; remaining 446 cells <= 1.11e-16) and 9-rule
+  common-support sensitivity (excluding the 4 releases or 3 involved parents).
+- evidence/matching25.py -> Table VII (generated/matching25.tex,
+  evidence/matching25_*.csv): model-blind max-cardinality optimal matching via
+  exact non-crossing dynamic programming.
+- evidence/matching33.py -> evidence/matching33_pairs.csv,
+  matching33_releases.csv, matching33_summary.csv: post-hoc fixed-direction,
+  fixed-n optimal matching control freezing all 15,428 archived positives and
+  their directions (>/=/<) under 10*max <= 11*min via min-weight bipartite
+  matching (verified against exhaustive backtracking on 60 synthetic instances
+  and 4 small releases, plus linear_sum_assignment on 46 releases).
+  * Distance: C is already optimal on 74/75 releases; PROMISE/prop-1 improves
+    5,311 -> 5,229 (-82 lines), lowering total |Delta LOC| from 30,232 (mean
+    1.960) to 30,150 (mean 1.954) under both orderings.
+  * Bookkeeping: fixed_base makes 0 swapped-in negatives and 901 same-set
+    re-pairings (256 changing neg LOC); fixed_shuf42 makes 7,798 swapped-in
+    negatives and 10,835 pair changes (3,037 same-set re-pairings, 256
+    changing neg LOC).
+- evidence/stratum36.py -> Table VIII (generated/stratum36.tex,
+  evidence/stratum36_releases.csv, stratum36_summary.csv): post-hoc descriptive
+  stratification of the 15,428 frozen disjoint one-to-one assigned pairs in C
+  into exact-LOC (12,162) vs. non-exact-LOC (3,266; 1,633 per direction),
+  distinct from Table VI's 906,833 feasible exact-length edges (which allow
+  module reuse). Verifies labels, LOC, 10*max <= 11*min caliper, per-release
+  directional balance, and non-reuse on all 75 releases (<1e-12 vs.
+  decomposition.csv, plus independent pure-Python verification). Reports
+  pair-weighted and common-support equal-parent estimates (73 releases, 37
+  parents, 15,425 pairs; excluding SOFTLAB/ar3 [1 exact, 0 non-exact] and
+  SOFTLAB/ar5 [0 exact, 2 non-exact]), paired parent bootstrap 95% CIs (50,000
+  replicates, seed 42) for both strata and Non-exact minus Exact, PROMISE/prop
+  exclusion checks (67 releases, 36 parents, 6,961 pairs; single-stratum
+  equal-parent point estimates shift <=0.14 pp; Random LR stratum contrast
+  shifts 0.198 pp), shorter-positive non-exact pair-weighted check (Rank
+  0.5695, Random LR 0.5744), and simultaneous LR & Rank tie counts (539/15,428,
+  all exact-LOC, 491 in prop and 48 across 23 other releases; 0 in
+  non-exact-LOC; verified pair-for-pair in features37.py).
+- evidence/features37.py -> Table IX (generated/features37.tex,
+  evidence/features37_pairs.csv, features37_releases.csv,
+  features37_summary.csv), using bundled anonymous within-release exact
+  cleaned-feature-vector group IDs (evidence/feature_groups.npz), raw-table
+  SHA-256 manifest (evidence/features_check.csv), and original matching
+  function (evidence/original_match.py):
+  * Verifies exact 539/539 pair-by-pair identity between simultaneous LR & Rank
+    score ties and identical cleaned-feature-vector (+LOC) matched pairs across
+    all 75 releases (2,999 release-wide mixed-label groups spanning 14,436
+    rows: 4,044 pos, 10,392 neg across 38 releases / 23 parents; 11,317 rows
+    in prop).
+  * Accelerates original_match.py via vectorized candidate generation while
+    preserving ascending row order and stable sorting; verifies 75/75 exact
+    pair-by-pair unfiltered reproduction of frozen stage1_matched_pairs_detail.csv
+    and direct exact match against original_match.build_balanced_pairs on all
+    releases with n <= 2,000 (66 unfiltered + 67 S3).
+  * Reports three post-hoc, label-dependent, evaluation-only sensitivities with
+    frozen predictions (no retraining): S1 (drop 539 identical-vector pairs from
+    C -> 14,889 pairs), S2 (drop 4,417 frozen-C pairs with either endpoint in a
+    mixed-label group -> 11,011 pairs; 9 releases lose exact directional balance,
+    release Size 0.4932--0.5152, 39-parent Size 0.499993 rounding to 0.5000
+    [0.4999, 0.5001], vs C -0.001 pp [-0.014, +0.013]), and S3 (drop all 14,436
+    mixed-label-group rows from candidate pool and rematch via verified original
+    matcher mapped to original row indices -> 11,384 pairs, Size 0.5000
+    everywhere). All 75 releases and 39 parents remain supported with 0 remaining
+    simultaneous ties; equal-parent Rank and Random LR rise <=+0.43/+0.49 pp vs C
+    (marginal CIs still contain 0.50), and LR-Rank stays +0.37 to +0.43 pp (vs C
+    +0.01 to +0.06 pp, all spanning zero).
+  * Explicitly notes that S1--S3 are post-hoc evaluation sensitivities (not
+    bounds), exact cleaned static-metric equality is not evidence of mislabeling
+    or duplicate files, and training sources cannot be assumed free of
+    mixed-label rows.
+- evidence/source38.py -> Table XIV (generated/source38.tex,
+  evidence/source38_releases.csv, source38_summary.csv), using bundled compact
+  anonymous double-precision matched-pair endpoint per-source percentile ranks
+  (evidence/source_ranks38.npz) and external 75-cache SHA-256 verification
+  manifest (evidence/source_ranks38_check.csv):
+  * Covers all four locally refitted transfer rules (PCA, CORAL, KS Nam,
+    Random SignFlip LR) across all 75 targets (39 corrected target parents,
+    15,428 frozen pairs in C, 2,916 valid cross-family, cross-parent directed
+    edges per method; 0 same-family and 0 same-parent edges).
+  * Verifies bit-for-bit Baseline agreement with additional25.npz across all
+    123,424 pair endpoints (max diff 0.0) and panel25_releases.csv across all
+    300 method-target cells (max diff 0.0), while explicitly preserving and
+    reporting historical drift against Table X (PCA -0.1068 pp from
+    PROMISE/redktor; CORAL -0.000087 pp from prop-1/prop-5; KS and SignFlip
+    0.0000 pp; historical main tables untouched).
+  * Compares three source-side regimes under common target-side release-then-
+    parent equal weighting across 39 target parents (paired 39-parent bootstrap
+    95% CIs, 50,000 replicates, seed 42, unadjusted): Baseline (equal-source-
+    release rank accumulation in original refit25 order), Control A (equal-
+    release average within each source parent, then equal across source parents;
+    algebraically identical to Baseline on all 50 PROMISE targets and
+    reweighting only the 25 non-PROMISE targets; A - Base: -0.53 to +0.09 pp,
+    all 4 CIs span zero), and Control B (score each single eligible source first
+    and average win rates equally across eligible source releases per target --
+    the expected accuracy of drawing one legal source uniformly at random, not
+    oracle selection or rank ensembling; B - Base: -1.38 to +0.45 pp, all 4 CIs
+    span zero).
+  * Audits floating-point near-zero differences separately from exact
+    theoretical ties via exact scaled-integer rank sums (2 * n_modules * rank;
+    LCM-60 parent weights): minimum true nonzero gap is 1.74e-6 (ensembles)
+    and 4.35e-5 (single source); primary scoring uses floating-point tolerance
+    |diff| <= 1e-12, verified 100% identical to exact scaled-integer
+    theoretical tie checks across all 61,712 pair-method evaluations and
+    pure-Python cross-checked across all 75 targets. Strict == 0 under
+    ASCII-sorted parent order flips exactly one theoretical tie (CORAL on
+    PROMISE/xalan-2.5 pair xalan-2.5_P0211, exact sum 17,118/798 on both sides)
+    by -1.11e-16 (-1 ULP, shifting 39-parent CORAL Ctrl A by -0.001137 pp, zero
+    change at reported precision).
+  * Retains KS fallback rate (1,937/2,916 edges; other three: 0) and restricts
+    interpretation strictly to archived harness per-source percentile ranks
+    (neither reproducing native single-source protocols nor representing all 28
+    entries).
+- evidence/ks42.py -> evidence/ks42_edges.csv (2,916 rows),
+  evidence/ks42_releases.csv (75 rows), and evidence/ks42_summary.csv (23 rows),
+  using bundled anonymous historical KS per-edge fallback flags and single-
+  source accuracies (evidence/ks_edges42.csv) and bundled refitted per-source
+  ranks (evidence/source_ranks38.npz):
+  * Verifies 2,916 valid cross-family, cross-parent edges (1,937 fallbacks,
+    979 non-fallbacks) and exact 75/75 per-target fallback count agreement with
+    panel25_counts.csv (0 mismatches), while explicitly qualifying that
+    per-edge fallback flags originate from the historical table rather than the
+    refit cache and therefore cannot guarantee identical edge-level triggers
+    across runs.
+  * Aligns recomputed KS single-source accuracies against historical per-edge
+    values: 2,913/2,916 edges agree within <= 1.11e-16 (including all 979/979
+    non-fallback edges); exactly 3 fallback-flagged edges exceed 1e-10 (itemized
+    here rather than in the manuscript prose; max |diff|=3.89e-4; causes
+    unspeculated):
+      1) NASA/CM1 -> PROMISE/prop-1 (m=2,692): refit - hist = +0.000186 (+0.5/2,692)
+      2) NASA/PC1 -> PROMISE/prop-1 (m=2,692): refit - hist = -0.000186 (-0.5/2,692)
+      3) AEEEM/LC -> PROMISE/prop-5 (m=1,287): refit - hist = +0.000389 (+0.5/1,287)
+  * Retains only the 979 historically non-fallback edges without coding
+    no-output edges as failures or ties, omitting NASA/PC5 (63/63 fallbacks,
+    460 pairs) and yielding common support of 74 targets, 38 parents, and
+    14,968 pairs (minimum 2 sources on PROMISE/prop-4; primary 39-parent KS
+    scores untouched). Evaluates both rank-averaging-then-C (non-fallback
+    0.5044 [0.4486, 0.5561] vs all legal 0.5118 [0.4566, 0.5623], -0.74 pp
+    [-3.29, +1.84]; exact scaled-integer theoretical tie checks matching the
+    1e-12 floating-point tolerance, with +/-0.000187 pp strict zero-tie shift
+    on one prop-3 pair) and single-source-then-mean (0.5178 [0.4924, 0.5436] vs
+    0.5170 [0.4934, 0.5399], +0.08 pp [-1.09, +1.22], matching the historical
+    single-source table to 4 decimals), with both contrasts unchanged at -0.74
+    and +0.08 pp after dropping the 3 discrepant edges (50,000-rep seed-42
+    paired 38-parent bootstrap CIs; pure-Python exact-integer verification
+    across all 75 targets).
+  * Explicitly notes that filtering by historical KS flags tests coverage
+    sensitivity ONLY (dropping 66.4% of edges sharply alters retained
+    source-family composition: 8.6% AEEEM vs 64.0% SOFTLAB retention, and
+    historical flags cannot guarantee identical edge-level triggers in the
+    refit cache), neither a causal fallback effect nor a native KS reproduction.
+- evidence/history39.py -> Table XXII (generated/history39.tex,
+  evidence/history39_pairs.csv, history39_summary.csv), using bundled anonymous
+  visible-history aggregate counts (evidence/history39_counts.csv) and the same
+  locked pairwise CSV sources as tiebreak28.py (aligned strictly on pair_id,
+  repo, and cohort; no network or Git access):
+  * Preserves locked cb/cc (8+31=39 ties across 19 repos) as primary baseline;
+    verifies renamed initial builder columns builder_buggy/builder_clean differ
+    on 0 H1 + 34 H2 pairs (6 H2 win changes) and never uses them in scoring.
+  * Keeps re-extracted literal-path 12m commits (CSV key: commits_12m) strictly
+    separate from locked PriorCommits-12m: only commit counts cross-check
+    directly against locked cb/cc (differing on 10 H1 + 9 H2 pairs, flipping
+    1+1 wins that cancel to 0.00 pp pooled [-1.25, +1.25], with 0 diffs inside
+    the 39 locked ties; no single-cause attribution).
+  * Reports five post-hoc visible-history controls sharing the same literal-path
+    non-merge extraction: literal-path 12m count (commits_12m), 12m churn
+    [add+del lines] (churn_12m), 12m distinct lowercased raw author emails [not
+    unique people, no identities stored] (authors_12m), recent 90d commits
+    (recent90), and 335-day lagged commits excluding the final 30 days of the
+    past year (T_p - 365d, T_p - 30d] (lag30; not a shifted 12-month window).
+  * Direct replacement covers full 240 pairs (24 repos, half-credit ties,
+    50,000-rep seed-42 unadjusted 24-repo cluster bootstrap CIs vs locked and
+    vs literal-path 12m) and the unflagged subset with no flagged boundary
+    (CSV mode: direct_clean226), excluding the 5 H1 + 9 H2 = 14 pairs with
+    shallow_inside>0 or older==0 (226 pairs across all 24 repos: H1 75/8,
+    H2 151/16, equal-repo weighted; aio-libs/aiohttp drops to 2/10 and
+    numpy/numpy to 6/10, shifting recent90 from +0.62 pp to -1.60 pp without
+    implying causality; absence of a boundary flag does not prove complete,
+    unshallow history).
+  * Separates direct replacement from tie-only replay on the same 39 locked
+    ties (201 strict locked decisions unchanged; clustered across 19 repos, not
+    independent trials; Astra tie-breaking is a post-hoc contrast on already
+    selected scores), reporting exact numerators decomposed by cb=cc=0 (12
+    ties: all five cheap controls remain 6.0/12 vs Astra 8.0/12 direct, 8.5/12
+    fallback) and cb=cc>0 (27 ties: 10.5--16.5/27 vs Astra 20.0/27 direct,
+    19.5/27 fallback), without selecting a winner or claiming significance,
+    deployment gain, complete unshallow histories, or non-fix placebos.
+- evidence/order31.py -> Table XXIX (generated/order31.tex,
+  evidence/order31_*.csv): post-hoc complete-pair judge order-stability and
+  position-bias audit (Astra 229/240, Opus 240/240; Flash absent from the older aggregate export, now covered by orders64.csv). Column semantics: score_a_more_buggy (>50 favors File A), restored
+  BA = 100 - ba_score, complete = (ab_ok == 1) & (ba_ok == 1),
+  position_bias = (ab_score + ba_score - 100) / 2, flip_agreement = strict
+  same-file non-tie agreement (coding Opus's five one-direction exact-50 ties
+  as 0), prefer_a = (first + 0.5*tie) / (2N) satisfying AB - BA = 2*(prefer_a - 0.5).
+- evidence/tiebreak28.py -> Table XXXII (generated/tiebreak28.tex,
+  evidence/tiebreak28_*.csv): post-hoc offline replay on the 39 historical
+  commit-count ties (201 non-ties unchanged). Aligns pair CSVs strictly by
+  pair_id; reads direct judge columns (`judge` for Flash; `win` for Astra and
+  Opus, never batch `fusion`/`fusion_win` or copied Flash `judge`); compares
+  `sloc_buggy` vs. `sloc_clean` (0 equal-SLOC ties: 20 fix-longer, 19
+  fix-shorter); completeness reads `legacy_parse_ok` (Flash: 227/240, 3
+  incomplete ties, 2 altered by 0.5 fallback) and `complete` (Astra: 229/240,
+  3 incomplete ties, 2 altered and canceling in apache/dubbo; Opus: 240/240,
+  0 incomplete ties).
+- evidence/native44.py -> evidence/native44_edges.csv, native44_releases.csv,
+  native44_summary.csv, native44_parents.csv, native44_checks.csv (and Panel A
+  of Table XV in generated/native44.tex): offline author-code HDP vs adapted KS
+  replay across the 1,645 shared edges (details in evidence/hdp/REPLAY.md).
+- evidence/native45.py (protocol in evidence/native45_protocol.txt) -> Table XV
+  Panel B combined with Panel A in generated/native44.tex, plus
+  evidence/native45_summary.csv (28 rows: 4 target-weighting regimes x 7
+  metrics), native45_releases.csv (75 rows with exact additive weighting
+  contributions), native45_parents.csv (39 rows with parent/pair summaries and
+  contributions; PROMISE/prop explicitly marked descriptive only with no
+  inference), native45_loo_parents.csv (39 leave-one-parent-out rows across
+  parent, release, and pair weights), and native45_fallback_strata.csv (84 rows:
+  reproduction-only common-target historical KS fallback vs non-fallback
+  stratification across 74 targets / 38 parents / 14,968 pairs excluding
+  NASA/PC5; 1,630 common edges = 690 non-fallback + 940 fallback; descriptive
+  only, never a causal effect of any single implementation difference):
+  * Uses only bundled native44.npz, native44_index.csv, ks_edges42.csv, frozen
+    matching (stage1_matched_pairs_detail.csv), and corrected 39-parent mapping;
+    computes exact int64 doubled midrank sums for ties (pure-Python verified on
+    all 75 targets) and verifies <1e-12 parity with native44_releases.csv,
+    native44_summary.csv, native44_parents.csv, and native44_checks.csv.
+  * Contrasts Author HDP minus Adapted KS (single_gap, ens_gap) and
+    interaction (ens_gap - single_gap) across four target weightings using
+    paired target-parent cluster ratio bootstrap (lexicographically sorted
+    parents, seed 42, 50,000 draws with replacement, recomputing numerators and
+    denominators from actual sampled parent multiplicities; 38 parents when
+    excluding PROMISE/prop):
+    - Equal parent (39p / 75r / 15,428 pairs): single +1.11 [-0.91, +3.35],
+      ensemble +5.07 [+1.16, +9.59], interaction +3.96 [+1.21, +7.07] pp.
+    - Equal release (39p / 75r / 15,428 pairs): single +0.68 [-0.92, +2.40],
+      ensemble +3.17 [+0.50, +6.36], interaction +2.49 [+0.82, +4.62] pp.
+    - Equal pair (39p / 75r / 15,428 pairs): single -2.20 [-3.21, +0.74],
+      ensemble -3.18 [-5.85, +3.47], interaction -0.98 [-2.69, +3.00] pp (all
+      three intervals span zero).
+    - Equal pair excluding PROMISE/prop (38p / 69r / 6,964 pairs; post-hoc
+      diagnostic only, never replacing primary analyses): single -0.43 [-1.99,
+      +1.21], ensemble +1.80 [-0.77, +4.18], interaction +2.23 [+0.94, +3.28] pp.
+- evidence/matched46_train.py (optional standalone trainer; protocol in
+  evidence/matched46_protocol.txt; requires scikit-learn and external prepared
+  ARFF matrices from evidence/hdp/prepare.py via --data-dir, zero hardcoded
+  local paths) -> freezes evidence/matched46_scores.npz (exact int64 doubled-
+  midrank ensemble sums and float64 mean ranks across all 75 targets x 6
+  conditions for all 1,645 edges plus single-feature and multi-feature strata),
+  evidence/matched46_edges.csv (9,870 rows: 1,645 edges x 6 conditions), and
+  evidence/matched46_meta.json (versions, hyperparameters, input hashes, fit
+  reuse across 354 unique ordered source-column keys per representation, 0
+  warnings/failures, constant-edge counts LR 0/0/0 and RF 42/38/1).
+- evidence/matched46.py (strictly offline -- NO scikit-learn import, NO ARFF
+  access, wired into verify.py delete-and-rebuild) -> Table XVI
+  (generated/matched46.tex), evidence/matched46_releases.csv (450 rows: 75
+  releases x 6 conditions), evidence/matched46_summary.csv (65 rows: 5 parent
+  scopes x [6 conditions + 7 paired contrasts]), and
+  evidence/matched46_strata.csv (33 rows: common-support 75r/39p stratification
+  comparing all 1,645 edges, 998 single-feature edges [min 5 sources/target],
+  and 647 multi-feature edges [min 2 sources/target]; descriptive only):
+  * Evaluates unweighted LR (C=1, lbfgs, max_iter=2000, seed 42) and RF
+    (n_estimators=64, max_depth=6, min_samples_leaf=10, max_features=1.0,
+    n_jobs=1, seed 42) with source-only StandardScaler across raw cleaned
+    matched columns, per-release exact average midrank/N, and exact rational
+    OLS residuals of rank/N on LOC rank/N with intercept (0 zero-variance cols,
+    0 float64 tie collisions/inversions; target labels never touch fitting).
+  * 39-parent paired bootstrap (50,000 draws, seed 42, unadjusted):
+    - LR_raw:   A=0.7418, E=0.6781, B=0.5330, C=0.5679, B-A=-20.88 [-25.63,-17.01], C-B=+3.50 [+1.63,+5.67], med rho=+0.7898 (|rho|=0.7898, 0 undef), ties C=738.
+    - LR_rank:  A=0.7409, E=0.6803, B=0.5614, C=0.5962, B-A=-17.95 [-21.00,-14.89], C-B=+3.48 [+1.00,+5.98], med rho=+0.8084 (|rho|=0.8084, 0 undef), ties C=739.
+    - LR_resid: A=0.5726, E=0.5663, B=0.5742, C=0.5809, B-A=+0.16 [-3.17,+3.36],    C-B=+0.68 [-0.80,+2.14], med rho=-0.2386 (|rho|=0.3621, 0 undef), ties C=737.
+    - RF_raw:   A=0.7372, E=0.6782, B=0.5670, C=0.5858, B-A=-17.02 [-20.11,-13.89], C-B=+1.87 [+0.45,+3.39], med rho=+0.7773 (|rho|=0.7773, 0 undef), ties C=992.
+    - RF_rank:  A=0.7388, E=0.6776, B=0.5601, C=0.5843, B-A=-17.87 [-21.03,-14.76], C-B=+2.42 [+0.52,+4.43], med rho=+0.7726 (|rho|=0.7726, 0 undef), ties C=1008.
+    - RF_resid: A=0.6414, E=0.6111, B=0.5296, C=0.5619, B-A=-11.19 [-15.49,-7.68],  C-B=+3.23 [+1.41,+5.25], med rho=+0.4621 (|rho|=0.4621, 0 undef), ties C=934.
+    - Contrasts: RF-LR Delta C = +1.78 [-3.00,+8.43] (raw), -1.19 [-3.89,+1.53] (rank), -1.91 [-8.58,+3.38] (resid; Delta(B-A)=-11.34 [-16.72,-6.44]); resid-rank LR Delta(B-A)=+18.11 [+14.94,+21.29], Delta C=-1.53 [-4.00,+0.75]; resid-rank RF Delta(B-A)=+6.68 [+0.88,+11.23], Delta C=-2.24 [-9.31,+3.82].
+- evidence/placebo47.py (strictly offline -- NO Git, NO network, NO sklearn,
+  wired into verify.py delete-and-rebuild; fixed protocol written prior to
+  scoring in evidence/placebo47_protocol.txt) -> Table XXV
+  (generated/placebo47.tex), evidence/placebo47_repos.csv (24 rows), and
+  evidence/placebo47_summary.csv (15 rows: 5 regimes x 3 scopes), reading only
+  bundled sanitized placebo47_git_manifest.csv, placebo47_funnel.csv, and
+  placebo47_groups.csv (zero raw code, author identities, commit messages, file
+  paths, or local paths bundled; full SHA/path audit mapping retained outside
+  the distribution archive):
+  * Freshly and symmetrically samples single-production-file commits across all
+    24 external caches (16 H2 + 8 H1; 2024-06-01--2026-05-29 UTC, first-parent
+    non-merge status M, no renames, 1--80 diff lines, parent >=30 SLOC and
+    <=250,000 bytes, Holdout-2 production-path and subject regexes excluding
+    non-functional commits symmetrically from both arms; untouched parent-tree
+    control under identical file conditions, strict inequality, and
+    smaller-denominator <=10% caliper 10*max<=11*min; blind seed-42 hash order
+    capped at 200 candidates/arm and 180 controls/commit; deterministic
+    repo/quarter/direction matching without commit reuse; equal short/long
+    counts up to 5/direction/repo). Never differenced against or substituted
+    for the locked 240 pairs; neither arm certifies defect presence/absence.
+  * Coverage, shortfall, and file reuse: 24/24 repos, 222 matched groups
+    (111 short / 111 long; H1 80/80 across 8 repos; H2 142/160 across 16 repos
+    with honest 18-group shortfall across 4 repos without filter relaxation:
+    bookkeeper 8, checkstyle 6, scikit-image 6, ipython 2; 0 missing history
+    lookups; touched/control path repeats kw 13/9, nonkw 18/8, 25 cross-arm
+    shared touched paths, 11 within-group shared paths).
+  * Parent-reachable 365-day literal-path non-merge commit counts (half-credit
+    ties; 50,000-rep seed-42 repo-cluster bootstrap 95% CIs; pure-Python
+    verified <1e-14):
+    - Primary (no future control screen): Pooled-24 kw 0.6217 (45 ties) vs
+      nonkw 0.6842 (35 ties), eq.-repo diff -6.25 pp [-16.04, +2.64] (grp.-wt.
+      -6.31 pp; 8/3/13); H2-16 kw 0.6076 vs nonkw 0.6044 (+0.31 pp [-8.02,
+      +9.17], grp.-wt. +1.06 pp); H1-8 (small K, descriptive only) kw 0.6500 vs
+      nonkw 0.8438 (-19.38 pp [-39.38, -1.88], 2/0/6).
+    - Common-observable 180d no-kw control subset (future never enters
+      prediction; 23 repos, 126 groups, 55s/71l, ipython 0/2): kw 0.6865 vs
+      nonkw 0.7148 (-2.83 pp [-16.57, +11.67], grp.-wt. -9.52 pp; H2 +9.38,
+      H1 -25.72).
+    - Unflagged boundary both arms (24 repos, 206 groups, 104s/102l): kw 0.6163
+      vs nonkw 0.6833 (-6.70 pp [-17.91, +3.96]).
+    - Both sides >0 on both arms (24 repos, 136 groups, 63s/73l): kw 0.6041 vs
+      nonkw 0.6660 (-6.20 pp [-20.59, +7.22]; H2 +5.47, H1 -29.54); controls >0
+      on both arms (24 repos, 148 groups, 70s/78l): kw 0.5752 vs nonkw 0.6115
+      (-3.63 pp [-15.53, +7.60]).
+- evidence/placebo48_overlap.py (strictly offline -- NO Git, NO subprocess, NO
+  network, NO sklearn, NO external mapping access; wired into verify.py
+  delete-and-rebuild right after placebo47.py) -> Table XXV
+  (generated/placebo47.tex combining v47 Panel A/B with the v48 non-overlapping
+  row), evidence/placebo48_overlap_repos.csv (24 rows), and
+  evidence/placebo48_overlap_summary.csv (3 scope rows: Pooled, H2, H1),
+  reading ONLY bundled placebo47_git_manifest.csv, placebo47_groups.csv,
+  placebo47_summary.csv, and strictly sanitized placebo48_overlap_flags.csv
+  (ONLY group_id + 9 0/1 boolean flags):
+  * Dual-key overlap audit on (normalized repo, full commit SHA) -- verified
+    100% identical to SHA-only matching -- against the locked 240 H1/H2 pairs
+    (239 unique repo-commit keys, 0 cross-cohort overlaps): 45/444 arm touches
+    across 44/222 groups overlap locked commits (44 kw [10 H1, 34 H2] and 1
+    nonkw [1 H1, in the same group as an overlapping kw commit]). Inspecting
+    the H1/H2 cohort builders verifies that the single nonkw overlap occurred
+    because Holdout-1's broader keyword regex included defect terms (such as
+    overflow) absent from Holdout-2's narrower keyword regex applied uniformly
+    in the placebo diagnostic.
+  * Exact path-pair overlap: 6/444 touches (6 kw, 0 nonkw; 6 H2 groups; 0
+    reversed-role) share both the exact commit and ordered file-path pair with
+    a locked pair; ignoring commit SHA, 18/444 touches (13 kw, 5 nonkw; 16 H2
+    groups, 8 already overlapping by commit and 8 on distinct commits; 0
+    reversed-role) match an exact locked same-repo file-path pair.
+  * Non-overlapping sensitivity (all 222 groups preserved as primary; existing
+    sampled groups only, no resampling, no rebalancing; 50,000-rep seed-42
+    equal-repo paired cluster bootstrap; pure-Python verified <1e-14):
+    - Retains 178 groups across all 24 repos (86 short, 92 long; 12/24 repos
+      lose exact 50:50 directional balance; scikit-image drops to 1 group [1s/0l]).
+    - Pooled (24 repos, 178 groups, 86s/92l): kw 0.6071 (39 ties) vs nonkw
+      0.6836 (27 ties), eq.-repo diff -7.65 pp [-18.85, +2.57] (grp.-wt.
+      -5.62 pp, 9/4/11).
+    - H2 (16 repos, 108 groups, 53s/55l): kw 0.5955 (31 ties) vs nonkw 0.6024
+      (21 ties), eq.-repo diff -0.69 pp [-11.82, +9.72] (grp.-wt. +2.78 pp,
+      7/4/5).
+    - H1 (8 repos, 70 groups, 33s/37l; small K, descriptive only): kw 0.6302
+      (8 ties) vs nonkw 0.8458 (6 ties), eq.-repo diff -21.56 pp [-43.99,
+      -2.57] (grp.-wt. -18.57 pp, 2/0/6).
+- evidence/audit49.py (strictly offline -- NO Git, NO subprocess, NO network,
+  NO sklearn, NO external mapping/diff access; wired into verify.py delete-and-
+  rebuild; fixed post-hoc protocol recorded prior to extraction in
+  evidence/audit49_protocol.txt) -> evidence/audit49_strata.csv (11 rows),
+  evidence/audit49_repos.csv (24 rows), and evidence/audit49_summary.csv
+  (5 rows: Pooled_24, H1, H2, java, python), reading ONLY bundled locked
+  primary pair tables (primary_5seed_gelu_holdout8_pairs.csv,
+  primary_5seed_gelu_holdout2_pairs.csv), history39_pairs.csv, Phase-3
+  pair_scores_pooled24_astra.csv and pair_scores_pooled24_claude.csv, and
+  strictly sanitized aggregate evidence/audit49_external_checks.csv (zero
+  code, diffs, keys, paths, SHAs, emails, or labels bundled):
+  * Cross-validates all 240 frozen rows across locked primary CSVs,
+    history39_pairs.csv, and Phase-3 tables (0 mismatches); verifies 34
+    builder-vs-locked history differences (0 H1, 34 H2) are preserved without
+    altering locked cb/cc/hist.
+  * Records exhaustive 6-stratum census partition and 1/0 inclusion
+    probabilities: 119 included pairs (inclusion probability 1.0: 39 ties
+    [12 cb=cc=0, 27 cb=cc>0] + 80 strict history-vs-UniXcoder opposites [43
+    hist=1/ux=0, 37 hist=0/ux=1]; 30 H1 + 89 H2 across all 24/24 repos [min 2,
+    max 8/repo], 66 Java + 53 Python; 240/240 Git objects valid, 119/119 local
+    target-file diffs available, 240/240 control blobs unchanged) and 121
+    unsampled agreeing pairs (inclusion probability 0.0: 92 both-1, 29 both-0).
+    Explicitly marks non-extrapolation to the 240-pair population, non-complete
+    blinding to residual code-content cues, inability to certify untouched
+    partners as defect-free, and zero human or AI-generated labels.
+  * Records verified aggregate overlap with the prior 32-pair Holdout-2 audit
+    (32/240 total: 13/119 selected [2 tie_zero, 5 tie_pos, 4 opp_hist1_ux0,
+    2 opp_hist0_ux1; 8 Java, 5 Python] and 19/121 unsampled) while keeping the
+    prior audit strictly separate (zero prior keys, labels, or annotator info
+    copied or bundled).
+- evidence/ablation51.py (strictly offline -- NO torch, NO sklearn, NO
+  subprocess, NO network; wired into verify.py delete-and-rebuild; fixed
+  post-hoc protocol recorded prior to training in
+  evidence/ablation51_protocol.txt) -> Table XXIX (generated/ablation51.tex),
+  evidence/ablation51_cells.csv (120 rows: Pooled/H2/H1 x 5 backbones x 2 heads
+  x 4 conditions), evidence/ablation51_contrasts.csv (150 rows: 3 scopes x 5
+  backbones x 2 heads x 5 paired effects), and evidence/ablation51_replay.csv
+  (60 rows comparing rerun Base and R+P against bundled
+  evidence/inputs/phase2/pair_scores_holdout*.csv):
+  * Decouples Dev-21 ridge residualization (R, alpha=1) and score-length
+    penalty (P, lambda=0.5) on the exact complete frozen Phase-2 caches
+    (CodeT5+ 110M emb, Jina-Code-v2, Qwen2.5-Coder-1.5B/3B, StarCoder2-3B;
+    primary 5-seed GELU recipe, seeds 42--46; all parameters fitted strictly on
+    Dev-21 200 pairs; already-inspected Holdout-1/Holdout-2, not a fresh
+    validation or truncation control).
+  * Replay audit vs. bundled inputs/phase2/ (4,800 external pair evaluations):
+    0/4,800 win mismatches, 0.0000 win-rate difference everywhere; actual
+    maxima are 5.47285575885903e-7 (signed r diff, <= 5.48e-7),
+    1.7218220106466714e-5 (centered score diff, <= 1.73e-5),
+    1.7901882529258728e-5 (within-pair score-diff error, <= 1.80e-5), and
+    0.03462952375411987 (raw uncentered score shift under R+P, <= 0.0347,
+    observed as an approximately additive shift whose underlying numerical or
+    optimization mechanism is unverified). Archived Phase-2 tables remain
+    untouched and all paired contrasts are computed strictly within the common
+    rerun.
+  * Sign-reversal pattern (four less-truncated backbones, 8 heads): consistent,
+    large negative reversal occurs under R-only and R+P, whereas P-only shrinks
+    |r| near zero while still yielding mild negative values in a minority of
+    heads (never claiming P-only never flips sign):
+    - Holdout-2: Base 0/8 negative (+0.183..+0.362); R-only 8/8 negative
+      (-0.474..-0.316); R+P 8/8 negative (-0.474..-0.316); P-only 3/8 mildly
+      negative (-0.107..+0.154, r^2 <= 0.024).
+    - Pooled-24: Base 0/8 negative (+0.136..+0.323); R-only & R+P 8/8 negative
+      (-0.390..-0.270); P-only 2/8 mildly negative (-0.048..+0.115, r^2 <= 0.014).
+    - Holdout-1 (K=8 descriptive): Base 1/8 negative (-0.007..+0.281); R-only &
+      R+P 8/8 negative (-0.293..-0.122); P-only 2/8 mildly negative (-0.106..+0.219).
+  * Pooled-24 equal-repo win rates (0 ties in all 120 cells; 50,000-rep seed-42
+    synchronized repo bootstrap 95% CIs): all 40 pooled cells span
+    0.4833--0.5792 (never exceeding StarCoder2-3B linear Base). R-Base spans
+    -3.33..+1.67 pp (10/10 CIs span zero), P-Base -3.33..+1.67 pp (10/10 span
+    zero), RP-R 0.00 pp in 9/10 heads and +0.42 pp [0.00, +1.25] in Qwen 3B MLP
+    (10/10 span zero), RP-P -4.58..+2.08 pp (9/10 span zero; CodeT5+ MLP
+    -4.58 [-8.75, -0.42]), and Interaction -1.67..+3.33 pp (10/10 span zero).
+- evidence/trunc52.py (strictly offline -- NO torch, NO sklearn, NO
+  subprocess, NO network; wired into verify.py delete-and-rebuild; fixed
+  post-hoc protocol recorded prior to extraction/statistics in
+  evidence/trunc52_protocol.txt) -> Table XXX (generated/trunc52.tex),
+  evidence/trunc52_coverage.csv (100 rows: Dev-21/H1/H2/Pooled x 5 backbones x
+  {neither, touched_only, control_only, both, single_side}),
+  evidence/trunc52_strata_cells.csv (360 rows: Pooled/H2/H1 x 5 backbones x 3
+  strata x 2 heads x 4 conditions), evidence/trunc52_strata_contrasts.csv (180
+  rows: R-Base and RP-Base equal-repo contrasts, 50,000-draw seed-42 repo
+  bootstrap 95% CIs computed ONLY when K >= 8),
+  evidence/trunc52_shared_support.csv (8 rows), and
+  evidence/trunc52_shared_results.csv (54 rows):
+  * Strict truncation rule: cached token_count > metadata.max_length (0 boundary
+    equalities across all 15 caches). Verifies exact file-level H2 denominators
+    (319/320, 133/320, 219/320, 219/320, 229/320) and distinguishes files vs.
+    pairs throughout without equating token counts to visible source lines,
+    edit/defect locations, or complete semantics.
+  * Coverage & shared-untruncated intersections (no backbone screening):
+    - CodeT5+ (512): Pooled-24 0 neither / 1 touched_only (K=1, n_files=2<3,
+      no CI and no Pearson r) / 0 control_only / 239 both (K=24); Dev-21 0/0/1/199.
+      All-5 shared-untruncated set is empty (0 pairs across Dev-21/H1/H2/Pooled).
+    - Four non-CodeT5+ backbones share 50/240 Pooled-24 untruncated pairs
+      (K=19; 38 H2 [K=12], 12 H1 [K=7, descriptive only, no CI]; 62/200 Dev-21
+      [K=19]), coinciding with StarCoder2-3B's untruncated subset (SLOC 32--195,
+      38 Java / 12 Python).
+  * Main findings (0/0 ties across all cells): Base equal-repo accuracy diverges
+    across backbones (Qwen 1.5B/3B and StarCoder2 higher on neither [.609--.707]
+    than both [.510--.590], dipping on single-side [.361--.604], whereas
+    least-truncated Jina-Code-v2 moves opposite [.505/.491 neither vs. .585/.596
+    both] and scores .478/.550 vs. .611--.710 on the identical 50 4-shared
+    pairs). Negative signed score-length r under R-only and R+P persists in
+    every non-empty stratum including all 8/8 non-CodeT5+ heads on neither
+    (16/16 R/RP cells negative on Pooled-24; 8/8 negative on H2 4-shared
+    [-0.374..-0.099]). Across all 52 Pooled-24 K >= 8 R-Base and RP-Base
+    contrasts, 50/52 CIs span zero (only Qwen 1.5B MLP neither excludes zero
+    unadjusted at +7.87 pp [+1.12, +15.34]; +7.21 pp on 4-shared). Strata
+    co-vary strongly with SLOC range, language, direction, difficulty, and repo
+    composition and support no truncation attribution, matched-budget claim,
+    independent validation, or full-context causal inference.
+- evidence/verify_numbers.py -> evidence/number_audit.csv: 75 deterministic
+  key-number, denominator, direction, and interval checks (72 prior checks
+  preserved plus M23--M25 for v52 pairwise truncation stratification).
+- prompts.txt: archived pairwise judge prompt templates.
+
+SCOPE AND VERIFICATION LIMITS
+-----------------------------
+Historical development tables, patch audits, and narrative summaries are
+archived inputs or edited text; checksums verify file integrity rather than
+independently validating external annotations.
+- Legacy score coverage: evidence/modules.npz and evidence/additional25.npz
+  supply cached target-level module scores (not per-source predictions) for
+  nine original rules across all 75 targets (675/2,100 cells); bundled post-hoc
+  diagnostic stress tests (two rank-OLS residual controls in resid41.py and two
+  frozen nonlinear/linear stress-test rules in nonlin43_scores.npz / nonlin43.py)
+  are kept strictly outside the 9-rule and 28-entry denominators. The older
+  archive lacked per-source scores; later local refits saved per-source
+  percentile ranks (not raw predictions) only for PCA, CORAL, KS Nam, and
+  Random SignFlip LR, while Complexity and CLAMI are target-only. Of those four
+  refitted rules, the 15,428 matched-pair endpoints across all 2,916 edges are
+  bundled anonymously in evidence/source_ranks38.npz (with external 75-cache
+  SHA-256 digests in evidence/source_ranks38_check.csv), while the full
+  75-release module-level per-source caches remain external.
+- Remaining 19 entries: evidence/inputs/ext.csv and
+  p0a_project_method_metrics.csv hold archived per-target summaries for the 71
+  unaffected targets (and pre-removal Lucene values), while
+  evidence/inputs/p04/affected_4targets_before_after.csv stores corrected
+  paired accuracies for the four Lucene targets. The 12 later rules have corrected Lucene release rows in lucene_48.csv.
+  Separate decomposition scores for the 19 additional rules are in expanded_scores.npz.
+- The bundled manifest JSON
+  (evidence/inputs/p04/p0_4_rerun_manifest_sha256.json) is a corrected parent
+  mapping extract. The external frozen all-pairs step-1 table
+  (step1_all2all_directed_pairs.csv), per-source prediction matrices, original
+  model runs, local Git repository caches, raw modern builder pair tables,
+  external Phase-2 frozen embedding caches (15 .npz files) and raw source
+  JSONLs, author emails, local general-activity placebo SHA/path audit mappings,
+  local self-contained dual-rater human-audit diff packets, blank rating sheets,
+  private randomization keys, administrator key mappings and manuals, and
+  adjudication templates (stored outside the archive in local_audit49/),
+  remaining legacy fits, manual judgments, and
+  third-party provider infrastructure remain outside this package.
+- Confirm authorship, licensing, references, disclosure, and venue rules
+  before any external submission.

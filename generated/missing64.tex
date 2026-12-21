@@ -1,0 +1,18 @@
+\begin{table*}[!t]\centering\footnotesize
+\caption{Sensitivity to missing judge responses. Each entry is accuracy. Only the common subset changes the denominator and the files available for ranking.}\label{t:missing64}
+\begin{tabular}{@{}llrrrrrrr@{}}\toprule
+Judge & Use & Missing/480 & Complete/240 & Archive & Neutral & Fill 50 & Common (216) & Attainable (240)\\\midrule
+Flash & Alone & 20 & 227 & 0.57917 & 0.57708 & 0.57708 & 0.57407 & $[0.55000,0.60417]$\\
+Flash & Ties only & 20 & 227 & 0.67083 & 0.67083 & 0.67083 & 0.65972 & $[0.66458,0.67708]$\\
+Flash & Batch ranks & 20 & 227 & 0.63542 & 0.63542 & 0.63125 & 0.62963 & $[0.60625,0.66667]$\\
+\midrule
+Astra & Alone & 11 & 229 & 0.65208 & 0.64792 & 0.66250 & 0.66667 & $[0.62500,0.67083]$\\
+Astra & Ties only & 11 & 229 & 0.67917 & 0.67917 & 0.68125 & 0.67361 & $[0.67292,0.68542]$\\
+Astra & Batch ranks & 11 & 229 & 0.69167 & 0.69167 & 0.69375 & 0.71065 & $[0.67708,0.71042]$\\
+\midrule
+Opus & Alone & 0 & 240 & 0.64375 & 0.64375 & 0.64375 & 0.63889 & $[0.64375,0.64375]$\\
+Opus & Ties only & 0 & 240 & 0.67292 & 0.67292 & 0.67292 & 0.65741 & $[0.67292,0.67292]$\\
+Opus & Batch ranks & 0 & 240 & 0.66667 & 0.66667 & 0.66667 & 0.66204 & $[0.66667,0.66667]$\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.95\textwidth}\footnotesize Neutral discards both directions if either fails. Fill 50 replaces only failed directions. Archive uses Neutral in Holdout-1 and Fill 50 in Holdout-2. Common reranks within the retained files. The last column varies missing responses over integers from 0 to 100, keeping observed responses fixed. Each range is specific to its row and excludes sampling uncertainty.\end{minipage}
+\end{table*}

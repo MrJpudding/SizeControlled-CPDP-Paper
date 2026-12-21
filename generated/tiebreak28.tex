@@ -1,0 +1,19 @@
+\begin{table*}[tp]\centering
+\caption{Post-hoc offline replay on the same 39 historical tie-breaking opportunities: SLOC controls and uniform 0.5 missing-direction fallback.}
+\label{t:tiebreak28}\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrccc@{}}\toprule
+Tie-break rule (39 ties) & H1 & H2 & Pooled & Tie wins & Inc./chg. & vs.\ Longer (pp) [95\% CI] & vs.\ Shorter (pp) [95\% CI]\\\midrule
+History (ties = 0.5) & 0.6250 & 0.6531 & 0.6438 & 19.5/39 & -- & -0.21 [-2.71, +2.50] & +0.21 [-2.50, +2.71]\\
+Longer-file-first & 0.6375 & 0.6500 & 0.6458 & 20.0/39 & 0 / 0 & -- & +0.42 [-5.00, +5.42]\\
+Shorter-file-first & 0.6125 & 0.6562 & 0.6417 & 19.0/39 & 0 / 0 & -0.42 [-5.42, +5.00] & --\\
+\midrule
+Flash (direct) & 0.6625 & 0.6750 & 0.6708 & 26.0/39 & 3 / -- & +2.50 [-1.25, +6.25] & +2.92 [-0.83, +6.67]\\
+Flash (0.5 fallback) & 0.6625 & 0.6750 & 0.6708 & 26.0/39 & 3 / 2 & +2.50 [-1.25, +6.25] & +2.92 [-0.42, +6.67]\\
+Astra (direct) & 0.6562 & 0.6906 & 0.6792 & 28.0/39 & 3 / -- & +3.33 [+0.42, +6.67] & +3.75 [+0.62, +6.88]\\
+Astra (0.5 fallback) & 0.6562 & 0.6906 & 0.6792 & 28.0/39 & 3 / 2 & +3.33 [+0.42, +6.67] & +3.75 [+0.62, +6.88]\\
+Opus (direct) & 0.6500 & 0.6844 & 0.6729 & 26.5/39 & 0 / -- & +2.71 [-0.63, +6.25] & +3.12 [-1.04, +7.08]\\
+Opus (0.5 fallback) & 0.6500 & 0.6844 & 0.6729 & 26.5/39 & 0 / 0 & +2.71 [-0.63, +6.25] & +3.12 [-1.04, +7.08]\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Offline replay over the same 240 external pairs (24 repositories; 201 non-tie decisions unchanged). Only the 39 history ties are resolved, with actual runtime, API, and deployment costs unknown. Both SLOC directions are reported without post-hoc selection (0 equal-SLOC ties). Judge rows use direct pair scores rather than batch fusion; Inc./chg.\ counts incomplete ties and ties altered by uniform 0.5 fallback. The last two columns give 240-pair paired differences with unadjusted 24-repository cluster 95\% intervals on unblinded scores, not superiority or cost claims.\end{minipage}
+\end{table*}

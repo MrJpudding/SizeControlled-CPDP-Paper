@@ -1,0 +1,20 @@
+\begin{table*}[!t]\centering
+\caption{Author-code HDP versus adapted KS on the same 1,645 source--target edges: Panel~A reports four-stage concordances under equal parent weights; Panel~B reports target-weighting sensitivity of stage-$C$ implementation gaps (Author minus Adapted KS) and their interaction (Ensemble minus Single-source gap) on the exact same predictions.}\label{t:hdpcompare}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+\multicolumn{8}{@{}l}{\emph{Panel A: Four-stage concordances across 39 target parents (equal release within parent, then equal across parents)}}\\ \midrule
+Source aggregation & Implementation & $A$ & $E$ & $B$ & $C$ & $B-A$ (pp, 95\% CI) & $C-B$ (pp, 95\% CI)\\\midrule
+Mean of source scores & Adapted KS & 0.6644 & 0.6138 & 0.5079 & 0.5155 & $-15.65$ [$-18.84$, $-12.85$] & $+0.76$ [$-0.06$, $+1.60$]\\
+ & Author HDP & 0.6541 & 0.6067 & 0.5214 & 0.5266 & $-13.27$ [$-15.75$, $-10.95$] & $+0.52$ [$-0.39$, $+1.43$]\\
+\midrule
+Rank ensemble & Adapted KS & 0.7115 & 0.6458 & 0.4981 & 0.5097 & $-21.34$ [$-27.33$, $-16.57$] & $+1.16$ [$-1.19$, $+3.53$]\\
+ & Author HDP & 0.7413 & 0.6775 & 0.5340 & 0.5604 & $-20.73$ [$-25.51$, $-16.83$] & $+2.64$ [$+0.60$, $+4.80$]\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Panel B: Target-weighting sensitivity at stage $C$ on the same predictions (gaps in pp; paired parent-cluster ratio bootstrap 95\% CI)}}\\ \midrule
+Target weighting & Parents / rels / pairs & \multicolumn{4}{r}{Single-source gap (pp, 95\% CI)} & Rank-ensemble gap (pp, 95\% CI) & Interaction (pp, 95\% CI)\\\midrule
+Equal parent (primary) & 39 / 75 / 15,428 & \multicolumn{4}{r}{$+1.11$ [$-0.91$, $+3.35$]} & $+5.07$ [$+1.16$, $+9.59$] & $+3.96$ [$+1.21$, $+7.07$]\\
+Equal release & 39 / 75 / 15,428 & \multicolumn{4}{r}{$+0.68$ [$-0.92$, $+2.40$]} & $+3.17$ [$+0.50$, $+6.36$] & $+2.49$ [$+0.82$, $+4.62$]\\
+Equal pair & 39 / 75 / 15,428 & \multicolumn{4}{r}{$-2.20$ [$-3.21$, $+0.74$]} & $-3.18$ [$-5.85$, $+3.47$] & $-0.98$ [$-2.69$, $+3.00$]\\
+Equal pair, excl.\ \emph{prop}$^{\dagger}$ & 38 / 69 / 6,964 & \multicolumn{4}{r}{$-0.43$ [$-1.99$, $+1.21$]} & $+1.80$ [$-0.77$, $+4.18$] & $+2.23$ [$+0.94$, $+3.28$]\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Panel~A reproduces the four-stage 39-parent comparison: the first block averages matched concordances across available sources per target, and the second sums exact doubled module ranks before scoring (our rank-ensemble extension to the author code). Panel~B holds those exact predictions fixed and varies only target-side weighting. All Panel~B gaps are Author HDP minus Adapted KS at stage~$C$; Interaction equals rank-ensemble gap minus single-source gap. Every 95\% interval uses 50,000 paired target-parent cluster draws (seed~42, unadjusted), recomputing ratio numerators and denominators from sampled parent multiplicities for release and pair weights (38 parents when excluding \emph{prop}). $^{\dagger}$Post-hoc diagnostic excluding the six PROMISE/\emph{prop} tables (8,464 pairs, one parent); does not replace primary all-39-parent or all-15,428-pair analyses.\end{minipage}\end{table*}

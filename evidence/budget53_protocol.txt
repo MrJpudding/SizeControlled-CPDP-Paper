@@ -1,0 +1,198 @@
+Execution note (v54). The plan below was frozen in v53. The original candidate check stopped before encoding when a copied Jina Holdout-2 checksum lacked one digit. The checksum below and in the candidate script now match the locked truncation manifest. All new files reside in a separate working copy. No sampling, model, or budget choice changed.
+
+Post-Hoc Shared-Visible-Source-Text-Budget Paired Diagnostic Protocol (v53)
+===========================================================================
+Fixed prior to computing shared character cutoffs, running GPU smoke tests or
+FP16 encoding, training Dev-21 heads, or computing external statistics.
+No outcome-based backbone screening, no hyperparameter tuning, no early stopping
+on external data, no re-mining, and no replacement of archived Phase-2 or v51/v52
+tables.
+
+1. PURPOSE, BACKBONE SELECTION, AND INTERPRETATION BOUNDARIES
+   - Objective: Re-encode all 880 source files (Dev-21: 200 pairs / 400 files;
+     Holdout-1: 80 pairs / 160 files; Holdout-2: 160 pairs / 320 files) for two
+     frozen code encoders under a strictly identical verbatim character-prefix
+     budget per file, retrain Dev-21 ranking heads under the locked v51 primary
+     recipe, and compare paired external outcomes against the v51 native-prefix
+     common rerun.
+   - Primary input guarantee: For every file, both backbones receive the exact
+     same verbatim Unicode code-point prefix (verified by identical UTF-8
+     SHA-256 digest on both encoder inputs and zero post-slice truncation). Equal
+     token caps alone do NOT imply identical visible source content across
+     different tokenizers.
+   - Fixed two-backbone scope (selected a priori before running; NEVER added or
+     removed by outcomes):
+       1. jina_code_v2       (jinaai/jina-embeddings-v2-base-code, dim=1536,
+                              native Phase-2 max_length=4096, bidirectional
+                              representative, also used in LoRA)
+       2. qwen25_coder_1_5b  (Qwen/Qwen2.5-Coder-1.5B, dim=3072,
+                              native Phase-2 max_length=2048, causal
+                              representative, also used in LoRA)
+   - Mandatory scope and causal disclaimers (fixed prior to execution):
+       * Post-hoc sensitivity diagnostic on ALREADY INSPECTED external cohorts
+         (Holdout-1 and Holdout-2); NOT a fresh holdout or confirmatory
+         validation, and NOT full-context encoding.
+       * Equal visible source-text prefixes do NOT constitute identical token
+         representations, equal token counts, or equal model compute across the
+         two tokenizers and architectures.
+       * Both the frozen encoder inputs (shared prefix vs. native prefix) AND
+         downstream Dev-21 preprocessing/head training (ridge residualization,
+         StandardScaler, PCA-32, 5-seed heads) change jointly relative to v51;
+         therefore, this diagnostic CANNOT identify an isolated causal effect of
+         truncation alone.
+       * RP (ridge residualization + score-length penalty) continues to use
+         full-file log(SLOC), NOT truncated prefix length.
+       * All archived Phase-2 tables, v51 2x2 ablation tables, and v52
+         stratification tables remain untouched.
+
+2. PINNED LOCAL OFFLINE MODELS, RUNTIME ISOLATION, AND READ-ONLY INPUT HASHES
+   - Strict offline & non-mutation rules:
+       * HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1, local_files_only=True.
+       * Zero network requests, zero downloads, zero token/credential reads,
+         zero execution of historical Phase-2 main programs, and zero execution
+         of code contained in dataset JSONL files.
+       * All temporary caches, checkpoints, embeddings, and logs are stored
+         strictly inside the local working workspace outside the distribution
+         archive; sealed data directories, Phase-2 artifacts, and existing user
+         HF caches are strictly read-only and hash-verified before and after.
+   - Sequential separate-process execution matching Phase-2 run_models.ps1:
+       * Python 3.11.3 (-B / PYTHONDONTWRITEBYTECODE=1), PyTorch 2.6.0+cu124.
+       * jina_code_v2 encoding/tokenization runs in a dedicated subprocess with
+         Phase-2 isolated runtime (transformers 4.51.3, tokenizers 0.21.4,
+         huggingface-hub 0.35.3), model weights from Phase-2 models/jina
+         (revision 516f4baf13dec4ddddda8631e019b5737c8bc250), and pinned remote
+         code module revision 3baf9e3ac750e76e8edd3019170176884695fb94 copied
+         read-only into an isolated local HF cache under the v53 workspace.
+       * qwen25_coder_1_5b encoding/tokenization runs in a dedicated subprocess
+         with the main environment (transformers 5.24.1, tokenizers 0.23.3)
+         directly from the pinned local snapshot revision
+         df3ce67c0e24480f20468b6ef2894622d69eb73b.
+   - Pre-run read-only input SHA-256 manifest:
+       * dev21    pairs_csv     = 168958533a50c4f06e735e5dc682daf9e770b6d399c3d487970f94bea8fa6508
+       * dev21    sources_jsonl = 8c1776d711e91d1f75af6abb0a0a157d44f0dd600ff8cb868ab0d05d71fa55b5
+       * holdout1 pairs_csv     = c3affcafe3776a78634a96ca43aef4e83e5002e03c3106aec2df1c459c93a5a1
+       * holdout1 sources_jsonl = f364ffef28e9293ef3d2c8c032e477a382c1d14a1375c661fdf08b02b76afb4c
+       * holdout2 pairs_csv     = e92b065e5fce3bfeb940a8d850b0f89915e8ab3050c015b51c2fdaffd634ab72
+       * holdout2 sources_jsonl = a6ed1ffac107f5e7a8ec548866659bb4b3bedb5facd5026c733238a1d5e27a93
+       * Phase-2 embeddings:
+           jina_code_v2_dev21.npz         = 6f0cc5aa21ea96d5860215ed041270ff329a73a2436e394fa6ce8e150edb5314
+           jina_code_v2_holdout1.npz      = 923991ac4b6105f4ca7082c78365a0d95f89b1e1fcd832efc8bf2e8a7ec16573
+           jina_code_v2_holdout2.npz      = 214d05aeaf669c229917148d7d877ae1bc87fb7ff68e17cbd97c01f960383222
+           qwen25_coder_1_5b_dev21.npz    = af21c00656bdc80cbdce07698e009c7fb8b0e754f3ac762a6fd06039b0712633
+           qwen25_coder_1_5b_holdout1.npz = c8517ac2029b567293347be1c25d2c2ff66c4cda473e0036e21800a2b95b6f25
+           qwen25_coder_1_5b_holdout2.npz = 42410b03332c21682053ef06c5fe3e0b3f48d383c632dbde847870eafc2d932c
+       * Pinned model weights & remote code:
+           jina model.safetensors         = 8b53bfd4ae2cd586004a6ca4a16551b630a2a1b1d655ff1ee9be1286a1781c5b
+           jina configuration_bert.py     = d018de11bcb62cedf436c8876459e5cd119d1faf72bc107338576a6d1b8eeea5
+           jina modeling_bert.py          = 8f96ef0576401f6b996f9b72ad34e13190139eec1195767516485876434bb612
+           qwen model.safetensors         = 535485b26038ac24f4e8a86e1a73ed417d8992e3192f6305b7fcc4fb92efa210
+           qwen tokenizer.json            = c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539
+           jina tokenizer.json            = b01c78a902aa4facb2f47f95449f48e2f7bbfea5d2472ee2f6ce92323c6f86e5
+
+3. LABEL-FREE SHARED VISIBLE-PREFIX BUDGET ALGORITHM
+   - Exact Phase-2 text extraction & ordering:
+       * Replicate phase2.py read_corpora() verbatim: dev21 (200 pairs, 400
+         files), holdout1 (80 pairs, 160 files), holdout2 (160 pairs, 320 files);
+         holdout2 uses {side}_source, dev21/holdout1 use {side}_code_raw; file
+         ordering per cohort is [f"{pid}::buggy" ...] + [f"{pid}::clean" ...].
+       * Verify all 880 full-file UTF-8 SHA-256 digests and all 880 full-file
+         original token counts match the frozen Phase-2 .npz caches exactly for
+         both jina_code_v2 and qwen25_coder_1_5b.
+   - Per-file prefix selection (100% label-free; raw Unicode code points; NO
+     normalization, NO stripping):
+       1. Initialize character cutoff c = min(len(text), 4096).
+       2. Count tokens WITH special tokens enabled (add_special_tokens=True,
+          truncation=False) for text[:c].
+       3. While token_count(text[:c]) > 1024:
+            if c > 128: c -= 128
+            else:       c -= 1
+            assert c > 0
+       4. Each tokenizer computes its candidate cutoff independently in its own
+          process (cand_jina, cand_qwen). Set c_shared = min(cand_jina,
+          cand_qwen).
+       5. Cross-verify text[:c_shared] in BOTH tokenizer processes (with
+          truncation=False and add_special_tokens=True). If either tokenizer
+          still exceeds 1024 tokens at c_shared (e.g., BPE boundary effect),
+          step c_shared down by (128 if c_shared > 128 else 1) and re-verify
+          in BOTH processes until BOTH token counts are <= 1024 simultaneously
+          at the exact same c_shared.
+   - Strict no-re-truncation enforcement during encoding:
+       * Both encoders slice raw text[:c_shared], verify UTF-8 SHA-256 equality
+         against the frozen shared-prefix digest, tokenize with
+         truncation=False, and assert input_ids.shape == (1, expected_tokens)
+         with 0 < expected_tokens <= 1024.
+
+4. GPU INFERENCE, SMOKE-TEST GATE, AND CHECKPOINTING
+   - Hardware: Local single NVIDIA GeForce RTX 2070 SUPER (8 GB VRAM).
+   - Frozen inference settings (both models):
+       * model.eval(), torch.no_grad(), FP16 weights (torch.float16), NO BF16
+         (explicitly asserted), batch_size = 1.
+       * Qwen2.5-Coder-1.5B: model.config.use_cache = False and use_cache=False.
+       * Pooling: exact Phase-2 masked mean/max in FP32:
+           hidden = result.last_hidden_state.float()
+           mask = batch.attention_mask[..., None].bool()
+           mean = (hidden * mask).sum(1) / mask.sum(1)
+           maximum = hidden.masked_fill(~mask, -1e9).amax(1)
+           vector = torch.cat([mean, maximum], dim=-1)
+   - Mandatory 8-pair Dev-21 smoke test BEFORE full encoding (separate process
+     per model):
+       * Deterministic label-free 8-pair Dev-21 selection covering the longest
+         shared-prefix inputs: include Dev-21 pair with max shared_tokens_jina,
+         Dev-21 pair with max shared_tokens_qwen, Dev-21 pair with max
+         shared_chars, and fill remaining slots up to 8 distinct pairs sorted
+         by descending max(tok_jina_b, tok_jina_c, tok_qwen_b, tok_qwen_c),
+         descending max(chars_b, chars_c), ascending pair_id.
+       * Record peak allocated & reserved VRAM, finiteness (16/16 vectors), and
+         max sequence lengths tested.
+       * Hard gate: peak VRAM <= 6.2 GB, zero OOM, zero NaN/Inf. If either
+         model fails the gate, halt full encoding honestly without changing
+         models or budget and preserve all evidence and logs.
+   - Full encoding (only after passing smoke gate):
+       * Sequential per model, per cohort (dev21, holdout1, holdout2) with
+         atomic chunk checkpoints every 50 files and per-cohort .npz saves
+         strictly outside the distribution package.
+
+5. CPU DOWNSTREAM HEAD TRAINING AND OFFLINE PAIRED EVALUATION
+   - Training recipe (exact v51 ablation51_train.py primary 5-seed GELU parity):
+       * CPU only, TOKENIZERS_PARALLELISM=false, torch.set_num_threads(1),
+         threadpoolctl.threadpool_limits(limits=1).
+       * Preprocessing & fitting strictly on Dev-21 (200 pairs, 400 files):
+         float64 embeddings -> optional Dev-21 ridge residualization (alpha=1.0)
+         against FULL-FILE log(SLOC) -> float32 -> Dev-21 StandardScaler ->
+         Dev-21 PCA(n_components=32, random_state=42).
+       * Heads: Linear (nn.Linear(32, 1), 100 epochs, AdamW lr=0.005, wd=0.05)
+         and ResidualHead GELU MLP (LN32-L32-GELU-Drop0.4-L32 + skip -> L1,
+         80 epochs, AdamW lr=0.003, wd=0.02).
+       * Conditions: Base (R=0, P=0) and RP (R=1, P=1 with lambda=0.5 using
+         FULL-FILE log(SLOC)).
+       * Seeds: 42, 43, 44, 45, 46 (arithmetic mean of eval() scores in
+         float64). Frozen before evaluating Holdout-1 and Holdout-2. No early
+         stopping, no model selection, no hyperparameter tuning.
+   - Offline paired comparison & verification (budget53.py; NO torch/sklearn/
+     transformers/subprocess; wired into verify.py):
+       * Primary paired contrast: Shared-budget minus v51 native-prefix
+         (ablation51_pairs.csv) for exact same backbone, head, and condition on
+         H1 (80 pairs, K=8 descriptive), H2 (160 pairs, K=16), and Pooled-24
+         (240 pairs, K=24).
+       * Equal-repository paired cluster bootstrap: 50,000 draws, seed 42,
+         lexicographically sorted repositories per scope (matching v51/v52).
+       * Report per scope x backbone x head x condition: accuracy, 95% CI,
+         shorter/longer accuracy, exact and 1e-12 tie counts, signed Pearson r
+         and r^2 (pure-Python verified < 1e-13), paired diff and 95% CI (pp),
+         flip counts (0->1, 1->0, tie-involved, total), and delta r / delta r^2.
+       * Also report within-shared-budget RP-Base and Jina-Qwen paired contrasts
+         under the exact same synchronized 50,000-draw seed-42 bootstrap.
+
+6. DISTRIBUTION ANONYMIZATION AND LOCAL AUDIT ARCHIVE
+   - Bundled in source/evidence/:
+       * budget53_protocol.txt, budget53_budget.py, budget53_encode.py,
+         budget53_train.py, budget53.py
+       * De-identified budget53_files.csv (880 rows), budget53_pairs.csv (960
+         external rows), budget53_smoke_summary.json, budget53_budget_meta.json,
+         budget53_meta.json, and offline-rebuilt budget53_coverage.csv,
+         budget53_cells.csv, budget53_contrasts.csv, ../generated/budget53.tex.
+       * STRICTLY ZERO raw source code, embeddings/vectors, machine paths,
+         commit SHAs, file paths, author emails, model weights, or keys/tokens.
+   - Retained locally strictly outside source/ for independent Codex audit:
+       * Pre/post input SHA-256 manifests, per-file hash ledger, local shared-
+         budget embeddings (.npz), Dev-21 scores, and complete raw run logs.

@@ -1,0 +1,257 @@
+Post-Hoc Independent Human Audit Preparation Protocol (v50 Blinding Patch)
+==========================================================================
+Fixed prior to generating blinded local review packets, verification ledgers,
+or coverage tables. This release prepares MATERIALS AND METHODS ONLY for a
+future independent dual-rater human audit of candidate-fix validity.
+
+v50 ANONYMITY & BLINDING PATCH NOTICE:
+- Prior v49 local review tables generated with public fixed ordering seeds were
+  NEVER distributed to raters and have ZERO responses, but because public seeds
+  plus bundled frozen sample IDs allow deterministic inversion of the rater-ID
+  mappings, those old v49 tables MUST NOT be used for formal review.
+- The v50 `local_audit49/` package generated with local CSPRNG private keys
+  (stored strictly in `local_audit49/admin_restricted/`) is the SOLE candidate
+  review package.
+
+STRICT NON-AI / NO-LABEL PROHIBITION:
+- ZERO AI-generated labels, ZERO simulated annotations, ZERO fabricated
+  agreement rates or kappa statistics, and ZERO substitution for human raters.
+- Both independent rater annotation CSVs and the adjudication sheet are
+  generated strictly BLANK.
+- No historical legacy or modern scores, locked pair counts, or prior audit
+  results are altered or replaced.
+
+1. MASTER DATA SOURCE, INDEPENDENCE FROM PRIVATE RANDOMIZATION, AND CROSS-VALIDATION
+   - Public sample selection and aggregate statistics depend SOLELY on the 240
+     frozen rows bundled in:
+       * src/v17_3_en/data/primary_5seed_gelu_holdout8_pairs.csv (80 Holdout-1 rows)
+       * src/v17_3_en/data/primary_5seed_gelu_holdout2_pairs.csv (160 Holdout-2 rows)
+     using locked `cb`, `cc`, `hist`, and UniXcoder `linear_base` ONLY, and are
+     100% independent of private randomization keys (`audit49.py` and
+     `audit49_prepare.py --sanitized-only` never invoke key derivation).
+   - Mandatory exact cross-validation against bundled tables (zero mismatches):
+       * history39_pairs.csv (`pair_id`, `repo`, `cohort`, `locked_cb`,
+         `locked_cc`, `locked_hist`).
+       * inputs/phase3/pair_scores_pooled24_astra.csv and
+         inputs/phase3/pair_scores_pooled24_claude.csv (`pair_id`, `repo`,
+         `language`, `cb`, `cc`, `hist`, `linear_base`).
+   - External read-only provenance check (via parameterized CLI script
+     audit49_prepare.py; zero hardcoded local paths bundled):
+       * External Holdout-1 and Holdout-2 builder pair tables (`pair_id`,
+         `repo`, `language`, `commit_sha`, `parent_sha`, `buggy_path`,
+         `clean_path`, `commits_12m_parent_buggy`, `commits_12m_parent_clean`).
+       * External local Holdout-1 and Holdout-2 Git caches inspected strictly
+         read-only (`git -c core.quotepath=false --no-optional-locks
+         --no-lazy-fetch -C <repo> ...`, GIT_TERMINAL_PROMPT=0,
+         GIT_OPTIONAL_LOCKS=0, GIT_PAGER=cat, LC_ALL=C): ZERO fetch, ZERO
+         network, ZERO optional locks, ZERO checkout, ZERO cache mutation, and
+         ZERO execution of any repository code.
+       * Every pair is checked item-by-item for: repository presence, valid
+         commit object, valid parent object, exact first-parent identity
+         (`commit_sha^1 == parent_sha`), target-file blob existence in both
+         parent and commit with non-identical OIDs, non-empty unified diff on
+         target path, and untouched control-file blob existence in both parent
+         and commit.
+       * Preservation rules:
+         (a) If local evidence is unavailable for any selected pair, retain
+             the original row and record an explicit missing-evidence reason;
+             NEVER substitute or replace the pair.
+         (b) Any difference between original builder history counts
+             (`commits_12m_parent_buggy`/`clean`; observed on 0 H1 + 34 H2
+             pairs) and locked `cb`/`cc` is recorded for provenance auditing
+             ONLY and MUST NEVER overwrite locked `cb`/`cc`/`hist`.
+
+2. CENSUS STRATIFICATION, INCLUSION PROBABILITIES, AND NON-EXTRAPOLATION
+   - All 240 frozen pairs partition exhaustively into six mutually exclusive
+     strata based solely on locked `cb`, `cc`, `hist`, and `linear_base`:
+       * Included census strata (inclusion probability = 1.0; total = 119):
+           1. `tie_zero`:      cb == 0 and cc == 0 (hist == 0.5)   -> 12 pairs
+           2. `tie_pos`:       cb == cc > 0 (hist == 0.5)          -> 27 pairs
+              [All historical ties subtotal: 39 pairs]
+           3. `opp_hist1_ux0`: cb > cc (hist == 1.0) & linear_base == 0.0 -> 43 pairs
+           4. `opp_hist0_ux1`: cb < cc (hist == 0.0) & linear_base == 1.0 -> 37 pairs
+              [All strict history vs UniXcoder opposites subtotal: 80 pairs]
+       * Unsampled agreeing strata (inclusion probability = 0.0; total = 121):
+           5. `agree_both1`:   cb > cc (hist == 1.0) & linear_base == 1.0 -> 92 pairs
+           6. `agree_both0`:   cb < cc (hist == 0.0) & linear_base == 0.0 -> 29 pairs
+              [All agreeing non-ties subtotal: 121 pairs; NOT sampled]
+   - Coverage and inclusion probabilities (1 vs 0) are recorded by cohort
+     (Holdout-1, Holdout-2, Pooled), language (Java, Python), repository (all
+     24 repositories), and stratum.
+   - NON-EXTRAPOLATION BOUNDARY: Because the 121 agreeing non-tie pairs have
+     inclusion probability 0, any future human audit statistics obtained on
+     this 119-pair census slice describe ONLY the union of historical ties and
+     strict history-vs-UniXcoder disagreements. They CANNOT be extrapolated
+     (unweighted or inverse-probability weighted) to the full 240-pair modern
+     cohort or to unseen repositories.
+
+3. PRIOR 32-PAIR HOLDOUT-2 AUDIT OVERLAP AND STRICT SEPARATION
+   - To quantify overlap with the prior 32-pair Holdout-2 audit, the external
+     preparation script reads ONLY the `pair_id` field from the prior Holdout-2
+     blind-audit key JSON (ignoring all other fields).
+   - Verified aggregate overlap: 32/240 overall (0 H1, 32 H2), of which 13
+     fall inside the 119-pair census (2 `tie_zero`, 5 `tie_pos`, 4
+     `opp_hist1_ux0`, 2 `opp_hist0_ux1`; 8 Java, 5 Python) and 19 fall inside
+     the 121 unsampled agreeing pairs (15 `agree_both1`, 4 `agree_both0`).
+   - Strict separation: prior audit keys, prior consensus labels, and prior
+     annotator identities are NEVER copied, printed, bundled, or placed in
+     local review packets or administrator mappings. Historical qualifications
+     of the prior 32-pair audit (consensus-only archive, fix-side/partner-side
+     visible in review template, unrepresentative slice) remain intact.
+
+4. PRIVATE RANDOMIZATION, SELF-CONTAINED RATER PACKETS, AND FILESYSTEM HYGIENE
+   - Created strictly outside the anonymous distribution archive in
+     `local_audit49/`:
+       * Cryptographic randomization: three independent 256-bit private random
+         keys are generated from the local OS CSPRNG (`secrets.token_bytes(32)`)
+         separately for Rater A, Rater B, and Adjudication, producing independent
+         item permutations via HMAC-SHA256 in separate role namespaces
+         (`audit49:rater_A`, `audit49:rater_B`, `audit49:adjudication`).
+       * Private key custody & no-overwrite policy: keys are stored ONLY in
+         `local_audit49/admin_restricted/private_randomization_keys.json` and
+         are NEVER printed to terminal/logs/reports, NEVER included in scripts,
+         distribution archives, READMEs, manifests, or rater folders, and NEVER
+         accompanied by per-case evidence SHA-256 fingerprints. By default,
+         `audit49_prepare.py` refuses to overwrite any existing key, mapping,
+         sheet, or case file. Administrators may explicitly rebuild locally via
+         `--keys-file <private_randomization_keys.json>` (targeting a fresh
+         directory or explicitly passing `--overwrite-existing`), while any
+         existing sheet with non-empty annotation/adjudication cells is
+         unconditionally protected against overwrite.
+       * `rater_A/` (standalone self-contained folder for Rater A ONLY):
+         `README_RATER_A_ZH.md`, `MANUAL_RATER_A_ZH.md` (complete Chinese
+         5-category taxonomy and operating guide with ZERO upward `../`
+         references and ZERO mention of strata, models, history counts, prior
+         audits, admin files, keys, or Rater B), `cases/RA_001.txt`..`RA_119.txt`,
+         and strictly blank `rater_A_annotations.csv`.
+       * `rater_B/` (standalone self-contained folder for Rater B ONLY):
+         `README_RATER_B_ZH.md`, `MANUAL_RATER_B_ZH.md` (symmetric standalone
+         guide with ZERO upward `../` references and ZERO mention of strata,
+         models, history counts, prior audits, admin files, keys, or Rater A),
+         `cases/RB_001.txt`..`RB_119.txt`, and strictly blank
+         `rater_B_annotations.csv`.
+       * `admin_restricted/` (strictly isolated administrator-only custody;
+         NEVER distributed to raters and NEVER bundled in `source/` or ZIP):
+         `README_ADMIN_ZH.md`, `MANUAL_ADMIN_ZH.md` (full protocol manual with
+         stratification/model/adjudication/kappa details),
+         `private_randomization_keys.json`, `admin_key_mapping.csv`/`.json`
+         (linking `ADJ_*`, `RA_*`, `RB_*`, `pair_id`, cohort, repo, language,
+         stratum, SHAs, paths, evidence status; zero prior-32 fields, zero
+         private keys, zero per-case file hashes), strictly blank
+         `adjudication_sheet.csv`, and `local_build_manifest.json` (zero private
+         keys, zero old seeds, zero per-case evidence fingerprints).
+       * Write-order and timestamp hygiene: case files are written directly in
+         anonymized ascending `RA_001..119` and `RB_001..119` order (never by
+         iterating original `pair_id` order and renaming), and every file inside
+         `rater_A/` and `rater_B/` has its `atime`/`mtime` normalized to a
+         single constant UTC epoch (`2026-01-01T00:00:00Z`) so filesystem order
+         and timestamps cannot expose original sample order.
+   - Evidence content, redaction, and explicit non-double-blind boundaries:
+       * Evidence is restricted to the local parent-to-commit unified text diff
+         of the selected target file (`buggy_path`) with 15 lines of context
+         (`git diff --no-ext-diff --no-renames -U15 <parent> <commit> -- <path>`).
+       * Evidence MUST be treated as untrusted plain text and NEVER executed.
+       * Withheld completely from raters: commit messages (subject and body,
+         eliminating keyword-cue leakage), author/committer names and emails,
+         commit timestamps, commit/parent/blob SHAs, repository names and file
+         paths, untouched control files (`clean_path`), history counts/scores
+         (`cb`, `cc`, `hist`), model outputs (`linear_base` and LLM judges),
+         original `pair_id`, stratum membership, prior-32 overlap, and the
+         other rater's materials or judgments.
+       * Automated text redaction inside diffs: diff headers replaced with
+         `[REDACTED_TARGET_FILE.<ext>]`; hunk-header `package`/`import` lines
+         replaced with `[REDACTED_HEADER_CONTEXT]`; emails -> `[REDACTED_EMAIL]`;
+         `@author` tags -> `@author [REDACTED_AUTHOR]`; URLs ->
+         `[REDACTED_URL]`; issue/PR/tracker references (including case-insensitive
+         `gh-*`/`bpo-*`, plural `issues #...`, and comment `Fix <num>`) ->
+         `[REDACTED_ISSUE_REF]`; Java `package` paths and known org import
+         prefixes masked; copyright lines (`Copyright (c)/©/year...`), comment
+         license headers (`Licensed under/to...`), and explicit org/repo tokens
+         on comment/issue lines masked while preserving executable code
+         readability.
+       * Explicit limitations of evidence and blinding:
+         (a) Key confidentiality and metadata withholding do NOT establish
+             double-blinding: code identifiers, domain APIs, and programming
+             idioms inside executable lines can still allow project or domain
+             recognition. This protocol explicitly DOES NOT claim double-blinding
+             or complete blindness to code content (raters log
+             `residual_cue_noted` as `0`/`1`).
+         (b) `rater_A/` and `rater_B/` are solely for standalone distribution to
+             their respective raters; the administrator retains keys and mapping
+             tables separately.
+         (c) Inspecting the candidate commit diff on the touched file can ONLY
+             audit whether that commit fixes a defect in the touched file; it
+             CANNOT certify that any untouched file is defect-free.
+
+5. ANNOTATION TAXONOMY, FREEZING, ADJUDICATION, AND AGREEMENT RULES
+   - Five mutually exclusive, exhaustive primary categories (with mandatory
+     concise written rationale):
+       1. `clear_fix`: Clear functional defect fix addressing erroneous
+          runtime behavior, logic, boundary, null/exception, concurrency,
+          resource, or validation bugs in the target file.
+       2. `functional_change`: Non-defect functional/behavioral change (new
+          feature, API/option extension, intentional behavioral modification)
+          without evidence of correcting broken behavior.
+       3. `non_functional`: Non-functional maintenance edit (refactoring,
+          formatting/lint, comments/docstrings/Javadoc, non-behavioral typing,
+          logging/message wording, unused/dead code cleanup, import cleanup).
+       4. `mixed`: Diff combining a genuine defect fix with substantial
+          unrelated functional or non-functional edits in the same file.
+       5. `insufficient_evidence`: Unable to judge reliably from the isolated
+          redacted target-file diff alone (e.g., missing multi-file/caller
+          context or ambiguous specification; also distinct from any missing
+          local Git evidence, which would be flagged in advance).
+   - Independent freezing:
+       * Rater A and Rater B complete their blank CSVs independently without
+         discussing cases or seeing each other's IDs or orders.
+       * Upon submission, the administrator immediately freezes each rater's
+         original CSV with a recorded SHA-256 digest and UTC timestamp before
+         any unblinding, agreement calculation, or adjudication. Frozen rater
+         files are never edited.
+   - Disagreement adjudication:
+       * After both independent files are frozen, the administrator maps `RA_*`
+         and `RB_*` onto `ADJ_*` in `admin_restricted/adjudication_sheet.csv`
+         while preserving both frozen initial ratings verbatim.
+       * Disagreements are resolved via an independent third adjudicator (or
+         documented joint consensus meeting recorded with rationale and
+         adjudicator ID) without retroactively altering frozen initial labels.
+   - Agreement statistics and kappa degeneracy handling:
+       * Primary analysis retains ALL 119 items in the denominator (including
+         `insufficient_evidence` as the 5th category): report raw observed
+         agreement p_o, the full 5x5 confusion matrix, per-rater marginal
+         counts, per-category specific agreement, and unweighted Cohen's kappa
+         with 95% CI where well-defined.
+       * Kappa degeneracy rule: if expected chance agreement p_e == 1.0
+         (1 - p_e == 0, making Cohen's kappa undefined 0/0) or p_e > 0.85
+         (severe prevalence paradox where high p_o yields paradoxically low
+         kappa), explicitly label Cohen's kappa as `undefined_degenerate` or
+         `prevalence_degenerate_caution` rather than suppressing or forcing a
+         misleading estimate, and report raw agreement p_o, full 5x5 counts,
+         per-category agreement, and Gwet's AC1 alongside it.
+       * Unable-to-judge (`insufficient_evidence`) handling: NEVER silently
+         drop `insufficient_evidence` items. Always report exact per-rater,
+         joint, and one-sided `insufficient_evidence` counts in the primary
+         119-item denominator, and report a secondary sensitivity restricted
+         to items where BOTH raters assigned determinate categories (1--4)
+         with explicit excluded count and stratum breakdown.
+
+6. DISTRIBUTION PACKAGE BOUNDARIES
+   - Bundled in anonymous replication package (`source/evidence/`):
+       * audit49_protocol.txt (this fixed post-hoc protocol)
+       * audit49_prepare.py (parameterized read-only local builder; zero
+         hardcoded local paths; zero hardcoded ordering seeds; includes offline
+         `--self-test` wired into `verify.py`)
+       * audit49_external_checks.csv (strictly sanitized aggregate Git/builder
+         verification and prior-32 overlap counts; zero pair_ids, SHAs, paths,
+         emails, code, keys, per-case fingerprints, or labels)
+       * audit49.py (strictly offline deterministic verifier; no Git, no
+         subprocess, no network, no sklearn; wired into verify.py)
+       * audit49_strata.csv, audit49_repos.csv, audit49_summary.csv (derived
+         sanitized coverage, inclusion-probability, and cross-validation tables)
+   - Strictly EXCLUDED from the distribution package:
+       * All diff texts/code contexts, rater packets, rater manuals/READMEs,
+         blank or filled rating sheets, private randomization keys,
+         administrator key mappings, administrator manuals, adjudication sheets,
+         local build manifests, per-case evidence fingerprints, file paths,
+         commit SHAs, author identities, local machine paths, and any prior
+         32-pair audit keys, labels, or annotator records.

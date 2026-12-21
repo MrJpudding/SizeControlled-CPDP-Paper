@@ -1,0 +1,9 @@
+\begin{table*}[!t]\centering\caption{History accuracy by absolute difference in prior commit counts.}\label{t:gaps}\footnotesize
+\begin{tabular}{lrrrrrrrr}\toprule
+Gap & $n_1$ & First & $n_2$ & Second & $n$ & Pooled & $n_a$ & Both active\\\midrule
+0 & 8 & 0.5000 & 31 & 0.5000 & 39 & 0.5000 & 27 & 0.5000\\
+1 & 16 & 0.6250 & 32 & 0.4688 & 48 & 0.5208 & 39 & 0.5641\\
+2–3 & 27 & 0.5185 & 47 & 0.7021 & 74 & 0.6351 & 60 & 0.6167\\
+4+ & 29 & 0.7586 & 50 & 0.8200 & 79 & 0.7975 & 65 & 0.8000\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.93\textwidth}\footnotesize First and second denote Holdout-1 and Holdout-2. The last two columns retain only pairs with positive counts on both sides. A zero gap earns half credit by construction.\end{minipage}\end{table*}

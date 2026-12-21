@@ -1,0 +1,11 @@
+\begin{table*}[!t]\centering\caption{Within-backbone contrasts on 240 external pairs. Positive values favor the first protocol.}\label{t:adapter_delta}\footnotesize
+\setlength{\tabcolsep}{3.2pt}\begin{tabular}{lrrrrrr}\toprule
+Encoder & Comparison & Difference & 95\% CI & $p_W$ & $p_F$ & $p_R$\\\midrule
+Jina & Base vs. frozen linear & 0.0208 & [-0.0333, 0.0792] & 0.5449 & 0.5761 & 0.5741\\
+Jina & +P vs. frozen linear & 0.0042 & [-0.0542, 0.0625] & 0.9835 & 1.0000 & 1.0000\\
+Jina & +P vs. Base & -0.0167 & [-0.0708, 0.0375] & 0.5052 & 0.6598 & 0.5423\\
+Qwen 1.5B & Base vs. frozen linear & -0.0500 & [-0.1375, 0.0333] & 0.2439 & 0.3108 & 0.2528\\
+Qwen 1.5B & +P vs. frozen linear & -0.0458 & [-0.1208, 0.0292] & 0.2242 & 0.2982 & 0.2435\\
+Qwen 1.5B & +P vs. Base & 0.0042 & [-0.0250, 0.0333] & 0.7815 & 1.0000 & 1.0000\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.93\textwidth}\footnotesize Base and +P refer to the adapter runs. Comparisons with the frozen head change training sets, token limits and aggregation. Tests are exploratory and unadjusted. $p_R$ gives the unadjusted exact signed-rank probability.\end{minipage}\end{table*}

@@ -1,0 +1,2 @@
+# Keep every file byte-exact on checkout; SHA256.json and verify.py depend on it.
+* -text

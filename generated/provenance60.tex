@@ -1,0 +1,47 @@
+\begin{table*}[tp]
+\centering
+\caption{Implementation audit. Each target-only rule scored 75 releases. Each transfer rule returned scores on all 2,916 eligible edges, including flagged edges. Citations identify the motivating work. The package supports rescoring all rows and recovering matched source votes for both transfer blocks. Full training requires external inputs.}
+\label{t:variants}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrp{.565\textwidth}@{}}
+\toprule
+Local rule & Status & Flags & Scoring path or departure from the motivating design\\
+
+\midrule\multicolumn{4}{@{}l}{\textit{Target metrics only, without labels}}\\
+Size & control & NA & Rank files by lines of code (LOC).\\
+Complexity & control & 0 & Use the detected complexity column, otherwise the first feature.\\
+Target rank & control & NA & Average within-target percentile ranks across metrics.\\
+CLAMI~\cite{nam2015clami} & variant & 0 & Derive pseudo-labels and filter by median violations.\\
+\midrule\multicolumn{4}{@{}l}{\textit{Core transfer rules using labeled source and unlabeled target metrics}}\\
+Random LR & control & 0 & Average ten logistic predictions using up to five random columns per side.\\
+Random SignFlip LR & control & 0 & Randomize target signs in the random-column control.\\
+Spearman & control & 0 & Pair label-associated source columns with central target metrics.\\
+Construct & control & 0 & Average ranks by construct. Use Spearman below two shared groups.\\
+KS Nam~\cite{nam2015hdp} & variant & 1937 & Match by KS assignment. Retain top matches if fewer than two pass.\\
+FeSCH~\cite{ni2017fesch} & variant & 0 & Cluster columns on each side and match representatives by KS.\\
+PCA & control & 0 & Fit components separately and calibrate their signs.\\
+CORAL & control & 0 & Align covariances after screening columns on each side.\\
+CCA Plus~\cite{jing2015hdp} & variant & 0 & Fit canonical projections on up to 50 marginal quantile anchors.\\
+CTKCCA Fixed~\cite{li2018ctkcca} & variant & 1 & Use separate radial kernel widths and unit regularization.\\
+TCA & control & 0 & Use a linear transfer projection on preselected columns.\\
+SizeResidual TCA & control & 0 & Remove size trends before transfer component analysis.\\
+\midrule\multicolumn{4}{@{}l}{\textit{Later transfer rules with the same label access}}\\
+HDA~\cite{xu2018hda} & variant & 0 & Alternate sparse coding and dictionary updates.\\
+TSEL proxy~\cite{li2019tsel} & proxy & 0 & Average logistic and forest scores across three alignments.\\
+MVSE~\cite{xu2019mvse} & variant & 0 & Align spectral features from raw, percentile and normalized views.\\
+KSETE~\cite{tong2021ksete} & variant & 0 & Oversample and combine classifiers after kernel spectral embedding.\\
+DTRMM~\cite{bal2023dtrmm} & variant & 0 & Rank source metrics by absolute label association before matching.\\
+OT-EGW~\cite{ot_hdp2023} & variant & 0 & Fit entropic transport using within-domain distances.\\
+ENTL~\cite{haque2023entl} & variant & 0 & Train encoders with reconstruction, kernel and covariance losses.\\
+JIFA~\cite{ren2024jifa} & variant & 0 & Align features and weight source rows by mean target similarity.\\
+MNAFM~\cite{nevendra2025mnafm} & variant & 0 & Match columns by attention over six descriptors per metric.\\
+PEAPOD~\cite{zou2025peapod} & variant & 0 & Match columns before filtering majority rows by neighbor distance.\\
+FD-HDP~\cite{yu2026fdhdp} & variant & 0 & Train both branches and classify only the invariant vector.\\
+FedCPDP proxy~\cite{nevendra2026fedcpdp} & proxy & 0 & Use hashed features from one source without client aggregation.\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.98\textwidth}\footnotesize
+Flags count recorded fallbacks. For Complexity and CLAMI they count first-column substitutions and relaxed filtering, respectively. NA indicates a direct score. A zero can reflect a constant false return from the wrapper. The Construct switch is audited separately in the text.
+\end{minipage}
+\end{table*}

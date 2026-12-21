@@ -1,0 +1,5 @@
+sample,n,repos,strong,relaxed,gain,loss
+initial,65,22,37.0,34.0,4,7
+resolved,76,22,41.0,38.0,5,8
+other,43,18,20.0,21.0,4,3
+all,119,24,61.0,59.0,9,11
