@@ -43,3 +43,7 @@ Not included:
 - reviewer packets, individual completed rating forms, and randomization keys.
 
 Refitting models from raw data therefore requires these external resources. `ARTIFACT_NOTES.txt` lists the optional rebuild scripts and the inputs each one expects.
+
+## License
+
+Source code is released under the MIT License. Data, tables, notes, and reference outputs are released under the Creative Commons Attribution 4.0 International License (CC BY 4.0). See [`LICENSE`](LICENSE) for both and for what they do not cover.
